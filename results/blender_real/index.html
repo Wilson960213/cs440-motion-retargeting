@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>真实模型上的动作重定向对比 · CS440 Group 23</title>
+<style>
+  :root{
+    --ink:#12161f; --sub:#5b6472; --line:#e3e7ee; --bg:#f7f8fa; --card:#ffffff;
+    --red:#c42a2c; --green:#107a4e; --accent:#245ca8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font-family:"Microsoft YaHei","Segoe UI",system-ui,sans-serif;line-height:1.65}
+  .wrap{max-width:1180px;margin:0 auto;padding:40px 24px 72px}
+  h1{font-size:30px;margin:0 0 6px;letter-spacing:.2px}
+  .lede{color:var(--sub);font-size:15px;max-width:820px;margin:0 0 28px}
+  .tagline{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 32px}
+  .tag{background:#fff;border:1px solid var(--line);border-radius:999px;
+       padding:5px 13px;font-size:13px;color:var(--sub)}
+  section{background:var(--card);border:1px solid var(--line);border-radius:14px;
+          padding:26px 26px 22px;margin-bottom:26px}
+  h2{font-size:20px;margin:0 0 4px}
+  h2 .sub{font-size:13px;color:var(--sub);font-weight:400;margin-left:10px}
+  video{width:100%;border-radius:10px;background:#0d1017;display:block;margin:16px 0 8px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:8px}
+  .grid2 img{width:100%;border:1px solid var(--line);border-radius:10px;display:block}
+  .cap{font-size:12.5px;color:var(--sub);margin-top:6px}
+  table{border-collapse:collapse;width:100%;font-size:14px;margin:18px 0 6px}
+  th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}
+  th{color:var(--sub);font-weight:600;font-size:13px}
+  td.num{font-variant-numeric:tabular-nums;font-weight:600}
+  .red{color:var(--red)} .green{color:var(--green)}
+  .note{font-size:13.5px;color:var(--sub);border-left:3px solid var(--accent);
+        padding:2px 0 2px 14px;margin:18px 0 0}
+  code{background:#f1f3f7;border-radius:4px;padding:1px 6px;font-size:13px}
+  footer{color:var(--sub);font-size:12.5px;text-align:center;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>真实模型上的动作重定向对比</h1>
+  <p class="lede">把 Mixamo 标准骨架上的真实行走动画，重定向到 chibi 比例的目标身体上。
+     前两节是视觉对比：左侧只复制关节旋转，右侧额外做提案 §3.4 的逐帧根节点接地。两条都是同一骨架、
+     同一段动画，测量全部取自真实蒙皮网格的变形结果。第三节是同一管线跑完的 E1–E4 全量实验（142 格）。</p>
+  <div class="tagline">
+    <span class="tag">Xbot.glb · 49k 面 · 67 骨骼</span>
+    <span class="tag">Soldier.glb · 11k 面 · 49 骨骼 · 带贴图</span>
+    <span class="tag">E1–E4 · 5 clip × 3 比例 × 5 阶段</span>
+    <span class="tag">Blender 5.1.2 / bpy 无头渲染</span>
+    <span class="tag">30 fps · H.264</span>
+  </div>
+
+  <section>
+    <h2>Soldier — 带贴图的装甲角色<span class="sub">最接近“精细模型”的一版</span></h2>
+    <video src="soldier/real_demo.mp4" autoplay loop muted playsinline controls></video>
+    <div class="grid2">
+      <div><img src="soldier/compare_sheet.png" alt="四个关键相位"><div class="cap">四个关键相位：同一 Walk 动画的不同时刻</div></div>
+      <div><img src="soldier/foot_contact.png" alt="脚部特写"><div class="cap">脚部特写：左侧悬空，右侧压在 z=0 线上</div></div>
+    </div>
+    <table>
+      <tr><th>指标（Soldier，32 帧）</th><th>数值</th><th>说明</th></tr>
+      <tr><td>naive 接地误差（均值）</td><td class="num red">0.5146 m</td><td>脚底整体腾空</td></tr>
+      <tr><td>naive 悬空区间</td><td class="num red">0.474 – 0.569 m</td><td>随步态起伏</td></tr>
+      <tr><td>只做整体常量下移</td><td class="num">残余 0.0254 m</td><td>起伏消不掉</td></tr>
+      <tr><td>逐帧根节点接地</td><td class="num green">0.0000 m</td><td>最低顶点贴地</td></tr>
+      <tr><td>误差下降</td><td class="num green">100%</td><td>—</td></tr>
+    </table>
+    <p class="note">动画共 32 帧，逐帧对比左右两侧 12 根骨骼的世界位置，最大偏差 <code>0.000000 m</code> ——
+      证明两侧是同一动作，差别只来自根节点高度。</p>
+  </section>
+
+  <section>
+    <h2>Xbot (Beta) — 关节可读的模特体<span class="sub">看变形和关节断面最清楚</span></h2>
+    <video src="xbot/real_demo.mp4" autoplay loop muted playsinline controls></video>
+    <div class="grid2">
+      <div><img src="xbot/compare_sheet.png" alt="四个关键相位"><div class="cap">四个关键相位</div></div>
+      <div><img src="xbot/foot_contact.png" alt="脚部特写"><div class="cap">脚部特写</div></div>
+    </div>
+    <table>
+      <tr><th>指标（Xbot，30 帧）</th><th>数值</th><th>说明</th></tr>
+      <tr><td>naive 接地误差（均值）</td><td class="num red">0.5134 m</td><td>脚底整体腾空</td></tr>
+      <tr><td>naive 悬空区间</td><td class="num red">0.497 – 0.536 m</td><td>随步态起伏</td></tr>
+      <tr><td>只做整体常量下移</td><td class="num">残余 0.0098 m</td><td>起伏消不掉</td></tr>
+      <tr><td>逐帧根节点接地</td><td class="num green">0.0000 m</td><td>最低顶点贴地</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>为什么 naive 会腾空</h2>
+    <p class="lede" style="margin:0">源动画的根节点高度是按标准八头身写死的（髋部约 1.04 m）。
+      目标身体把腿缩到 0.55 倍，同样的关节角度下脚就够不到地面，整具身体被“挂”在空中 0.5 m。
+      逐帧根节点接地把根下移到最低脚部顶点贴 z=0，接触误差归零；但用一次性常量下移只能消掉平均值，
+      剩 ±2.5 cm 的起伏 —— 这正是需要逐帧而非全局修正的理由。</p>
+  </section>
+
+  <section>
+    <h2>真实资产上的 E1–E4<span class="sub">Xbot.glb · 5 段真实 clip · 指标全部取自蒙皮网格</span></h2>
+    <p class="lede">以上是视觉演示，下面是同一套管线在真实网格上跑完的四个实验：5 段动画 × 3 种比例
+      × 5 个累积阶段，共 142 个格点。每一格的脚底位置来自该角色自己的 foot/toe 顶点组在变形后的世界坐标，
+      不是骨骼代理。</p>
+    <table>
+      <tr><th>E1 主对比（5 段平均）</th><th>L0 只复制旋转</th><th>L1 只改比例</th><th>L4 全流程</th></tr>
+      <tr><td>m2 支撑脚滑动（standard）</td><td class="num red">0.2100</td><td class="num red">0.2100</td><td class="num green">0.0005</td></tr>
+      <tr><td>m2 支撑脚滑动（chibi）</td><td class="num red">0.0659</td><td class="num red">0.0659</td><td class="num green">0.0006</td></tr>
+      <tr><td>m3 接地误差 m（chibi）</td><td class="num red">0.4157</td><td class="num">0.0899</td><td class="num green">0.0000</td></tr>
+      <tr><td>m3 接地误差 m（longleg）</td><td class="num red">0.4306</td><td class="num">0.0750</td><td class="num green">0.0000</td></tr>
+      <tr><td>m1 手臂进躯干 m（chibi）</td><td class="num">0.0146</td><td class="num">0.0146</td><td class="num">0.0146</td></tr>
+    </table>
+    <div class="grid2">
+      <div><img src="../figures/real_e1_sliding.png" alt="E1 滑动"><div class="cap">E1：滑动来自动画本身（原地录制），不是比例造成的</div></div>
+      <div><img src="../figures/real_e1_grounding.png" alt="E1 接地"><div class="cap">E1：接地误差由比例决定，逐帧修正才能归零</div></div>
+    </div>
+
+    <table>
+      <tr><th>E2 累积消融（5 clip × 3 比例）</th><th>m2 滑动</th><th>m3 接地 m</th><th>m4 保真代价</th></tr>
+      <tr><td>L0 naive</td><td class="num">0.1383</td><td class="num">0.2835</td><td class="num">0.0000</td></tr>
+      <tr><td>L1 比例归一</td><td class="num">0.1383</td><td class="num">0.0564</td><td class="num">0.0000</td></tr>
+      <tr><td>L2 根位移恢复</td><td class="num">0.0431</td><td class="num">0.0564</td><td class="num">0.0000</td></tr>
+      <tr><td>L3 脚锁 IK</td><td class="num green">0.0006</td><td class="num">0.0566</td><td class="num">0.0027</td></tr>
+      <tr><td>L4 逐帧接地</td><td class="num green">0.0006</td><td class="num green">0.0000</td><td class="num">0.0027</td></tr>
+    </table>
+    <p class="note">两个修正彼此正交：比例归一只动 m3，根位移只砍 m2（降 69%），脚锁收尾滑动，接地收尾悬空。
+      m4 在 L0–L2 严格为 0 并非漏算 —— 改比例和恢复根轨迹都是同一姿态的刚体平移，末端相对髋部的偏移分毫不变；
+      只有脚锁需要真的弯腿，代价 0.0027（0.0008 rad 旋转 + 0.0020 身高的末端位移，15 格平均），
+      不到身高的 0.3%，而它把 m2 从 0.0431 压到 0.0006。</p>
+
+    <div class="grid2">
+      <div><img src="../figures/real_e2_ablation.png" alt="E2 消融"><div class="cap">E2：每个阶段只推动它该推动的指标</div></div>
+      <div><img src="../figures/real_e1_per_clip.png" alt="E1 逐 clip"><div class="cap">E1 逐 clip：站立类动作滑移本就接近 0</div></div>
+    </div>
+
+    <h2 style="font-size:17px;margin-top:26px">E3 脚锁强度 / E4 阈值敏感性</h2>
+    <table>
+      <tr><th>E3 strength（walk · chibi）</th><th>0</th><th>0.25</th><th>0.5</th><th>0.75</th><th>1.0</th></tr>
+      <tr><td>m2 滑动</td><td class="num">0.0633</td><td class="num">0.0476</td><td class="num">0.0317</td><td class="num">0.0159</td><td class="num green">0.0002</td></tr>
+    </table>
+    <p class="note">按请求强度线性响应 —— 这才让「相位自适应强度」成为一个有意义的旋钮，而不是开关。</p>
+    <table>
+      <tr><th>E4 速度阈值（h=0.05）</th><th>0.002</th><th>0.004</th><th>0.008</th><th>0.016</th></tr>
+      <tr><td>stance 帧 L/R</td><td class="num">5/5</td><td class="num">6/8</td><td class="num">12/10</td><td class="num">16/13</td></tr>
+      <tr><td>m2 滑动</td><td class="num">0.0000</td><td class="num">0.0001</td><td class="num">0.0004</td><td class="num red">0.0671</td></tr>
+    </table>
+    <p class="note">最后一格是关键：速度门限一旦松到把摆动相也判成支撑，脚锁就去钉一只真正在空中的脚，
+      m2 直接跳两个数量级。默认值 0.008 / 0.035 就卡在这个断崖之前。</p>
+    <div class="grid2">
+      <div><img src="../figures/real_e3_strength.png" alt="E3 强度"><div class="cap">E3：强度与滑动呈线性</div></div>
+      <div><img src="../figures/real_e4_sensitivity.png" alt="E4 阈值"><div class="cap">E4：阈值有明确的失效边界</div></div>
+    </div>
+
+    <p class="note">诚实缺口：<code>run</code> 只有 17 帧，在 chibi 比例下任何阈值都凑不出「连续两帧支撑」，
+      该格的 m2 无定义（图中不画柱子，而不是画 0）；m3 与 m1 仍然有效。另外 m2 量的是被脚锁直接钉住的踝关节，
+      所以 L3/L4 的 0 是构造性结果，真正有信息量的是 m3、m4 和 E3 曲线。</p>
+  </section>
+
+  <footer>CS440 Final Project · Group 23 · assets: three.js r160 examples &amp; Khronos glTF-Sample-Assets (MIT / CC-BY)</footer>
+</div>
+</body>
+</html>

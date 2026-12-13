@@ -1,0 +1,37 @@
+{
+  "_comment": "3.1 Skeleton mapping: hand-checkable joint correspondence from Mixamo source to stylized target. Source names use the standard Mixamo prefix. 'target' is the target-rig bone name; null means the target topology lacks this bone (e.g. no finger bones) and the stage must tolerate it. Extra target bones (hair, accessories) not listed here are left untouched.",
+  "source_prefix": "mixamorig:",
+  "correspondence": [
+    {"source": "Hips",          "target": "Hips"},
+    {"source": "LeftUpLeg",     "target": "LeftUpLeg"},
+    {"source": "LeftLeg",       "target": "LeftLeg"},
+    {"source": "LeftFoot",      "target": "LeftFoot"},
+    {"source": "LeftToeBase",   "target": "LeftToeBase"},
+    {"source": "RightUpLeg",    "target": "RightUpLeg"},
+    {"source": "RightLeg",      "target": "RightLeg"},
+    {"source": "RightFoot",     "target": "RightFoot"},
+    {"source": "RightToeBase",  "target": "RightToeBase"},
+    {"source": "Spine",         "target": "Spine"},
+    {"source": "Spine1",        "target": "Spine1"},
+    {"source": "Spine2",        "target": "Spine2"},
+    {"source": "Neck",          "target": "Neck"},
+    {"source": "Head",          "target": "Head"},
+    {"source": "LeftShoulder",  "target": "LeftShoulder"},
+    {"source": "LeftArm",       "target": "LeftArm"},
+    {"source": "LeftForeArm",   "target": "LeftForeArm"},
+    {"source": "LeftHand",      "target": "LeftHand"},
+    {"source": "RightShoulder", "target": "RightShoulder"},
+    {"source": "RightArm",      "target": "RightArm"},
+    {"source": "RightForeArm",  "target": "RightForeArm"},
+    {"source": "RightHand",     "target": "RightHand"},
+    {"source": "LeftHandThumb1","target": null},
+    {"source": "LeftHandIndex1","target": null},
+    {"source": "RightHandThumb1","target": null},
+    {"source": "RightHandIndex1","target": null}
+  ],
+  "tolerance": {
+    "allow_missing_target": true,
+    "allow_extra_target": true,
+    "extra_target_examples": ["HairRoot", "HairTail", "SkirtFront", "Accessory"]
+  }
+}

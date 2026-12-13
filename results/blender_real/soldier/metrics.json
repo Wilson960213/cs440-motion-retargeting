@@ -1,0 +1,120 @@
+{
+  "source": {
+    "asset": "Soldier.glb",
+    "clip": "Walk",
+    "frames": [
+      0,
+      31
+    ],
+    "skeleton": "Mixamo standard (mixamorig:*)",
+    "triangles": 11186
+  },
+  "target": {
+    "proportions": "chibi: legs x0.55, arms x0.74, head x1.38",
+    "height_m": 1.943
+  },
+  "naive": {
+    "grounding_error_m": 0.5146,
+    "float_min_m": 0.4741,
+    "float_max_m": 0.5694,
+    "body_z_range_m": [
+      0.546,
+      1.943
+    ]
+  },
+  "constant_shift_only": {
+    "residual_error_m": 0.0254
+  },
+  "full_pipeline": {
+    "grounding_error_m": 0.0,
+    "max_error_m": 0.0,
+    "body_z_range_m": [
+      -0.0,
+      1.397
+    ]
+  },
+  "error_reduction_pct": 100.0,
+  "same_rig_same_clip_pose_match": true,
+  "per_frame_float_m": [
+    0.5455,
+    0.5694,
+    0.5623,
+    0.5557,
+    0.5498,
+    0.5358,
+    0.519,
+    0.504,
+    0.494,
+    0.4836,
+    0.4747,
+    0.4741,
+    0.4805,
+    0.4948,
+    0.4949,
+    0.5058,
+    0.5314,
+    0.553,
+    0.5436,
+    0.5364,
+    0.5349,
+    0.5267,
+    0.5074,
+    0.4936,
+    0.4853,
+    0.4783,
+    0.4802,
+    0.4886,
+    0.5004,
+    0.5027,
+    0.5166,
+    0.5455
+  ],
+  "per_frame_contact_m": [
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0
+  ],
+  "annot": {
+    "width": 1280,
+    "height": 720,
+    "ground_py": 668.0,
+    "z_to_py": [
+      -321.2,
+      668.0
+    ],
+    "x_px": {
+      "naive": 373.6,
+      "full": 906.4
+    },
+    "head_top_py": 44.0
+  }
+}

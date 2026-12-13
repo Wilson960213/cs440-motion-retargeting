@@ -1,0 +1,116 @@
+{
+  "source": {
+    "asset": "Xbot.glb",
+    "clip": "walk",
+    "frames": [
+      0,
+      29
+    ],
+    "skeleton": "Mixamo standard (mixamorig:*)",
+    "triangles": 49112
+  },
+  "target": {
+    "proportions": "chibi: legs x0.55, arms x0.74, head x1.38",
+    "height_m": 1.913
+  },
+  "naive": {
+    "grounding_error_m": 0.5134,
+    "float_min_m": 0.4974,
+    "float_max_m": 0.5357,
+    "body_z_range_m": [
+      0.507,
+      1.913
+    ]
+  },
+  "constant_shift_only": {
+    "residual_error_m": 0.0098
+  },
+  "full_pipeline": {
+    "grounding_error_m": 0.0,
+    "max_error_m": 0.0,
+    "body_z_range_m": [
+      0.0,
+      1.405
+    ]
+  },
+  "error_reduction_pct": 100.0,
+  "same_rig_same_clip_pose_match": true,
+  "per_frame_float_m": [
+    0.5074,
+    0.5194,
+    0.5357,
+    0.5295,
+    0.5283,
+    0.5193,
+    0.5072,
+    0.4974,
+    0.4993,
+    0.5041,
+    0.5083,
+    0.5173,
+    0.5121,
+    0.5048,
+    0.5019,
+    0.5087,
+    0.5265,
+    0.5332,
+    0.5351,
+    0.5333,
+    0.5178,
+    0.5077,
+    0.5044,
+    0.5033,
+    0.5051,
+    0.5086,
+    0.5086,
+    0.507,
+    0.5043,
+    0.5074
+  ],
+  "per_frame_contact_m": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "annot": {
+    "width": 1280,
+    "height": 720,
+    "ground_py": 668.6,
+    "z_to_py": [
+      -319.8,
+      668.6
+    ],
+    "x_px": {
+      "naive": 374.7,
+      "full": 905.3
+    },
+    "head_top_py": 57.0
+  }
+}

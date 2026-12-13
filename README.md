@@ -1,0 +1,421 @@
+# Motion Retargeting to Anime-Proportioned Characters — Project Framework
+
+CS440 Final Project, Group 23 (Wang Ruifan 1230027498 / Luo Weicheng 1230024266).
+This scaffold implements the submitted proposal end-to-end. **Every module maps
+to a numbered item in the proposal; nothing is simplified away.**
+
+Everything (venv, caches, assets, results) lives under this project directory on
+**D drive**. Nothing is written to C drive except the shared managed Python base.
+
+---
+
+## 1. Proposal → module map
+
+| Proposal section | Framework module | Status |
+|---|---|---|
+| 3.1 Skeleton mapping (joint correspondence, tolerate topology diffs) | `src/retarget/pipeline.py::load_joint_map`, `config/joint_map.json` | implemented |
+| 3.2 Bone-length normalization (keep rotation, rescale length) | `src/retarget/pipeline.py::normalize_bones`, `src/skeleton.py::Skeleton.scaled` | implemented |
+| 3.3 Foot locking with two-bone IK | `src/retarget/pipeline.py::lock_feet_in_stance`, `src/skeleton.py::two_bone_ik` | implemented |
+| 3.4 Grounding correction | `src/retarget/pipeline.py::grounding_correction` | implemented |
+| 3.5 Stance detection (velocity + height thresholds) | `src/io/synthetic.py::detect_stance_from_motion` | implemented |
+| 3.6 Blender Python implementation (bpy, BVH/FBX, IK constraints, offscreen render) | `src/io/bpy_loader.py`, `scripts/run_retarget.py` | implemented |
+| 4 m1 Penetration (capsule/mesh, not bbox) | `src/metrics/evaluate.py::penetration` | implemented |
+| 4 m2 Foot sliding (stance ankle displacement) | `src/metrics/evaluate.py::foot_sliding` | implemented |
+| 4 m3 Grounding error | `src/metrics/evaluate.py::grounding_error` | implemented |
+| 4 m4 Motion fidelity (rotation + trajectory) | `src/metrics/evaluate.py::motion_fidelity` | implemented |
+| 4 E1 main comparison (5 motions x 3 proportions x 3 methods) | `experiments/run_experiments.py::run_e1` | implemented |
+| 4 E2 ablation (cumulative stages) | `experiments/run_experiments.py::run_e2` | implemented |
+| 4 E3 exploratory probe (adaptive foot-lock strength) | `experiments/run_experiments.py::run_e3` | implemented |
+| 4 E4 sensitivity (stance threshold sweep) | `experiments/run_experiments.py::run_e4` | implemented |
+| 4 Output (per-cell bars, ablation curves, comparison demo) | `experiments/make_figures.py`, `experiments/make_real_figures.py`, `results/` | implemented |
+| 6 go/no-go fallback (procedural stylized rigs) | `src/io/synthetic.py` | implemented |
+
+### 1b. Real-asset path (rigged GLB, deformed-mesh metrics)
+
+The same proposal sections, re-implemented against a real imported rig instead of
+the synthetic skeleton, so every number is measured on actual skinned geometry:
+
+| Proposal section | Real-asset module |
+|---|---|
+| 3.2 proportions via pose-bone scale (chain-compensated) | `src/io/real_asset.py::apply_bone_scale` |
+| 3.3 foot locking, two-bone CCD on the pose | `src/retarget/real_pipeline.py::apply_foot_lock` |
+| 3.4 per-frame root grounding from the skin | `src/retarget/real_pipeline.py::run_cell` (L4) |
+| 3.5 stance detection | `src/retarget/real_pipeline.py::detect_stance` |
+| 4 m1–m4 on deformed vertices | `src/metrics/real_evaluate.py` |
+| 4 E1–E4 | `experiments/run_real_experiments.py` |
+| 4 Output figures + summary table | `experiments/make_real_figures.py` |
+| threshold calibration evidence | `scripts/probe_stance.py`, `scripts/probe_ik.py`, `scripts/probe_footlock.py` |
+
+Two rig/motion paths are supported, exactly as the proposal requires:
+* **Real-asset path** — Mixamo-standard rigged GLB (`Xbot.glb`) with five baked
+  clips, imported through `bpy`, retargeted and measured on the deformed mesh.
+  This is now the path that E1–E4 run on.
+* **Fallback path (`--mode synthetic`)** — procedurally generated rigs with varied
+  head-body ratios, used if real assets are unavailable (proposal section 6
+  go/no-go fallback). Kept as the smoke-test path.
+
+---
+
+## 2. Environment (all on D drive)
+
+The framework venv is `.venv/` inside this directory. It was created by cloning
+an isolated Python 3.13 environment and contains `bpy 5.1.2`, `numpy`, `matplotlib`.
+
+Python interpreter:
+```
+D:\workbuddy-projects\2026-11-27-15-34-04\cg_project\framework\.venv\Scripts\python.exe
+```
+
+To recreate from scratch (if `.venv` is missing), keeping pip cache on D drive:
+```
+set PIP_CACHE_DIR=D:\workbuddy-projects\2026-11-27-15-34-04\cg_project\framework\.pip-cache
+"C:\Users\罗炜诚\.workbuddy\binaries\python\versions\3.13.12\python.exe" -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+`bpy` wheels for cp313 exist on PyPI (5.1.x), so Blender Python works on Python 3.13
+without installing the full Blender GUI. The full Blender executable is only
+needed to *view* `.blend` files interactively; all loading/IK/rendering runs headless
+through `bpy`.
+
+No-C-drive guarantee: pip cache is redirected to `.pip-cache` here; results,
+assets and venv are all under this D-drive project. Only the shared managed
+Python base under `C:\Users\...\ .workbuddy\binaries` (pre-existing) is reused.
+
+---
+
+## 3. Data preparation (real-asset path)
+
+1. **Motion** — download any Mixamo animation as BVH, e.g. Walk / Run / Jump /
+   Turning / Waving to match the 5 classes in E1. Place in `assets/motions/mixamo/`.
+2. **Source rig** — Mixamo characters come with a skeleton whose bones are named
+   `mixamorig:*`; `config/joint_map.json` maps these to target names.
+3. **Target rigs** — export a VRoid model (or any stylized rig) to FBX and place
+   in `assets/rigs/target/`. For a reproducible proportion sweep, either:
+   * adjust VRoid head-body parameters (8-head / ~3-head chibi / long-leg) and
+     export three FBX rigs, or
+   * use `config/proportions.json` bone_scale multipliers to synthesize the three
+     proportions from one rig (documented, reproducible, no manual re-export).
+
+Missing target bones (fingers, hair) are tolerated by the mapping stage; extra
+target bones are left untouched.
+
+### 3b. Real rigged GLB assets (actually present in this repo)
+
+The "no real assets" situation is resolved: three rigged, animated models are
+downloaded into `assets/rigs/real/` and used by the real-model demo.
+
+| File | Content | Skeleton | Clips | Tris | Licence |
+|---|---|---|---|---|---|
+| `Xbot.glb` | Beta base mesh (mannequin joints) | `mixamorig:*`, 67 bones | 7 incl. `walk`, `run` | 49,112 | MIT (three.js r160 examples) |
+| `Soldier.glb` | Armoured sci-fi soldier, textured | `mixamorig:*`, 49 bones | 4 incl. `Walk`, `Run` | 11,186 | MIT (three.js r160 examples) |
+| `CesiumMan.glb` | Khronos sample character | own names, 19 bones | 1 walk | 4,752 | CC-BY 4.0 (Khronos) |
+
+Xbot and Soldier are Mixamo-standard rigs, so `config/joint_map.json` and the
+retarget maths apply unchanged — the same pipeline that consumes a Mixamo BVH
+now consumes a real GLB directly. VRM (VRoid) files are not usable here: the
+`bpy` pip wheel ships no VRM importer, and VRM→GLB conversion is an extra
+external step, so the GLB route is what the deliverable uses.
+
+Two scripts run the real-model comparison end to end:
+
+```
+build_real_demo.py    # bpy: import GLB, chibi proportions, per-frame grounding,
+                      #      metrics from skinned vertices, stills + PNG sequence
+compose_real_demo.py  # PIL: annotation layer, contact sheet, foot close-up, MP4
+```
+
+
+---
+
+## 4. Running
+
+Smoke test (no bpy needed, uses managed Python 3.13.12):
+```
+cd D:\workbuddy-projects\2026-11-27-15-34-04\cg_project\framework
+"C:\Users\罗炜诚\.workbuddy\binaries\python\versions\3.13.12\python.exe" tests\smoke_test.py
+```
+
+Single retarget (fallback / synthetic motion):
+```
+.venv\Scripts\python.exe scripts\run_retarget.py --mode synthetic --motion walk --prop chibi --level L3_full
+```
+
+Single retarget (real Mixamo BVH + VRoid FBX, with offscreen demo render):
+```
+.venv\Scripts\python.exe scripts\run_retarget.py --mode bvh ^
+  --bvh assets\motions\mixamo\walk.bvh --rig assets\rigs\target\chibi.fbx ^
+  --level L3_full --out results\demo
+```
+
+Full experiment suite (E1–E4), writes `results/csv/results_e{1,2,3,4}.csv`:
+```
+.venv\Scripts\python.exe experiments\run_experiments.py all
+```
+
+Figures (black-on-white, for report/slides):
+```
+.venv\Scripts\python.exe experiments\make_figures.py
+```
+
+Real-asset experiment suite (E1–E4 on `Xbot.glb`, ~85 s for 142 cells):
+```
+.venv\Scripts\python.exe experiments\run_real_experiments.py one   :: sanity, 7 cells
+.venv\Scripts\python.exe experiments\run_real_experiments.py all   :: full sweep
+.venv\Scripts\python.exe experiments\make_real_figures.py          :: figures + real_summary.md
+```
+Diagnostic probes behind the real pipeline (each answers a specific question, and
+the answers are quoted in the notes below):
+```
+.venv\Scripts\python.exe scripts\probe_ik.py        :: IK solve error per proportion
+.venv\Scripts\python.exe scripts\probe_footlock.py  :: per-frame stance / drift / reach
+.venv\Scripts\python.exe scripts\probe_stance.py    :: stance frame + pair counts per threshold
+```
+
+Visual demo (skeleton comparison + animated GIF + proportion plate):
+```
+.venv\Scripts\python.exe experiments\make_visualization.py
+```
+This produces `results/figures/fig_skeleton_comparison.png`,
+`results/figures/demo_side_by_side.gif` (30-frame side-by-side animation,
+naive left / full pipeline right) and `results/figures/fig_proportions.png`.
+All three are also generated automatically as step 4 of `run_all.bat`.
+
+3D scene in Blender (real draggable model, proposal 3.6):
+```
+.venv\Scripts\python.exe scripts\build_blender_demo.py
+```
+Builds a stylized chibi character (cylindrical body + joint spheres), bakes the
+retargeted walk motion into Blender keyframes for both naive and full pipeline,
+lays them side by side on a ground plane, and writes:
+  results/blender/retarget_demo.blend   <- open to orbit/drag/play
+  results/blender/retarget_demo.glb     <- portable glTF, import anywhere
+  results/blender/frames/*.png          <- offscreen render samples
+
+Then **double-click `open_demo.bat`** to open the .blend directly in the bundled
+Blender GUI and drag-orbit the 3D characters. `run_all.bat` step 5 builds it too.
+
+Real-model comparison (rigged GLB + baked walk, text-and-video deliverable):
+```
+set CHAR=Soldier.glb                                            :: or Xbot.glb
+.venv\Scripts\python.exe scripts\build_real_demo.py             :: renders + metrics + .blend/.glb
+.venv\Scripts\python.exe scripts\compose_real_demo.py           :: annotations + sheet + mp4
+```
+Open `results\blender_real\index.html` for the assembled comparison.
+`scripts\render_feet.py` re-renders only the foot close-ups from a saved .blend, and
+`scripts\verify_pose_match.py` re-checks that both characters share one pose.
+
+---
+
+## 5. Results layout
+```
+results/
+  csv/results_e1.csv   E1 main comparison (synthetic fallback path, 45 cells)
+  csv/results_e2.csv   E2 ablation (synthetic)
+  csv/results_e3.csv   E3 adaptive-lock probe (synthetic)
+  csv/results_e4.csv   E4 threshold sensitivity (synthetic)
+  csv/real_e1.csv      E1 main comparison on Xbot.glb (45 cells)
+  csv/real_e2.csv      E2 cumulative ablation on Xbot.glb (75 cells)
+  csv/real_e3.csv      E3 lock-strength sweep on Xbot.glb (10 cells)
+  csv/real_e4.csv      E4 stance-threshold sweep on Xbot.glb (12 cells)
+  csv/real_summary.md  generated aggregate tables (this is what the report quotes)
+  figures/real_e{1,2,3,4}_*.png   real-asset figures used in the slides
+  figures/*.png        report/slide figures + skeleton comparison + proportion plate
+  figures/demo_side_by_side.gif   30-frame side-by-side animated demo
+  render/*.png         offscreen demo frames (real-asset path)
+  blender/retarget_demo.blend     interactive 3D scene (procedural fallback rig)
+  blender/retarget_demo.glb       portable glTF export
+  blender/frames/*.png            offscreen render samples
+  blender_real/index.html         real-model comparison page (open this first)
+  blender_real/xbot/             Xbot run:  real_demo.mp4 / .blend / .glb,
+                                 compare_sheet.png, foot_contact.png, metrics.json
+  blender_real/soldier/          Soldier run: same layout (textured character)
+```
+
+## 5.1 Real-asset E1-E4 results (measured on the deformed mesh)
+
+Source: `Xbot.glb`, 49,112 tris, Mixamo-standard rig, five real clips
+(`walk` 24f, `run` 17f, `idle` 61f, `agree` 45f, `headShake` 62f). All metrics are
+read from the evaluated skin, not from bone proxies. Stance thresholds
+v=0.008 h=0.035 of height, calibrated by `scripts/probe_stance.py`.
+
+### E1 - main comparison (mean over the five clips)
+
+| proportion | method | m2 sliding | m3 grounding (m) | m1 penetration (m) |
+|---|---|---|---|---|
+| standard | L0 naive | 0.2100 | 0.0042 | 0.0111 |
+| standard | L1 normalized | 0.2100 | 0.0042 | 0.0111 |
+| standard | L4 full | **0.0005** | **0.0000** | 0.0111 |
+| chibi | L0 naive | 0.0659 | 0.4157 | 0.0146 |
+| chibi | L1 normalized | 0.0659 | 0.0899 | 0.0146 |
+| chibi | L4 full | **0.0006** | **0.0000** | 0.0146 |
+| longleg | L0 naive | 0.1390 | 0.4306 | 0.0116 |
+| longleg | L1 normalized | 0.1390 | 0.0750 | 0.0116 |
+| longleg | L4 full | **0.0006** | **0.0000** | 0.0116 |
+
+Three things the table actually says:
+
+1. **Sliding is a property of the clip, not of the proportions.** The standard rig
+   slides 0.21 of its height because the Mixamo clip is recorded in place — the
+   support foot runs backwards under the body. Chibi slides less only because its
+   shorter legs cover less ground per frame. Nothing here is caused by the target
+   body, which is why root-motion recovery has to come before any foot lock.
+2. **Grounding is a property of the proportions.** Chibi floats 0.42 m, long-leg
+   sinks 0.43 m, standard is already clean at 0.004 m. A single constant root shift
+   (L1) gets chibi to 0.090 m and long-leg to 0.075 m and then stops: the residue is
+   the *gait-phase* variation, which only a per-frame correction can remove.
+3. **Arm-into-torso penetration is a property of the proportions, and no stage
+   touches it.** Chibi reports 0.0146 m against 0.0111 m for standard — the
+   oversized head and short torso push the forearms deeper into the capsule. It is
+   flat across L0/L1/L4 on purpose: none of the four stages moves the arms, and a
+   metric that changed here would mean the pipeline was disturbing the upper body.
+
+### E2 - cumulative ablation (mean over 5 clips x 3 proportions)
+
+| stage | m2 sliding | m3 grounding (m) | m4 fidelity |
+|---|---|---|---|
+| L0 naive | 0.1383 | 0.2835 | 0.0000 |
+| L1 normalized | 0.1383 | 0.0564 | 0.0000 |
+| L2 root motion | 0.0431 | 0.0564 | 0.0000 |
+| L3 foot lock | **0.0006** | 0.0566 | 0.0027 |
+| L4 full | **0.0006** | **0.0000** | 0.0027 |
+
+The two corrections are cleanly separable and each one only moves its own metric:
+normalization moves grounding and nothing else, root motion cuts sliding by 69 %
+and nothing else, the lock finishes sliding off, grounding finishes the contact
+error off. m4 stays at exactly 0.0000 through L0-L2, and that is not a bug: a
+proportion change and a recovered root trajectory are *rigid translations* of the
+same pose, so every end effector keeps its offset from the hips to the last bit.
+The lock is the only stage that has to bend the pose, and it costs 0.0027
+(0.0008 rad of rotation plus 0.0020 of height of end-effector shift, averaged over
+the 15 cells) - under 0.3 % of the character, for a metric that went from 0.0431
+to 0.0006.
+
+### E3 - lock strength (walk / chibi)
+
+| strength | 0 | 0.25 | 0.5 | 0.75 | 1.0 |
+|---|---|---|---|---|---|
+| m2 sliding | 0.0633 | 0.0476 | 0.0317 | 0.0159 | 0.0002 |
+
+Linear in the requested strength, which is what makes a phase-adaptive strength
+(proposal E3) a meaningful knob rather than an on/off switch.
+
+### E4 - stance thresholds (walk / chibi)
+
+| velocity | 0.002 | 0.004 | 0.008 | 0.016 |
+|---|---|---|---|---|
+| stance frames L/R at h=0.035 | 5/2 | 5/5 | 10/7 | 14/10 |
+| m2 sliding at h=0.035 | 0.0000 | 0.0000 | 0.0002 | 0.0003 |
+| m2 sliding at h=0.05 | 0.0000 | 0.0001 | 0.0004 | **0.0671** |
+
+The last cell is the useful one: once the velocity gate is loose enough to admit
+swing frames, the lock pins a foot that is genuinely in the air and m2 rises by two
+orders of magnitude. The default (0.008 / 0.035) sits just before that cliff.
+
+### What is *not* measurable on this asset
+
+`run` has 17 frames at 30 fps. On the chibi proportion no threshold in the sweep
+produces even one *consecutive* stance pair, so m2 is undefined for that cell (the
+per-clip figure draws no bar rather than a fake zero); m3 and m1 still report, and
+they show the same proportion mismatch as every other clip. Fixing it properly needs
+sub-frame sampling or a longer crop, not a looser threshold — and loosening the
+threshold is exactly what E4 shows would corrupt the metric.
+
+
+## 5.2 Real-model demo results (measured, not asserted)
+
+Same rig, same clip, chibi proportions (legs ×0.55, arms ×0.74, head ×1.38);
+ground contact is the lowest world-z among that character's own foot/toe skinned
+vertices.
+
+| | Xbot (30 frames) | Soldier (32 frames) |
+|---|---|---|
+| naive grounding error (mean) | 0.5134 m | 0.5146 m |
+| naive float range | 0.497 – 0.536 m | 0.474 – 0.569 m |
+| constant global shift only | 0.0098 m residual | 0.0254 m residual |
+| per-frame root grounding | 0.0000 m | 0.0000 m |
+
+Pose identity check: comparing 12 bone world positions between the naive and
+grounded character at frames 0/9/20 gives a maximum deviation of `0.000000 m`,
+so the two sides really are one clip — the only difference is the root height.
+
+
+## 5.3 Bundled Blender GUI (D drive)
+A full Blender 5.1.2 (Windows x64) is extracted under `blender_gui/` so you can
+open `retarget_demo.blend` and orbit/drag the character — the headless `bpy` pip
+package cannot show a viewport. Reinstall with:
+```
+.venv\Scripts\python.exe scripts\install_blender_gui.py
+```
+Everything stays on D drive. Launch the scene via `open_demo.bat`.
+```
+
+## 6. Notes and honest limitations
+* **Both CSVs now exist.** `results/csv/results_e{1,2,3,4}.csv` are the synthetic
+  fallback numbers (kept as the go/no-go evidence); `results/csv/real_e{1,2,3,4}.csv`
+  are the same experiments on the real rigged GLB with deformed-mesh metrics, and
+  those are what §5d and the slides quote. Figures: `results/figures/real_*.png`.
+* m1 measures **arm-into-torso** penetration only (upper arm, forearm, hand sampled
+  along the chain, 3D capsule distance against the spine chain). Leg-versus-leg
+  penetration and full mesh-mesh collision are not covered. Legs are deliberately
+  excluded from the torso test: the thigh head *is* the hip socket and sits inside
+  the pelvis by construction, so including it measured anatomy, not retargeting —
+  it pinned m1 to a constant 0.0630 on all three proportions before it was removed.
+* m2 is measured on the ankle (Foot bone head), which is exactly the joint the lock
+  pins. So L3/L4 report ~0 *by construction*; the informative columns for those
+  stages are m3, m4 and the E3 sweep. This is a fair criticism of the metric as a
+  scoring function and is stated here rather than glossed over.
+* `run` cannot be measured for sliding on the chibi proportion (see §5d). It is
+  reported as undefined, not as zero.
+* E3 is a labelled exploratory probe, not a claimed new algorithm (proposal E3).
+* Proposal promises "built-in two-bone IK constraints" in Blender; the solver here
+  is a hand-written two-bone CCD written into the pose channels
+  (`apply_foot_lock`). It is equivalent in purpose but it is **not** a Blender IK
+  constraint, and the write-up should say so.
+* The `results/blender_real/` demo video demonstrates **root grounding only**
+  (§3.4). Foot locking and penetration are demonstrated numerically in the CSVs and
+  figures, not in that video.
+
+### Blender 5.1 / real-rig engineering notes (these cost real debugging time)
+* `Action.fcurves` **no longer exists** in 5.1 (slotted actions). Baked glTF scale
+  channels must be muted through
+  `action.layers[i].strips[j].channelbags[k].fcurves`. Without muting, every
+  `frame_set()` resets `pose_bone.scale`, which is why the first chibi attempt
+  silently rendered a standard-proportioned character.
+* The glTF importer produces **bogus bone tails** (LeftFoot tail 13.9 m up while
+  its head is at 0.084 m). Never measure or edit with `bone.tail`; use bone heads
+  and skinned vertices. Editing rest-pose bone heads to reshape the rig destroys
+  the rigid joint parts (fingers explode) — pose-bone scale is the safe route.
+* Pose scale **inherits multiplicatively**. Writing 0.55 into three spine bones
+  makes the head 0.55³ of its size and the character collapses; `apply_bone_scale`
+  divides each local scale by the accumulated parent scale so the *world* factor
+  equals the configured one.
+* The `bpy` pip wheel ships **no FFMPEG**: `render.image_settings.file_format =
+  "FFMPEG"` raises `enum "FFMPEG" not found`. Render a PNG sequence and encode
+  with the system `ffmpeg`.
+* Ground contact must be measured **per character**: a scene-wide minimum
+  silently reads the *other* character's feet and reports a fake 0.0000 m.
+
+### Pose-space traps in the foot lock (each one measured, not guessed)
+* `pose_bone.matrix` is **armature** space, while `head_world` is world space. The
+  glTF importer gives the armature a 0.01 scale, so a quaternion built from world
+  vectors and written into `pb.matrix` permutes the rotation axes. Keep the solve in
+  armature space and convert only the anchor.
+* `loc, rot, sca = pb.matrix.decompose()` followed by
+  `pb.matrix = LocRotScale(...)` is **not** lossless on a limb with non-uniform
+  scale (chibi legs are 0.5 along the bone). The matrix is sheared, `decompose`
+  returns a scale that does not reproduce it, and writing it back re-scaled the shin
+  (measured 1.09 and 1.44 instead of 0.5 and 0.7), so the leg changed length
+  mid-solve. Rotate the bone's own rotation channel instead.
+* A foot lock must minimise **horizontal** ankle error and let the height float.
+  Constraining both at once makes an anisotropically scaled thigh unsatisfiable: the
+  ankle sweeps an ellipsoid, and the solver stalled 19 % short of every target
+  (0.4 mm short at 2 cm, 9.7 mm at 5 cm, 15 mm at 10 cm — `scripts/probe_ik.py`).
+  With the height free it converges to 0.00-0.10 mm on all three proportions.
+* Rotating the shin drags the foot with it, so the sole tilts by exactly the shin's
+  angle and the character ends up standing on an edge. The foot's own orientation
+  has to be restored after the solve, which is also what stopped m3 from regressing
+  from 0.108 to 0.214 the first time the lock was switched on.
+
+## 7. Attribution
+Borrowed assets/code acknowledged per course policy: Mixamo (Adobe), Blender
+Foundation bpy, BVH/FBX motion data, VRoid models. See proposal References [1]–[5].

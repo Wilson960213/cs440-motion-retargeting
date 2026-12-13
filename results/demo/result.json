@@ -1,0 +1,14 @@
+{
+  "motion": "walk",
+  "proportion": "chibi",
+  "level": "L3_full",
+  "mode": "bvh",
+  "metrics": {
+    "m1_penetration": 0.0,
+    "m2_foot_sliding": 0.0,
+    "m3_grounding": 0.11291393922618358,
+    "m4_rotation_error": 0.12653637055939806,
+    "m4_trajectory_error": 0.3528346736768632,
+    "m4_fidelity": 0.4793710442362613
+  }
+}

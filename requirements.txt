@@ -1,0 +1,11 @@
+# Core (works with managed Python 3.13.12, no Blender needed)
+numpy>=2.0
+matplotlib>=3.8
+
+# Blender Python API - enables real BVH/FBX loading and offscreen rendering
+# Install into the framework .venv (NOT global). bpy 5.1.x has cp313 wheels.
+bpy==5.1.2
+
+# PDF report generation (managed Python already has these)
+# reportlab>=4.0
+# pymupdf>=1.24

@@ -1,0 +1,36 @@
+{
+  "_comment": "E1 proportion sweep. Ratios are bone-length multipliers applied to the source (8-head) skeleton to synthesize each stylized rig via the VRoid head-body parameters workflow documented in README. head_body_ratio is heads-tall; 8=realistic control, ~3=chibi, long-leg=exaggerated. All limb multipliers are relative to the standard rig, so the sweep is reproducible.",
+  "standard": {
+    "head_body_ratio": 8.0,
+    "description": "realistic control (Mixamo baseline, 7-8 heads tall)",
+    "bone_scale": {
+      "Hips": 1.0, "Spine": 1.0, "Spine1": 1.0, "Spine2": 1.0, "Neck": 1.0, "Head": 1.0,
+      "LeftUpLeg": 1.0, "LeftLeg": 1.0, "LeftFoot": 1.0,
+      "RightUpLeg": 1.0, "RightLeg": 1.0, "RightFoot": 1.0,
+      "LeftShoulder": 1.0, "LeftArm": 1.0, "LeftForeArm": 1.0,
+      "RightShoulder": 1.0, "RightArm": 1.0, "RightForeArm": 1.0
+    }
+  },
+  "chibi": {
+    "head_body_ratio": 3.0,
+    "description": "oversized head, short torso, thin short limbs (approx 3 heads tall)",
+    "bone_scale": {
+      "Hips": 1.0, "Spine": 0.55, "Spine1": 0.55, "Spine2": 0.55, "Neck": 0.6, "Head": 1.9,
+      "LeftUpLeg": 0.5, "LeftLeg": 0.5, "LeftFoot": 0.7,
+      "RightUpLeg": 0.5, "RightLeg": 0.5, "RightFoot": 0.7,
+      "LeftShoulder": 0.8, "LeftArm": 0.6, "LeftForeArm": 0.6,
+      "RightShoulder": 0.8, "RightArm": 0.6, "RightForeArm": 0.6
+    }
+  },
+  "longleg": {
+    "head_body_ratio": 7.5,
+    "description": "exaggerated long-leg stylized proportions, small head, thin elongated limbs",
+    "bone_scale": {
+      "Hips": 1.0, "Spine": 0.85, "Spine1": 0.85, "Spine2": 0.85, "Neck": 0.9, "Head": 0.72,
+      "LeftUpLeg": 1.5, "LeftLeg": 1.55, "LeftFoot": 0.85,
+      "RightUpLeg": 1.5, "RightLeg": 1.55, "RightFoot": 0.85,
+      "LeftShoulder": 0.9, "LeftArm": 1.25, "LeftForeArm": 1.3,
+      "RightShoulder": 0.9, "RightArm": 1.25, "RightForeArm": 1.3
+    }
+  }
+}

@@ -1,0 +1,8 @@
+# Store every file byte-for-byte; this project mixes source, JSON, PNG, MP4 and
+# GLB, and a blanket text=auto rewrite only produces line-ending churn.
+* -text
+
+# The only files whose line endings are load-bearing: the double-click launchers
+# must be CRLF or cmd.exe mangles them.
+*.bat text eol=crlf
+*.cmd text eol=crlf
