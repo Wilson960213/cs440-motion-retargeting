@@ -25,9 +25,16 @@ Speaker notes are embedded in `docs/cs440_final_slides.pptx` (View → Notes / p
 ## Likely questions — short answers
 
 - **Isn't m2 ≈ 0 at L3/L4 by construction?** Yes — m2 is measured at the ankle
-  the lock pins. We state this in the report (Section 6). For L3/L4 read m3, m4
-  and the E3 strength sweep instead; E3 shows the lock strength scales sliding
-  smoothly (0.0642 → 0.0002) rather than being a free 0.
+  the lock pins. We state this in the report (Section 6). L3 still has informative
+  m3 (0.0360 m) and m4 (0.0028); at L4, m3 is zero by construction too (the root
+  is set from the lowest foot vertex), so L4 is judged by m4 and by the
+  definitional grounding correction. E3 is about lock strength, not m3.
+- **Why does E2 call L1 "normalized" if it's a root shift?** In the real pipeline
+  the target proportions are applied when `Character(...)` is built, for every
+  level (`height_m` is identical across L0/L1/L4 within a clip and proportion).
+  `L1_normalized` (historical CSV label) therefore adds only the constant
+  root-height shift `(leg_scale − 1)·mean hip height`; proportions are read across
+  the three proportion columns, not from an L0→L1 ablation.
 - **Why is penetration not improved?** m1 is arm-into-torso only and is driven by
   proportions: chibi's shortened arms (×0.6) end beside the pelvis, inside the
   0.1705 m capsule (0.0558 m vs 0.0111 m standard). No stage moves the arms, so
@@ -43,13 +50,20 @@ Speaker notes are embedded in `docs/cs440_final_slides.pptx` (View → Notes / p
 - **Why does the demo say 0.37 m while E1 says 0.438 m?** Different chibi sets:
   E1 uses `config/proportions.json` (legs ×0.5, torso ×0.55, head ×1.9); the demo
   uses the milder measured world factors (legs ×0.55, arms ×0.74, head ×1.38).
+- **Why is E1's L1 residual 0.0678 m while the demo's constant shift leaves
+  0.0090 m?** They are different corrections on different targets: E1's L1 is the
+  anthropometric shift `(leg_scale − 1)·mean hip height` on the harsher E1 chibi
+  (legs ×0.5), averaged over five clips; the demo's constant shift is the optimal
+  mean of the per-frame foot lows on the milder demo chibi (legs ×0.55), walk
+  only. E1's residue mixes a clip-dependent constant offset with per-frame
+  variation; the demo's 0.9 cm shows the per-frame variation alone.
 - **Why is `run` NaN in some cells?** `run` is 17 frames at 30 fps; at the default
   thresholds the chibi stance mask is 0L/4R (2/3 on long-leg) with no consecutive
   stance pair, so m2 is undefined for 6 E1 cells and excluded from the means —
   undefined, not zero. Fix: sub-frame sampling or a longer crop; loosening the
   threshold is exactly what E4 shows corrupts the metric (0.016/0.05 → 0.0679).
-- **Why is m4 exactly 0 through L0–L2?** A proportion change and a recovered
-  root trajectory are rigid translations of the same pose, so all offsets are
+- **Why is m4 exactly 0 through L0–L2?** The L1 constant root shift and the L2
+  recovered travel are rigid translations of the same pose, so all offsets are
   preserved bit-for-bit. Only the lock (L3) bends the pose: m4 0.0028 =
   0.0008 rad rotation + 0.0020 normalized end-effector shift.
 - **Why VRM/VRoid wasn't used.** The bpy pip wheel ships no VRM importer and
@@ -58,11 +72,14 @@ Speaker notes are embedded in `docs/cs440_final_slides.pptx` (View → Notes / p
   meshes. CesiumMan has its own bone names and was only surveyed.
 - **How do you know two demo characters are the same clip?**
   `scripts/verify_pose_match.py` compares 12 bone world positions at frames
-  0/9/20: max deviation 0.000000 m on both Xbot and Soldier.
+  0/9/20: coordinates are rounded to 5 decimals before the difference, and the
+  result is agreement within 1e-5 m on both Xbot and Soldier (it prints 0.000000).
 - **Reproducibility / cost.** Configs in `config/`, driver
   `experiments/run_real_experiments.py all`, fixed frames and seed; 142 cells in
   about 85 s headless on CPU (`bpy 5.1.2`, Python 3.13). All CSVs and figure
-  scripts are in the repo; `docs/build_slides.py` rebuilds the deck.
+  scripts are in the repo; `docs/build_slides.py` rebuilds the deck (needs
+  `python-pptx` + `Pillow`, both in requirements.txt) and `docs/build_report.py`
+  rebuilds the PDF (needs Chrome).
 - **Threshold cliff in E4?** With v=0.016, h=0.05 the velocity gate admits swing
   frames (stance mask grows to 16/13 of 48), the lock pins an airborne foot and
   m2 jumps to 0.0679 — two orders of magnitude. Default 0.008/0.035 sits just

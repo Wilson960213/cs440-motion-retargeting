@@ -6,6 +6,9 @@ matplotlib>=3.8
 # Install into the framework .venv (NOT global). bpy 5.1.x has cp313 wheels.
 bpy==5.1.2
 
-# PDF report generation (managed Python already has these)
-# reportlab>=4.0
-# pymupdf>=1.24
+# Docs build (docs/build_slides.py); not needed to run the experiments
+python-pptx>=1.0
+Pillow>=10
+
+# PDF report build (docs/build_report.py) uses external headless Chrome/Chromium;
+# no extra Python package is required.

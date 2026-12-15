@@ -8,9 +8,11 @@ Everything (venv, caches, assets, results) lives under this project directory on
 **D drive**. Nothing is written to C drive except the shared managed Python base.
 
 **Final deliverables** (Dec 2026): `docs/cs440_final_slides.pptx` (12 slides,
-speaker notes on every slide), `docs/cs440_final_report.pdf` (A4, 6 pages; HTML
+speaker notes on every slide), `docs/cs440_final_report.pdf` (A4, 7 pages; HTML
 source in `docs/cs440_final_report.html`), `docs/build_slides.py` regenerates the
-deck. Demo video: `results/blender_real/xbot/real_demo.mp4` and
+deck (reads the CSVs / metrics.json / GLBs directly; needs `python-pptx` and
+`Pillow`, both in `requirements.txt`), `docs/build_report.py` regenerates the PDF
+(headless Chrome). Demo video: `results/blender_real/xbot/real_demo.mp4` and
 `results/blender_real/soldier/real_demo.mp4`.
 
 ---
@@ -113,8 +115,8 @@ downloaded into `assets/rigs/real/` and used by the real-model demo.
 | File | Content | Skeleton | Clips | Tris | Licence |
 |---|---|---|---|---|---|
 | `Xbot.glb` | Beta base mesh (mannequin joints) | `mixamorig:*`, 67 bones | 7 incl. `walk`, `run` | 49,112 | MIT (three.js r160 examples) |
-| `Soldier.glb` | Armoured sci-fi soldier, textured | `mixamorig:*`, 49 bones | 4 incl. `Walk`, `Run` | 11,186 | MIT (three.js r160 examples) |
-| `CesiumMan.glb` | Khronos sample character | own names, 19 bones | 1 walk | 4,752 | CC-BY 4.0 (Khronos) |
+| `Soldier.glb` | Armoured sci-fi soldier, textured | `mixamorig:*`, 49 bones (main skin) | 4 incl. `Walk`, `Run` | 11,186 main body (+190 visor) | MIT (three.js r160 examples) |
+| `CesiumMan.glb` | Khronos sample character | own names, 19 bones | 1 walk | 4,672 | CC-BY 4.0 (Khronos) |
 
 Xbot and Soldier are Mixamo-standard rigs, so `config/joint_map.json` and the
 retarget maths apply unchanged — the same pipeline that consumes a Mixamo BVH
@@ -249,18 +251,26 @@ v=0.008 h=0.035 of height, calibrated by `scripts/probe_stance.py`.
 | proportion | method | m2 sliding | m3 grounding (m) | m1 penetration (m) |
 |---|---|---|---|---|
 | standard | L0 naive | 0.2100 | 0.0042 | 0.0111 |
-| standard | L1 normalized | 0.2100 | 0.0042 | 0.0111 |
+| standard | L1 root shift | 0.2100 | 0.0042 | 0.0111 |
 | standard | L4 full | **0.0005** | **0.0000** | 0.0111 |
 | chibi | L0 naive | 0.0835 | 0.4379 | 0.0558 |
-| chibi | L1 normalized | 0.0835 | 0.0678 | 0.0558 |
+| chibi | L1 root shift | 0.0835 | 0.0678 | 0.0558 |
 | chibi | L4 full | **0.0008** | **0.0000** | 0.0558 |
 | longleg | L0 naive | 0.1706 | 0.4703 | 0.0257 |
-| longleg | L1 normalized | 0.1706 | 0.0354 | 0.0257 |
+| longleg | L1 root shift | 0.1706 | 0.0354 | 0.0257 |
 | longleg | L4 full | **0.0007** | **0.0000** | 0.0257 |
 
 m2 is averaged over the clips where it is defined: 5 for standard, 4 for chibi and
 long-leg (the 17-frame `run` crop has no consecutive stance pair there; see *What is
 not measurable on this asset*). m1/m3 cover all five clips.
+
+Note on level names: `src/retarget/real_pipeline.py::run_cell` builds
+`Character(glb, clip, props[prop_key]['bone_scale'])` for every level, so the
+target proportions are applied at construction to all levels (and `height_m` is
+identical across L0/L1/L4 for a given clip and proportion). `L1_normalized`
+therefore adds only the constant root-height shift `(leg_scale - 1) * mean hip
+height`; the proportion effect is read across the proportion columns, not from an
+L0→L1 ablation.
 
 Three things the table actually says:
 
@@ -268,13 +278,17 @@ Three things the table actually says:
    slides 0.21 of its height because the Mixamo clip is recorded in place — the
    support foot runs backwards under the body. Chibi slides 0.084 and long-leg
    0.171 only because their legs cover a different amount of ground per frame; L1,
-   the only proportion-only stage, leaves m2 untouched to the last digit. Nothing
-   here is caused by the target body, which is why root-motion recovery has to come
-   before any foot lock.
+   which adds only a constant root-height shift on the already proportion-scaled
+   target, leaves m2 untouched to the last digit. Nothing here is caused by the
+   target body, which is why root-motion recovery has to come before any foot lock.
 2. **Grounding is a property of the proportions.** Chibi floats 0.438 m, long-leg
    sinks 0.470 m, standard is already clean at 0.004 m. A single constant root shift
-   (L1) gets chibi to 0.068 m and long-leg to 0.035 m and then stops: the residue is
-   the *gait-phase* variation, which only a per-frame correction can remove.
+   (L1) gets chibi to 0.068 m and long-leg to 0.035 m. That shift is anthropometric,
+   not fitted to the foot lows: unlike the demo's mean-of-lows shift (0.9–2.9 cm on
+   the milder chibi, walk only), the L1 residue mixes a clip-dependent constant
+   offset with per-frame variation. Only a per-frame correction removes it (and L4
+   sets the root from the same lowest-foot quantity it is evaluated on, so its
+   m3 = 0 is by construction).
 3. **Arm-into-torso penetration is a property of the proportions, and no stage
    touches it.** Chibi reports 0.0558 m against 0.0111 m for standard (long-leg
    0.0257 m). With the arm chain actually shortened (upper arm and forearm ×0.6)
@@ -289,16 +303,17 @@ Three things the table actually says:
 | stage | m2 sliding | m3 grounding (m) | m4 fidelity |
 |---|---|---|---|
 | L0 naive | 0.1589 | 0.3041 | 0.0000 |
-| L1 normalized | 0.1589 | 0.0358 | 0.0000 |
+| L1 root shift | 0.1589 | 0.0358 | 0.0000 |
 | L2 root motion | 0.0497 | 0.0358 | 0.0000 |
 | L3 foot lock | **0.0007** | 0.0360 | 0.0028 |
 | L4 full | **0.0007** | **0.0000** | 0.0028 |
 
 The two corrections are cleanly separable and each one only moves its own metric:
-normalization moves grounding and nothing else, root motion cuts sliding by 69 %
-and nothing else, the lock finishes sliding off, grounding finishes the contact
-error off. m4 stays at exactly 0.0000 through L0-L2, and that is not a bug: a
-proportion change and a recovered root trajectory are *rigid translations* of the
+the L1 root-height shift moves grounding and nothing else, root motion cuts
+sliding by 69 % and nothing else, the lock finishes sliding off, and L4 sets the
+root from the lowest foot vertex so grounding goes 0.0360 → 0.0000 by
+construction. m4 stays at exactly 0.0000 through L0-L2, and that is not a bug:
+the L1 constant shift and the L2 recovered travel are *rigid translations* of the
 same pose, so every end effector keeps its offset from the hips to the last bit.
 The lock is the only stage that has to bend the pose, and it costs 0.0028
 (0.0008 rad of rotation plus 0.0020 of height of end-effector shift, averaged over
@@ -355,9 +370,10 @@ vertices.
 | per-frame root grounding | 0.0000 m | 0.0000 m |
 
 Pose identity check (`scripts/verify_pose_match.py`): comparing 12 bone world
-positions between the naive and grounded character at frames 0/9/20 gives a maximum
-deviation of `0.000000 m` on both assets, so the two sides really are one clip —
-the only difference is the root height.
+positions between the naive and grounded character at frames 0/9/20 gives
+agreement to within `1e-5 m` on both assets (coordinates are rounded to 5 decimals
+before the comparison; the script prints `0.000000 m`), so the two sides really
+are one clip — the only difference is the root height.
 
 
 ## 5.3 Bundled Blender GUI (D drive)
@@ -420,9 +436,12 @@ explicit user-perspective view instead of `view_center_camera`.
   the pelvis by construction, so including it measured anatomy, not retargeting —
   it pinned m1 to a constant 0.0630 on all three proportions before it was removed.
 * m2 is measured on the ankle (Foot bone head), which is exactly the joint the lock
-  pins. So L3/L4 report ~0 *by construction*; the informative columns for those
-  stages are m3, m4 and the E3 sweep. This is a fair criticism of the metric as a
-  scoring function and is stated here rather than glossed over.
+  pins. So L3/L4 report ~0 *by construction*; this is a fair criticism of the metric
+  as a scoring function and is stated here rather than glossed over. L3's m3
+  (0.0360 m) and m4 (0.0028) still carry information; at L4, m3 is zero by
+  construction too (the root is set from the lowest foot vertex), so L4 is judged
+  by m4 and by the definitional grounding correction itself. The E3 sweep is about
+  lock strength, not m3.
 * `run` cannot be measured for sliding on the chibi proportion (see §5d). It is
   reported as undefined, not as zero.
 * E3 is a labelled exploratory probe, not a claimed new algorithm (proposal E3).

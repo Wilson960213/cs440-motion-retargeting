@@ -1,0 +1,50 @@
+#!/usr/bin/env python3
+"""Rebuild docs/cs440_final_report.pdf from docs/cs440_final_report.html.
+
+Uses headless Chrome / Chromium (the CSS @page rules produce the A4 layout and the
+running footer). No extra Python packages are needed.
+
+Run:  python3 docs/build_report.py
+Env:  CHROME=/path/to/chrome   (optional; common macOS/Linux/Windows paths are tried)
+"""
+import os
+import shutil
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+HTML = os.path.join(HERE, "cs440_final_report.html")
+PDF = os.path.join(HERE, "cs440_final_report.pdf")
+
+CANDIDATES = [
+    os.environ.get("CHROME", ""),
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
+    "/usr/bin/google-chrome",
+    "/usr/bin/chromium",
+    "/usr/bin/chromium-browser",
+    shutil.which("google-chrome") or "",
+    shutil.which("chromium") or "",
+    r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+]
+chrome = next((p for p in CANDIDATES if p and os.path.exists(p)), None)
+if not chrome:
+    sys.exit("Chrome/Chromium not found; set CHROME=/path/to/chrome")
+
+cmd = [
+    chrome,
+    "--headless=new",
+    "--disable-gpu",
+    "--no-sandbox",
+    "--no-pdf-header-footer",
+    f"--print-to-pdf={PDF}",
+    "file://" + HTML.replace(" ", "%20"),
+]
+subprocess.run(cmd, check=True)
+print("wrote", PDF, os.path.getsize(PDF), "bytes")
+try:
+    import fitz
+    d = fitz.open(PDF)
+    print("pages:", d.page_count)
+except Exception:
+    pass

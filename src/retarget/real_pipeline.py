@@ -257,6 +257,11 @@ def run_cell(glb: str, clip: str, prop_key: str, props: dict, level: str,
                                        sc.get("height_threshold", 0.035))
     travel = derive_root_motion(track_L, track_R, stance_L, stance_R)
 
+    # NOTE: Character(...) above has already applied props[prop_key]["bone_scale"]
+    # for EVERY level, so the target proportions are not an L0->L1 delta.  L1
+    # ("L1_normalized" in the CSVs, historical name) adds only this constant
+    # anthropometric root-height shift on top of the already scaled rig; the
+    # proportion effect is read across the proportion columns.
     leg_scale = props[prop_key].get("bone_scale", {}).get("LeftUpLeg", 1.0)
     static_dz = (leg_scale - 1.0) * float(np.mean([b["hip_z"] for b in base]))
 
