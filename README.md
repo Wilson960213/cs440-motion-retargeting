@@ -197,7 +197,7 @@ Blender GUI and drag-orbit the 3D characters. `run_all.bat` step 5 builds it too
 Real-model comparison (rigged GLB + baked walk, text-and-video deliverable):
 ```
 set CHAR=Soldier.glb                                            :: or Xbot.glb
-.venv\Scripts\python.exe scripts\build_real_demo.py             :: renders + metrics + .blend/.glb
+.venv\Scripts\python.exe scripts\build_real_demo.py             :: renders + metrics + .blend
 .venv\Scripts\python.exe scripts\compose_real_demo.py           :: annotations + sheet + mp4
 ```
 Open `results\blender_real\index.html` for the assembled comparison.
@@ -226,7 +226,7 @@ results/
   blender/retarget_demo.glb       portable glTF export
   blender/frames/*.png            offscreen render samples
   blender_real/index.html         real-model comparison page (open this first)
-  blender_real/xbot/             Xbot run:  real_demo.mp4 / .blend / .glb,
+  blender_real/xbot/             Xbot run:  real_demo.mp4 / .blend,
                                  compare_sheet.png, foot_contact.png, metrics.json
   blender_real/soldier/          Soldier run: same layout (textured character)
 ```
@@ -462,6 +462,13 @@ explicit user-perspective view instead of `view_center_camera`.
   with the system `ffmpeg`.
 * Ground contact must be measured **per character**: a scene-wide minimum
   silently reads the *other* character's feet and reports a fake 0.0000 m.
+* `bpy.ops.export_scene.gltf(..., export_bake_animation=True)` **resets every
+  pose-bone scale to (1,1,1) in memory** (and does not carry pose scale into the
+  GLB). The old build exported the GLB before rendering stills/sequence, so the
+  rendered video showed two standard-proportioned characters while the keyed
+  `-0.37 m` controller offset remained — the right character's legs were cut off
+  by the floor. `.blend` is saved before any export and is unaffected. The GLB
+  export was removed; render stills/foot close-ups/sequence first.
 
 ### Pose-space traps in the foot lock (each one measured, not guessed)
 * `pose_bone.matrix` is **armature** space, while `head_world` is world space. The

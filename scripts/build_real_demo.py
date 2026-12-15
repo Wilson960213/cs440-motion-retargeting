@@ -9,8 +9,13 @@ TARGET : the same rig restyled to chibi proportions through pose-bone scale
          The clip's root height was authored for standard proportions and no
          longer matches the shorter body.
 
-LEFT  = NAIVE : rotations only, root untouched  -> the mesh floats ~0.52 m.
+LEFT  = NAIVE : rotations only, root untouched  -> the mesh floats ~0.37 m.
 RIGHT = FULL  : + per-frame root grounding (proposal 3.4) -> lowest foot vertex on z=0.
+
+Do NOT call export_scene.gltf here: with export_bake_animation=True it resets
+every pose-bone scale to (1,1,1) in memory (and does not carry pose scale into
+the GLB anyway), so the exported file and anything rendered after it lose the
+chibi proportions while the grounded ctrl offset stays -> right character sinks.
 
 Renders stay clean (no 3D text); labels are composited afterwards by
 compose_real_demo.py so they are crisp and never clipped.
@@ -374,13 +379,6 @@ def main():
 
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "real_demo.blend"))
     print("saved blend")
-    try:
-        bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, "real_demo.glb"), export_format="GLB",
-                                  export_animations=True, export_frame_range=True,
-                                  export_bake_animation=True, use_visible=True)
-        print("exported glb")
-    except Exception as e:
-        print("glb export skipped:", str(e)[:140])
 
     # stills
     for f in (fs, fs + (fe - fs) // 3, fs + 2 * (fe - fs) // 3, fe - 1):
@@ -409,6 +407,7 @@ def main():
 
     with open(os.path.join(OUT, "metrics.json"), "w", encoding="utf8") as fp:
         json.dump(metrics, fp, indent=2)
+
     print("REAL DEMO DONE")
 
 
