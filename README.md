@@ -347,7 +347,45 @@ package cannot show a viewport. Reinstall with:
 .venv\Scripts\python.exe scripts\install_blender_gui.py
 ```
 Everything stays on D drive. Launch the scene via `open_demo.bat`.
+
+### 5.4 Viewing the real-model scenes in Blender
+
+Double-click `open_real_demo.bat` and press `1` (Xbot) or `2` (Soldier). It runs
+`blender.exe <blend> --python scripts/view_camera.py`, which frames the two
+characters (target `(0, 0.10, 0.95)`, 4.6 m away, 50 mm lens, 8 deg pitch), sets
+solid texture shading and turns overlays off. The same framing is saved inside
+the `.blend`, so opening the file directly is also correct; `view_camera.py` is
+for the workspaces and for re-framing at launch.
+
+The `.blend` files have been through `scripts/prepare_real_scene.py`. Two
+glTF-importer artefacts are invisible to the renderer but drawn by the viewport,
+and both had to be removed before the GUI showed characters:
+
+* **2 m icosphere custom shapes.** Every pose bone points `custom_shape` at an
+  icosphere parked in a hidden `glTF_not_exported` collection. The viewport
+  ignores the collection's visibility and draws a sphere per bone -> the file
+  opens as one huge ball.
+* **Octahedral bones with 44 m tails.** The importer's bone tails are garbage:
+  `mixamorig:LeftLeg` measures 4452.8 in bone space, i.e. 44.5 m in world at the
+  armature's 0.01 scale. With `display_type='OCTAHEDRAL'` and
+  `show_in_front=True` each bone draws as a 44 m grey wedge in front of the
+  character; 67 of them cover the whole viewport. Bone tails cannot be edited
+  (they define the rest axes the pose animation is relative to), so the armature
+  objects are hidden with `hide_set(True)` - skinning still applies (measured:
+  `Beta_Surface` keeps its evaluated z range 0.50-1.88 m).
+
+That is why offscreen renders (`_blend_check.png`) looked right the whole time
+while the GUI did not. `scripts/verify_real_blend.py` re-checks the settings:
 ```
+blender.exe -b results\blender_real\xbot\real_demo.blend --python scripts\verify_real_blend.py
+```
+Expect `icosphere_objects=0 custom_shapes=0`, `armatures_all_hidden=True (2/2)`,
+`longest_bone_world_m` ~44.5 and `viewports` no longer reporting `zoom22.2`.
+Note `view_camera_zoom` is per-viewport and was saved at 22.2 on the Animation
+screen; a stale value like that draws camera view zoomed into millimetres, and
+`view_camera_zoom = 0` is not "fit" either (it leaves the frame at ~45 % of the
+viewport on this machine's 150 % scaling), which is why the framing uses an
+explicit user-perspective view instead of `view_center_camera`.
 
 ## 6. Notes and honest limitations
 * **Both CSVs now exist.** `results/csv/results_e{1,2,3,4}.csv` are the synthetic
