@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Motion Retargeting to Anime-Proportioned Characters</title>
+<style>
+@page {
+  size: A4;
+  margin: 17mm 17mm 16mm 17mm;
+  @bottom-left { content: "CS440 Final Project · Group 23 · Wang Ruifan & Luo Weicheng"; font-family: "Helvetica Neue", Arial, sans-serif; font-size: 7.6pt; color: #777; }
+  @bottom-right { content: counter(page) " / " counter(pages); font-family: "Helvetica Neue", Arial, sans-serif; font-size: 7.6pt; color: #777; }
+}
+* { box-sizing: border-box; }
+body {
+  font-family: "Charter", "Georgia", "Times New Roman", serif;
+  font-size: 9.4pt;
+  line-height: 1.36;
+  color: #111;
+  margin: 0;
+}
+h1, h2, h3, .kicker, .authors, .affil, table, figcaption, .abstract-label, #refs li {
+  font-family: "Helvetica Neue", Arial, sans-serif;
+}
+.kicker { font-size: 7.8pt; letter-spacing: 1.2px; text-transform: uppercase; color: #666; margin: 0 0 7px 0; }
+h1 { font-size: 18.5pt; line-height: 1.16; margin: 0 0 8px 0; letter-spacing: -0.2px; }
+.authors { font-size: 10pt; margin: 0 0 2px 0; }
+.affil { font-size: 8.4pt; color: #555; margin: 0 0 10px 0; }
+.rule { border-top: 1.6px solid #111; margin: 8px 0 12px 0; }
+.abstract { background: #f4f4f2; border-left: 3px solid #111; padding: 9px 12px 9px 12px; margin: 0 0 14px 0; font-size: 9.35pt; line-height: 1.4; }
+.abstract .abstract-label { display: block; font-size: 7.6pt; font-weight: 700; letter-spacing: 1.1px; text-transform: uppercase; margin-bottom: 3px; }
+h2 { font-size: 10.6pt; margin: 12px 0 4px 0; letter-spacing: 0.1px; }
+h3 { font-size: 9.7pt; margin: 9px 0 3px 0; }
+p { margin: 0 0 6px 0; text-align: justify; }
+ul { margin: 2px 0 6px 16px; padding: 0; }
+li { margin: 0 0 2px 0; }
+.twocol { display: flex; gap: 16px; }
+.twocol > div { flex: 1; }
+figure { margin: 6px 0 9px 0; page-break-inside: avoid; }
+figure img { width: 88%; display: block; margin: 0 auto; border: 1px solid #dcdcdc; }
+figcaption { font-size: 7.9pt; line-height: 1.3; color: #444; margin-top: 4px; }
+figcaption b { color: #111; }
+table { border-collapse: collapse; width: 100%; font-size: 8.35pt; margin: 5px 0 9px 0; page-break-inside: avoid; }
+th { text-align: left; border-bottom: 1.4px solid #111; padding: 3px 5px; font-weight: 700; }
+td { padding: 2.8px 5px; border-bottom: 0.5px solid #cfcfcf; }
+tr:last-child td { border-bottom: 1.0px solid #111; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.tablecap { font-family: "Helvetica Neue", Arial, sans-serif; font-size: 7.9pt; color: #444; margin: 0 0 8px 0; }
+.tablecap b { color: #111; }
+.small { font-size: 8.2pt; color: #555; line-height: 1.35; }
+code { font-family: "SFMono-Regular", Menlo, monospace; font-size: 8.4pt; }
+.kv { font-family: "Helvetica Neue", Arial, sans-serif; font-size: 8.2pt; }
+#refs { font-size: 8.25pt; line-height: 1.3; margin: 4px 0 0 18px; padding: 0; }
+#refs li { margin-bottom: 2px; }
+.nobreak { page-break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<div class="kicker">CS440 Computer Graphics · Final Project · Group 23</div>
+<h1>Motion Retargeting to Anime-Proportioned Characters: Skeleton Mapping, Proportion Normalization, Foot Locking and Grounding</h1>
+<div class="authors">Wang Ruifan (1230027498) &nbsp;·&nbsp; Luo Weicheng (1230024266)</div>
+<div class="affil">Faculty of Innovation Engineering, Macau University of Science and Technology &nbsp;·&nbsp; December 2026</div>
+<div class="rule"></div>
+
+<div class="abstract">
+<span class="abstract-label">Abstract</span>
+Motion libraries such as Mixamo are authored for realistic, roughly eight-head-tall bodies. When the same joint rotations are applied to anime-proportioned characters, end-effectors land in the wrong places: arms push into the torso, the support foot skates, and the character floats above or sinks into the floor. We build a retargeting pipeline that separates skeleton mapping, proportion normalization, in-place root-motion recovery, two-bone foot locking and per-frame grounding, and we evaluate it on a real rigged character (Xbot.glb: 49,112 triangles, 67 bones, five real clips) with four metrics measured on the deformed skinned mesh. Across three proportions, the full pipeline reduces stance-foot sliding from 0.084–0.210 to at most 0.0008 of character height and grounding error from up to 0.470 m to below 0.0001 m, at a motion-fidelity cost of 0.0028. A cumulative ablation shows that each stage moves only its own metric. We also report the negative results and measurement caveats: arm-into-torso penetration is driven by proportions and is unchanged by every stage; the sliding metric is measured at the ankle the lock pins; and one 17-frame run clip yields no consecutive stance pair on the chibi and long-leg targets.
+</div>
+
+<h2>1. Introduction</h2>
+<p>Game-animation and VTuber pipelines increasingly mix two different conventions: motion data is captured or bought for realistic bodies, while the visible character is stylized. Anime characters use exaggerated proportions — oversized heads, short torsos, thin limbs — so copying a standard clip's joint rotations verbatim moves the end-effectors to completely different world positions. Three artifacts are immediately visible: limbs intersect the torso on wide gestures, the support foot slides along the ground during stance, and the feet float above or sink into the floor.</p>
+<p>This project asks three questions. (1) Can a small, interpretable set of stages remove those artifacts on a <em>real</em> rigged asset rather than a synthetic skeleton? (2) Which stage fixes which metric, and what does the correction cost in motion fidelity? (3) What does the metric protocol fail to see? Our answer is a reproducible Blender-Python (bpy) pipeline, a four-metric protocol computed from deformed vertices, a full E1–E4 experiment on a Mixamo-standard GLB, and an explicit list of what remains unfixed.</p>
+<p>Our contributions are: a working real-asset retargeting pipeline (joint mapping, axis-aware proportion scaling, in-place root-motion recovery, two-bone CCD foot locking, per-frame skin-based grounding); a four-metric evaluation protocol; a 142-cell experiment (E1–E4) with a cumulative ablation and threshold sweeps; and a side-by-side visual demo with measured grounding numbers on two rigs.</p>
+
+<h2>2. Related Work</h2>
+<p>Constrained motion retargeting was formulated by Gleicher [1], who retargets a motion to a new character while preserving constraints; Popović and Witkin [2] combine scaling with inverse kinematics for physically based motion transformation. Our pipeline follows this classical rotation-preserving, IK-based route and does not claim a new IK solver — the foot lock is a plain two-bone CCD. Foot locking and root grounding are standard practices in character animation; we apply them to the stylized-proportion case and measure the result. Auto-rigging work such as UniRig [3] produces skeletons with non-standard topology, which motivates an explicit skeleton-mapping stage that tolerates missing or extra bones. Mixamo [4] supplies the motion and rig standard, and Blender's bpy API [5] is the implementation substrate. Our evaluation protocol is deliberately simple and reproducible rather than a claimed benchmark.</p>
+
+<h2>3. Method</h2>
+<p>The pipeline turns a Mixamo-standard character plus clip into a retargeted, grounded character in five cumulative levels; each level is a strict superset of the previous one so that E2 can attribute a metric change to one stage.</p>
+
+<h3>3.1 Skeleton mapping and proportion normalization (L1)</h3>
+<p>Joints are matched by name through a hand-checkable table (<code>config/joint_map.json</code>) that maps <code>mixamorig:*</code> names to target names and tolerates missing finger or extra hair bones. Rotations are treated as motion semantics and lengths as character identity. For L1 the target proportions are applied through pose-bone scale rather than by editing rest bones (editing rest heads destroys rigid joint parts). <code>apply_bone_scale</code> reads each bone's dominant child-offset axis from the rig, solves the local scale against the accumulated 3×3 parent transform, and lets unlisted bones cancel inherited scale. This matters because pose scale inherits multiplicatively and the length axis differs per rig: scaling Y on an Xbot arm only flattened it, and writing 0.55 into both leg bones gave 0.55 on the thigh but 0.55² = 0.31 on the shin. After the fix the measured world factors are exact (e.g. thigh 0.5500, shin 0.5500, upper arm 0.7400, forearm 0.7400, neck 1.1200, head 1.3800 on both Xbot and Soldier). One exception is measured and documented: <code>longleg</code> asks for foot ×0.85, but the toe bone points diagonally in the foot frame, so no single-axis scale reaches it and the solver returns the closest reachable length (×0.98). L1 also shifts the root height by the leg factor (pure anthropometry, no peeking at the clip).</p>
+
+<h3>3.2 Stance detection and root-motion recovery (L2)</h3>
+<p>A foot is marked as support when it is the lower foot, its vertical speed is below <code>v·H</code> (v = 0.008) and its height above the lower foot is below <code>h·H</code> (h = 0.035), where H is character height. Horizontal speed is deliberately not used: Mixamo locomotion is recorded in place, so even a perfect clip has its support foot sliding backwards under the body. The same mask drives both the IK lock and metric m2, so the evaluation measures exactly what the method targets. Because a lock on an in-place clip would pin a foot that is meant to travel, L2 recovers a constant travel velocity from the median stance-foot drift and translates the root accordingly; a constant velocity is used on purpose so that the variation through the stance phase is left for L3 to remove, rather than making the metric self-fulfilling. Thresholds were calibrated by <code>probe_stance.py</code> on the walk clip; E4 sweeps them.</p>
+
+<h3>3.3 Foot locking with two-bone CCD (L3)</h3>
+<p>During stance, each ankle is pinned toward a world anchor captured at stance entry. The solver is cyclic coordinate descent (20 iterations, 0.4 mm tolerance) on the ankle's <em>horizontal</em> position only; the aim point is rebuilt with the ankle's current height so the height floats. Constraining height as well creates three constraints for two rotational degrees of freedom: on the chibi rig the anisotropically scaled thigh makes the ankle sweep an ellipsoid, and the solver stalled 19% short of every target. Rotations are written into the bone's own rotation channel in bone basis rather than through <code>pose_bone.matrix</code>, because <code>decompose()</code> of a sheared, non-uniformly scaled limb is not lossless and silently changed the shin length mid-solve. After the solve the foot's own orientation is restored, otherwise the sole tilts by the shin angle and the character stands on an edge (m3 regressed from 0.108 to 0.214 m the first time the lock was switched on). A strength parameter in [0, 1] blends the correction and is swept in E3.</p>
+
+<h3>3.4 Per-frame grounding from the skin (L4)</h3>
+<p>After the legs are solved, the lowest world-z among that character's own foot/toe skinned vertices is measured each frame and the root controller is shifted so that this vertex sits on z = 0. Ground contact must be measured per character: a scene-wide minimum silently reads the other character's feet and reports a fake 0.0000 m. A single constant shift removes only the mean of the float (residual 0.0090 m on Xbot, 0.0290 m on Soldier); the remaining gait-phase variation is why the correction is per frame. L4 is applied after L3 so the two corrections cannot fight.</p>
+
+<h3>3.5 Implementation</h3>
+<p>The pipeline runs headless with Python 3.13 and <code>bpy 5.1.2</code> (no Blender GUI needed): GLB import, pose-bone scaling, IK in the pose, deformed-mesh sampling and rendering all use bpy; 30 fps, fixed frame ranges and a fixed seed. Thresholds live in <code>config/params.json</code>, proportions in <code>config/proportions.json</code>, and the experiment driver is <code>experiments/run_real_experiments.py</code>. Several Blender 5.1 details required engineering work and are documented in the repository README (slotted actions with no <code>Action.fcurves</code>, bogus glTF bone tails up to 44 m, pose-scale inheritance, missing FFMPEG in the pip wheel).</p>
+
+<h2>4. Experimental Setup</h2>
+<p><b>Assets.</b> The main experiments use <code>Xbot.glb</code> (49,112 triangles, 67 bones, Mixamo-standard <code>mixamorig:*</code> skeleton) because it ships five real clips: walk (24 frames), run (17), idle (61), agree (45) and headShake (62) at 30 fps. The demo additionally uses <code>Soldier.glb</code> (11,186 triangles, 49 bones, textured, 32-frame Walk); <code>CesiumMan.glb</code> was inspected but uses its own bone names and is not part of the quantitative sweep. Borrowed assets are acknowledged in the Acknowledgements.</p>
+<p><b>Proportions.</b> Three targets are synthesized from the same rig by the multiplicative bone scales in Table 1: standard (the control), chibi (short torso and limbs, large head) and long-leg (elongated legs and arms, small head). The demo applies a milder chibi styling through measured world factors (legs ×0.55, arms ×0.74, head ×1.38, neck ×1.12).</p>
+<table>
+<tr><th>Proportion</th><th>Torso</th><th>Neck / Head</th><th>Legs (thigh / shin / foot)</th><th>Arms (shoulder / upper / fore)</th></tr>
+<tr><td>standard</td><td class="num">1.00</td><td class="num">1.00 / 1.00</td><td class="num">1.00 / 1.00 / 1.00</td><td class="num">1.00 / 1.00 / 1.00</td></tr>
+<tr><td>chibi</td><td class="num">0.55</td><td class="num">0.60 / 1.90</td><td class="num">0.50 / 0.50 / 0.70</td><td class="num">0.80 / 0.60 / 0.60</td></tr>
+<tr><td>longleg</td><td class="num">0.85</td><td class="num">0.90 / 0.72</td><td class="num">1.50 / 1.55 / 0.85</td><td class="num">0.90 / 1.25 / 1.30</td></tr>
+</table>
+<div class="tablecap"><b>Table 1.</b> Proportion multipliers relative to the standard rig (<code>config/proportions.json</code>). Torso applies to Spine, Spine1 and Spine2; Hips stays 1.00 in all three.</div>
+<p><b>Metrics.</b> All four are computed from tracked pose matrices and the deformed skin, not from bone proxies. <b>m1 penetration</b>: the arm chains (upper arm → forearm → hand, six samples per segment, skipping the first 15% at the shoulder socket) are tested against a 3D capsule around the spine chain (Hips, Spine, Spine1, Spine2, Neck); the radius is 0.1705 m, measured from the spine-weighted skin and kept the same across proportions because the torso scales vertically. We report mean maximum overlap depth. Legs are excluded on purpose: the thigh head <em>is</em> the hip socket, which sits inside the pelvis by construction. <b>m2 foot sliding</b>: mean horizontal ankle (Foot bone head) displacement per stance frame divided by character height; averaged over defined clips. <b>m3 grounding error</b>: mean absolute height of the lowest foot skinned vertex (metres). <b>m4 motion fidelity</b>: mean rotation error plus normalized end-effector trajectory error of the retargeted motion against the naive baseline, so a method cannot win by freezing or discarding the clip.</p>
+<p><b>Experiments.</b> E1 main comparison: 5 clips × 3 proportions × 3 methods (L0, L1, L4) = 45 cells. E2 cumulative ablation: 5 × 3 × 5 levels = 75 cells. E3 lock-strength sweep: walk/run × chibi × 5 strengths (0, 0.25, 0.5, 0.75, 1) = 10 cells. E4 stance-threshold sweep: walk/chibi × 4 velocities × 3 heights = 12 cells. 142 cells in total, each about 0.5–1.1 s headless. Every configuration uses the same frame range and parameters.</p>
+
+<h2>5. Results</h2>
+<h3>5.1 E1 — main comparison</h3>
+<p>Table 2 reports the five-clip means. Three observations follow directly from it.</p>
+<p><b>Sliding is a property of the clip, not of the proportions.</b> The standard rig slides 0.2100 of its height because the in-place Mixamo clip drags the support foot backwards under the body; chibi (0.0835) and long-leg (0.1706) differ only because their legs cover a different amount of ground per frame. L1 — the only proportion-only stage — leaves m2 untouched to the last digit. The full pipeline (L4) reduces sliding by 99.1–99.8% on every proportion (≤ 0.0008 H).</p>
+<p><b>Grounding is a property of the proportions.</b> Chibi floats 0.4379 m and long-leg sinks 0.4703 m under naive retargeting, while standard is already clean (0.0042 m). L1's single constant root shift brings chibi to 0.0678 m and long-leg to 0.0354 m and then stops: the residue is the gait-phase variation, which only L4's per-frame correction removes (all three → 0.0000 m).</p>
+<p><b>Arm-into-torso penetration is a property of the proportions, and no stage touches it.</b> Chibi reports 0.0558 m versus 0.0111 m for standard and 0.0257 m for long-leg. With the arm chain shortened, the hands end beside the pelvis inside the 0.17 m capsule; m1 is flat across L0/L1/L4 on purpose because no stage moves the arms — a metric that changed here would mean the pipeline was disturbing the upper body.</p>
+<table>
+<tr><th>Proportion</th><th>Method</th><th class="num">m2 sliding (H)</th><th class="num">m3 grounding (m)</th><th class="num">m1 penetration (m)</th></tr>
+<tr><td rowspan="3">standard</td><td>L0 naive</td><td class="num">0.2100</td><td class="num">0.0042</td><td class="num">0.0111</td></tr>
+<tr><td>L1 normalized</td><td class="num">0.2100</td><td class="num">0.0042</td><td class="num">0.0111</td></tr>
+<tr><td>L4 full</td><td class="num"><b>0.0005</b></td><td class="num"><b>0.0000</b></td><td class="num">0.0111</td></tr>
+<tr><td rowspan="3">chibi</td><td>L0 naive</td><td class="num">0.0835</td><td class="num">0.4379</td><td class="num">0.0558</td></tr>
+<tr><td>L1 normalized</td><td class="num">0.0835</td><td class="num">0.0678</td><td class="num">0.0558</td></tr>
+<tr><td>L4 full</td><td class="num"><b>0.0008</b></td><td class="num"><b>0.0000</b></td><td class="num">0.0558</td></tr>
+<tr><td rowspan="3">longleg</td><td>L0 naive</td><td class="num">0.1706</td><td class="num">0.4703</td><td class="num">0.0257</td></tr>
+<tr><td>L1 normalized</td><td class="num">0.1706</td><td class="num">0.0354</td><td class="num">0.0257</td></tr>
+<tr><td>L4 full</td><td class="num"><b>0.0007</b></td><td class="num"><b>0.0000</b></td><td class="num">0.0257</td></tr>
+</table>
+<div class="tablecap"><b>Table 2.</b> E1 main comparison on Xbot.glb (mean over five real clips; m2 over defined clips only). m4 is 0 for L0/L1 by definition and 0.0028 for L4.</div>
+
+<figure>
+<img src="../results/figures/real_e1_sliding.png" alt="E1 foot sliding bars">
+<figcaption><b>Figure 1.</b> E1 foot sliding (m2, per character height) on the real GLB, mean of five clips. Naive and L1 are identical by construction; L4 cuts sliding by more than two orders of magnitude on all three proportions.</figcaption>
+</figure>
+
+<h3>5.2 E2 — cumulative ablation</h3>
+<table>
+<tr><th>Stage</th><th class="num">m2 sliding</th><th class="num">m3 grounding (m)</th><th class="num">m4 fidelity</th></tr>
+<tr><td>L0 naive</td><td class="num">0.1589</td><td class="num">0.3041</td><td class="num">0.0000</td></tr>
+<tr><td>L1 normalized</td><td class="num">0.1589</td><td class="num">0.0358</td><td class="num">0.0000</td></tr>
+<tr><td>L2 root motion</td><td class="num">0.0497</td><td class="num">0.0358</td><td class="num">0.0000</td></tr>
+<tr><td>L3 foot lock</td><td class="num"><b>0.0007</b></td><td class="num">0.0360</td><td class="num">0.0028</td></tr>
+<tr><td>L4 full</td><td class="num"><b>0.0007</b></td><td class="num"><b>0.0000</b></td><td class="num">0.0028</td></tr>
+</table>
+<div class="tablecap"><b>Table 3.</b> E2 cumulative ablation (mean over 5 clips × 3 proportions; m2 over defined cells).</div>
+<p>The two corrections are cleanly separable and each moves only its own metric. L1 moves grounding (0.3041 → 0.0358 m) and nothing else. L2 cuts sliding by 68.7% (0.1589 → 0.0497) and leaves grounding untouched. L3 finishes sliding off (0.0497 → 0.0007) and is the first stage to cost fidelity. L4 finishes grounding (0.0360 → 0.0000). m4 stays at exactly 0 through L0–L2 because a proportion change and a recovered root trajectory are rigid translations of the same pose: every end-effector keeps its offset from the hips to the last bit. The lock is the only stage that bends the pose, and it costs 0.0028 — 0.0008 rad of rotation plus 0.0020 of normalized end-effector shift — for a metric that went from 0.0497 to 0.0007.</p>
+
+<figure>
+<img src="../results/figures/real_e2_ablation.png" alt="E2 cumulative ablation">
+<figcaption><b>Figure 2.</b> E2 cumulative ablation on the real rig, averaged over five clips and three proportions: (a) foot sliding and (b) grounding error. L2 (root motion) cuts sliding; L3 (lock) finishes it; L4 (grounding) removes the remaining contact error.</figcaption>
+</figure>
+
+<h3>5.3 E3 and E4 — lock strength and threshold sensitivity</h3>
+<p><b>E3.</b> On walk/chibi, varying lock strength from 0 to 1 changes m2 from 0.0642 through 0.0483, 0.0322 and 0.0161 to 0.0002 — approximately linear in the requested strength. This is what makes a phase-adaptive strength a meaningful knob rather than an on/off switch; E3 is an exploratory probe, not a claimed algorithm. (Run is omitted from this sweep: its 17-frame crop yields no consecutive stance pair on the chibi target, so m2 is undefined there.)</p>
+<p><b>E4.</b> Sweeping stance velocity × height thresholds (12 combinations; Figure 3) shows the default (0.008, 0.035) sits just before a cliff. Up to v = 0.008 the sliding stays at or below 0.0004 and the mask changes smoothly; at (0.016, 0.05) the velocity gate becomes loose enough to admit swing frames, the mask grows to 16/13 frames and the lock pins a foot that is genuinely in the air, so m2 jumps to 0.0679 — two orders of magnitude. This is why the threshold is not loosened to “fix” the short run clip, whose real problem is the clip length.</p>
+
+<figure>
+<img src="../results/figures/real_e4_sensitivity.png" alt="E4 threshold sensitivity">
+<figcaption><b>Figure 3.</b> E4 stance-threshold sensitivity on walk/chibi, full pipeline: (a) stance-mask size and (b) m2 sliding on a log scale. The default thresholds sit just before the cliff at velocity 0.016 / height 0.05.</figcaption>
+</figure>
+
+<h3>5.4 Real-model demo</h3>
+<p>On the chibi-styled demo (legs ×0.55, arms ×0.74, head ×1.38, neck ×1.12; root grounding only), naive retargeting floats the character by 0.3701 m on Xbot (30 frames) and 0.3514 m on Soldier (32 frames), with a range across the gait of 0.349–0.394 m and 0.290–0.410 m. A single constant shift leaves 0.0090 m and 0.0290 m residual; the per-frame grounding gives 0.0000 m on both. Comparing 12 bone world positions between the naive and grounded characters at frames 0/9/20 gives a maximum deviation of 0.000000 m on both assets, so the two sides really are the same clip — the only difference is root height (Figure 4).</p>
+
+<figure>
+<img src="../results/blender_real/preview.png" alt="Xbot chibi naive vs grounded">
+<figcaption><b>Figure 4.</b> Xbot.glb styled to chibi proportions (legs ×0.55, arms ×0.74, head ×1.38), frame 9: left is the naive retarget (same rotations, root untouched) floating above the floor; right adds per-frame root grounding. Both sides are the same rig and the same walk clip.</figcaption>
+</figure>
+
+<h2>6. Discussion and Limitations</h2>
+<p>On a real rigged asset the pipeline removes the two artifacts a viewer notices first: stance-foot sliding falls to ≤ 0.0008 of height and grounding error to below 0.0001 m, at a fidelity cost of 0.0028. The ablation shows the stages are genuinely separable: normalization fixes grounding, root-motion recovery cuts sliding, the lock finishes sliding, grounding finishes contact. The thresholds are stable up to a clearly located cliff. The following negative results are part of the contribution rather than hidden:</p>
+<ul>
+<li><b>Penetration is not solved.</b> m1 measures only arm-into-torso overlap. Chibi's hands end beside the pelvis inside the 0.17 m capsule (0.0558 m vs 0.0111 m standard) because the arms are shortened; none of the stages moves the arms, so the metric is flat on purpose. Leg-versus-leg penetration and full mesh–mesh collision are not covered.</li>
+<li><b>m2 is measured at the ankle the lock pins.</b> L3/L4 therefore report ~0 by construction; this is a fair criticism of m2 as a scoring function. For those stages the informative columns are m3, m4 and the E3 sweep.</li>
+<li><b>Short clips are undefined, not zero.</b> <code>run</code> has 17 frames at 30 fps; at the default thresholds its chibi stance mask is 0 left / 4 right with no consecutive pair (2/3 on long-leg), so m2 is NaN for those six E1 cells and they are excluded from the means. Fixing this properly needs sub-frame sampling or a longer crop; loosening the threshold is exactly what E4 shows would corrupt the metric.</li>
+<li><b>Scope.</b> E3 is a labelled exploratory probe, not an algorithm. The solver is a hand-written two-bone CCD written into pose channels, not a Blender built-in IK constraint as the proposal phrased it — equivalent in purpose, but the write-up says so. The demo video demonstrates root grounding only; foot locking and penetration are demonstrated numerically in the CSVs and figures. The <code>longleg</code> foot ×0.85 request is unreachable under ×1.55 shin scaling (solver returns ×0.98), which is documented rather than hidden.</li>
+</ul>
+<p><b>Practical lessons.</b> (i) Blender 5.1 removed <code>Action.fcurves</code>; baked scale channels must be muted through the slotted API or every <code>frame_set()</code> restores pose-bone scale and proportion changes silently vanish. (ii) glTF imports produce bogus bone tails (up to 44 m); never measure or edit with <code>bone.tail</code> — use bone heads and skinned vertices. (iii) <code>pb.matrix.decompose()</code> is not lossless on non-uniformly scaled limbs, so write rotation in bone basis. (iv) the bpy pip wheel ships no FFMPEG: render a PNG sequence and encode externally. A full engineering log lives in the repository README.</p>
+
+<h2>7. Conclusion</h2>
+<p>We built and measured a retargeting pipeline that adapts Mixamo-standard motion to anime-proportioned characters on a real rigged GLB. With four stages — proportion normalization, root-motion recovery, two-bone foot locking and per-frame grounding — stance-foot sliding drops by more than two orders of magnitude and grounding error vanishes on three proportions, while the cumulative ablation shows each stage moves only its own metric and the lock costs 0.0028 in fidelity. We also showed where the protocol stops: penetration is untouched, the sliding metric is tied to the locked ankle, and a 17-frame run clip is undefined rather than zero. Natural next steps are mesh-level collision handling, phase-adaptive lock strength, sub-frame stance detection for short clips, and a VRM/VRoid import path (the bpy pip wheel ships no VRM importer).</p>
+
+<h3 style="margin-top:10px">Acknowledgements</h3>
+<p class="small">Borrowed assets and code are acknowledged per course policy: Mixamo motion standard and character rigs (Adobe, [4]); <code>Xbot.glb</code> and <code>Soldier.glb</code> from the three.js r160 examples (MIT); <code>CesiumMan.glb</code> from Khronos (CC-BY 4.0); Blender Python API <code>bpy</code> (Blender Foundation, [5]). All other code, experiments and figures are our own.</p>
+
+<h3>References</h3>
+<ol id="refs">
+<li>Gleicher M. Retargeting motion to new characters. <em>Proceedings of ACM SIGGRAPH 98</em>, pp. 33–42, 1998.</li>
+<li>Popović Z., Witkin A. Physically based motion transformation. <em>Proceedings of ACM SIGGRAPH 99</em>, pp. 11–20, 1999.</li>
+<li>Zhang J.-P. et al. One model to rig them all: diverse skeleton rigging with UniRig. <em>ACM Transactions on Graphics (SIGGRAPH 2025)</em>, 2025.</li>
+<li>Mixamo motion library. Adobe. https://www.mixamo.com</li>
+<li>Blender Python API (bpy). Blender Foundation. https://docs.blender.org/api/</li>
+</ol>
+
+</body>
+</html>

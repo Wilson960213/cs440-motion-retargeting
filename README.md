@@ -7,6 +7,12 @@ to a numbered item in the proposal; nothing is simplified away.**
 Everything (venv, caches, assets, results) lives under this project directory on
 **D drive**. Nothing is written to C drive except the shared managed Python base.
 
+**Final deliverables** (Dec 2026): `docs/cs440_final_slides.pptx` (12 slides,
+speaker notes on every slide), `docs/cs440_final_report.pdf` (A4, 6 pages; HTML
+source in `docs/cs440_final_report.html`), `docs/build_slides.py` regenerates the
+deck. Demo video: `results/blender_real/xbot/real_demo.mp4` and
+`results/blender_real/soldier/real_demo.mp4`.
+
 ---
 
 ## 1. Proposal → module map
