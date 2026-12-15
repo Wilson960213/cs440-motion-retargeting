@@ -19,11 +19,12 @@ Design notes that matter (all of these cost debugging time):
 """
 from __future__ import annotations
 
+import math
 import os
 
 import bpy
 import numpy as np
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -56,34 +57,94 @@ def mute_scale_channels(act) -> int:
     return n
 
 
+def _main_child(bone):
+    """The child that continues the bone's chain, when that is unambiguous."""
+    if len(bone.children) == 1:
+        return bone.children[0]
+    return None
+
+
+def _local_offset(bone, child) -> Vector:
+    """Child head offset expressed in the bone's own rest frame."""
+    return bone.matrix_local.to_3x3().inverted() @ (child.head_local - bone.head_local)
+
+
+_AXES = (Vector((1.0, 0.0, 0.0)), Vector((0.0, 1.0, 0.0)), Vector((0.0, 0.0, 1.0)))
+
+
+def _is_identity(m: Matrix) -> bool:
+    return all(abs(m[i][j] - (1.0 if i == j else 0.0)) < 1e-9
+               for i in range(3) for j in range(3))
+
+
 def apply_bone_scale(arm, bone_scale: dict) -> None:
     """Proportions through pose-bone scale (the only route that keeps skinning intact).
 
-    Scaling a glTF bone along its local Y shortens the segment and every child
-    offset with it, so the limb gets shorter while the weights stay untouched.
-    Editing rest-pose bone heads instead tears rigid joint parts apart.
+    ``bone_scale`` maps a bone short name to its **world** length multiplier
+    relative to the standard rig (same schema as ``config/proportions.json``).
 
-    Pose scale **inherits multiplicatively**, so writing the config value straight
-    into every bone compounds it down the chain (three spine bones at 0.55 squash
-    the head to 0.55^3).  Each local scale is therefore divided by the accumulated
-    parent scale, which makes the *world* factor equal the configured one.
+    Three measured facts about these glTF rigs drive the implementation:
+
+    * **The length axis is not always local Y.**  Xbot's arms extend along local
+      +-X and its legs along -Y; Soldier's arms and legs both extend along +Y.
+      The axis is therefore read from the rig (dominant component of the
+      bone -> main-child offset in bone-local space).  Writing a Y scale on
+      Xbot's arm only flattened it - measured length stayed x1.00.
+    * **Pose scale inherits multiplicatively down the chain.**  Each local
+      scale is solved against the accumulated ancestor transform (a full 3x3,
+      not a per-index quotient, because parent and child local frames differ),
+      so the deformed world factor equals the configured one: 0.55 on UpLeg and
+      Leg gives 0.55 on both, not 0.55 and 0.55^2, and a 1.38 head under a 1.12
+      neck stays 1.38.
+    * **Unlisted bones keep their standard size.**  A bone absent from the dict
+      has target 1.0 and cancels its parents' scale (hands, feet, toes).  Head,
+      Neck and bones without a single continuation child scale isotropically.
+
+    Editing rest-pose bone heads instead would tear the rigid joint parts apart
+    (fingers explode) while the weights stay untouched here.
     """
-    def desired(name: str) -> tuple[float, float, float]:
-        s = bone_scale.get(name, 1.0)
-        return (s, s, s) if name in ISOTROPIC else (1.0, s, 1.0)
+    entries = {short(k): float(v) for k, v in (bone_scale or {}).items()}
 
-    def walk(bone, parent_world: tuple[float, float, float]) -> None:
-        d = desired(short(bone.name))
+    def walk(bone, parent_xform: Matrix) -> None:
+        rot = bone.matrix_local.to_3x3()
+        acc = parent_xform @ rot                      # local rest vector -> armature
+        want = entries.get(short(bone.name), 1.0)
+        child = _main_child(bone)
+        isotropic = short(bone.name) in ISOTROPIC or child is None
+        scale = [1.0, 1.0, 1.0]
+
+        if abs(want - 1.0) > 1e-9 or not _is_identity(parent_xform):
+            if isotropic:
+                scale = [want / max((acc @ _AXES[i]).length, 1e-12) for i in range(3)]
+            else:
+                # Only the axis along the limb is scaled; solve the scalar so the
+                # posed segment vector lands on the requested world length.
+                u = _local_offset(bone, child).normalized()
+                ax = max(range(3), key=lambda i: abs(u[i]))
+                v = acc @ u
+                c = u[ax] * (acc @ _AXES[ax])
+                qa, qb = c.dot(c), 2.0 * v.dot(c)
+                qc = v.dot(v) - want * want
+                disc = qb * qb - 4.0 * qa * qc
+                if qa < 1e-12:
+                    t = 0.0
+                elif disc < 0.0:
+                    t = -qb / (2.0 * qa)              # closest reachable length
+                else:
+                    t = (-qb + math.sqrt(disc)) / (2.0 * qa)
+                scale[ax] = 1.0 + t
+
         pb = arm.pose.bones.get(bone.name)
         if pb is not None:
-            pb.scale = tuple(d[i] / parent_world[i] if parent_world[i] else d[i]
-                             for i in range(3))
-        for child in bone.children:
-            walk(child, d)
+            pb.scale = (scale[0], scale[1], scale[2])
+
+        child_xform = acc @ Matrix.Diagonal(scale) @ rot.inverted()
+        for c in bone.children:
+            walk(c, child_xform)
 
     for bone in arm.data.bones:
         if bone.parent is None:
-            walk(bone, (1.0, 1.0, 1.0))
+            walk(bone, Matrix.Identity(3))
 
 
 def _foot_index(ob) -> np.ndarray:

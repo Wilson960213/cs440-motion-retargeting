@@ -4,8 +4,10 @@ Real-model retarget demo (clean render pass).
 SOURCE : Xbot.glb - 49k-triangle Beta base mesh on a Mixamo-standard skeleton
          (mixamorig:*, 67 bones) with a baked 30-frame walk clip.
 TARGET : the same rig restyled to chibi proportions through pose-bone scale
-         (legs x0.52, arms x0.72, head x1.55). The clip's root height was authored
-         for standard proportions and no longer matches the shorter body.
+         (legs x0.55, arms x0.74, head x1.38, neck x1.12; factors are world
+         lengths, solved per rig by src/io/real_asset.py::apply_bone_scale).
+         The clip's root height was authored for standard proportions and no
+         longer matches the shorter body.
 
 LEFT  = NAIVE : rotations only, root untouched  -> the mesh floats ~0.52 m.
 RIGHT = FULL  : + per-frame root grounding (proposal 3.4) -> lowest foot vertex on z=0.
@@ -28,6 +30,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, ROOT)
 
+from src.io.real_asset import apply_bone_scale  # noqa: E402
+
 REAL = os.path.join(ROOT, "assets", "rigs", "real")
 CHAR = os.environ.get("CHAR", "Xbot.glb")
 STEM = os.path.splitext(CHAR)[0].lower()
@@ -38,13 +42,18 @@ os.makedirs(SEQ, exist_ok=True)
 CLIP = os.environ.get("CLIP", "walk")
 SRC_X, DST_X = -0.80, 0.80
 CHIBI_LEG, CHIBI_ARM, CHIBI_HEAD = 0.55, 0.74, 1.38
+CHIBI_NECK = 1.12
 
+# World length multipliers relative to the standard rig.  apply_bone_scale reads
+# each bone's length axis from the skeleton (Xbot arms run along local X, legs
+# along -Y; Soldier runs along +Y) and compensates parent scale inheritance, so
+# these numbers are what the mesh measures rather than raw pose-bone scales.
 CHIBI = {
-    "LeftUpLeg": (1.0, CHIBI_LEG, 1.0), "RightUpLeg": (1.0, CHIBI_LEG, 1.0),
-    "LeftLeg": (1.0, CHIBI_LEG, 1.0), "RightLeg": (1.0, CHIBI_LEG, 1.0),
-    "LeftArm": (1.0, CHIBI_ARM, 1.0), "RightArm": (1.0, CHIBI_ARM, 1.0),
-    "LeftForeArm": (1.0, CHIBI_ARM, 1.0), "RightForeArm": (1.0, CHIBI_ARM, 1.0),
-    "Head": (CHIBI_HEAD,) * 3, "Neck": (1.12,) * 3,
+    "LeftUpLeg": CHIBI_LEG, "RightUpLeg": CHIBI_LEG,
+    "LeftLeg": CHIBI_LEG, "RightLeg": CHIBI_LEG,
+    "LeftArm": CHIBI_ARM, "RightArm": CHIBI_ARM,
+    "LeftForeArm": CHIBI_ARM, "RightForeArm": CHIBI_ARM,
+    "Head": CHIBI_HEAD, "Neck": CHIBI_NECK,
 }
 FOOT_BONES = ("LeftFoot", "LeftToeBase", "RightFoot", "RightToeBase")
 
@@ -176,10 +185,7 @@ def import_character(x_offset, tag):
     arm.animation_data.action = act
     muted = mute_scale_channels(act)
 
-    for pb in arm.pose.bones:
-        sc = CHIBI.get(short(pb.name))
-        if sc:
-            pb.scale = sc
+    apply_bone_scale(arm, CHIBI)
 
     ctrl = bpy.data.objects.new(f"CTRL_{tag}", None)
     bpy.context.collection.objects.link(ctrl)

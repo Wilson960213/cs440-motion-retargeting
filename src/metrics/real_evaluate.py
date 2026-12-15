@@ -85,16 +85,27 @@ def ground_penetration(tracked: list[dict]) -> float:
 
 def foot_sliding(tracked: list[dict], stance_L: list[bool], stance_R: list[bool],
                  height: float) -> float:
-    """Summed horizontal ankle drift while in stance, normalised by character height."""
+    """Summed horizontal ankle drift while in stance, normalised by character height.
+
+    Drift is only counted across *consecutive* stance frames of the same foot.  If
+    the mask never yields such a pair (the 17-frame ``run`` crop on the chibi
+    target: 0 left / 4 right stance frames, no consecutive pair) the sum is over
+    an empty set, so the metric is undefined and NaN is returned rather than a
+    fake 0.
+    """
     total = 0.0
+    pairs = 0
     for side, stance in (("Left", stance_L), ("Right", stance_R)):
         for i in range(1, len(tracked)):
             if not (stance[i] and stance[i - 1]):
                 continue
+            pairs += 1
             a = tracked[i - 1]["ank"][side]
             b = tracked[i]["ank"][side]
             total += math.hypot(b[0] - a[0], b[1] - a[1])
-    return float(total / height) if height else 0.0
+    if pairs == 0 or not height:
+        return float("nan")
+    return float(total / height)
 
 
 def grounding_error(tracked: list[dict], height: float) -> float:

@@ -59,9 +59,9 @@
     </div>
     <table>
       <tr><th>指标（Soldier，32 帧）</th><th>数值</th><th>说明</th></tr>
-      <tr><td>naive 接地误差（均值）</td><td class="num red">0.5146 m</td><td>脚底整体腾空</td></tr>
-      <tr><td>naive 悬空区间</td><td class="num red">0.474 – 0.569 m</td><td>随步态起伏</td></tr>
-      <tr><td>只做整体常量下移</td><td class="num">残余 0.0254 m</td><td>起伏消不掉</td></tr>
+      <tr><td>naive 接地误差（均值）</td><td class="num red">0.3514 m</td><td>脚底整体腾空</td></tr>
+      <tr><td>naive 悬空区间</td><td class="num red">0.290 – 0.410 m</td><td>随步态起伏</td></tr>
+      <tr><td>只做整体常量下移</td><td class="num">残余 0.0290 m</td><td>起伏消不掉</td></tr>
       <tr><td>逐帧根节点接地</td><td class="num green">0.0000 m</td><td>最低顶点贴地</td></tr>
       <tr><td>误差下降</td><td class="num green">100%</td><td>—</td></tr>
     </table>
@@ -78,9 +78,9 @@
     </div>
     <table>
       <tr><th>指标（Xbot，30 帧）</th><th>数值</th><th>说明</th></tr>
-      <tr><td>naive 接地误差（均值）</td><td class="num red">0.5134 m</td><td>脚底整体腾空</td></tr>
-      <tr><td>naive 悬空区间</td><td class="num red">0.497 – 0.536 m</td><td>随步态起伏</td></tr>
-      <tr><td>只做整体常量下移</td><td class="num">残余 0.0098 m</td><td>起伏消不掉</td></tr>
+      <tr><td>naive 接地误差（均值）</td><td class="num red">0.3701 m</td><td>脚底整体腾空</td></tr>
+      <tr><td>naive 悬空区间</td><td class="num red">0.349 – 0.394 m</td><td>随步态起伏</td></tr>
+      <tr><td>只做整体常量下移</td><td class="num">残余 0.0090 m</td><td>起伏消不掉</td></tr>
       <tr><td>逐帧根节点接地</td><td class="num green">0.0000 m</td><td>最低顶点贴地</td></tr>
     </table>
   </section>
@@ -88,9 +88,9 @@
   <section>
     <h2>为什么 naive 会腾空</h2>
     <p class="lede" style="margin:0">源动画的根节点高度是按标准八头身写死的（髋部约 1.04 m）。
-      目标身体把腿缩到 0.55 倍，同样的关节角度下脚就够不到地面，整具身体被“挂”在空中 0.5 m。
+      目标身体把腿缩到 0.55 倍，同样的关节角度下脚就够不到地面，整具身体被“挂”在空中 0.35–0.37 m。
       逐帧根节点接地把根下移到最低脚部顶点贴 z=0，接触误差归零；但用一次性常量下移只能消掉平均值，
-      剩 ±2.5 cm 的起伏 —— 这正是需要逐帧而非全局修正的理由。</p>
+      剩 0.9 cm（Xbot）/ 2.9 cm（Soldier）的起伏 —— 这正是需要逐帧而非全局修正的理由。</p>
   </section>
 
   <section>
@@ -101,10 +101,10 @@
     <table>
       <tr><th>E1 主对比（5 段平均）</th><th>L0 只复制旋转</th><th>L1 只改比例</th><th>L4 全流程</th></tr>
       <tr><td>m2 支撑脚滑动（standard）</td><td class="num red">0.2100</td><td class="num red">0.2100</td><td class="num green">0.0005</td></tr>
-      <tr><td>m2 支撑脚滑动（chibi）</td><td class="num red">0.0659</td><td class="num red">0.0659</td><td class="num green">0.0006</td></tr>
-      <tr><td>m3 接地误差 m（chibi）</td><td class="num red">0.4157</td><td class="num">0.0899</td><td class="num green">0.0000</td></tr>
-      <tr><td>m3 接地误差 m（longleg）</td><td class="num red">0.4306</td><td class="num">0.0750</td><td class="num green">0.0000</td></tr>
-      <tr><td>m1 手臂进躯干 m（chibi）</td><td class="num">0.0146</td><td class="num">0.0146</td><td class="num">0.0146</td></tr>
+      <tr><td>m2 支撑脚滑动（chibi）</td><td class="num red">0.0835</td><td class="num red">0.0835</td><td class="num green">0.0008</td></tr>
+      <tr><td>m3 接地误差 m（chibi）</td><td class="num red">0.4379</td><td class="num">0.0678</td><td class="num green">0.0000</td></tr>
+      <tr><td>m3 接地误差 m（longleg）</td><td class="num red">0.4703</td><td class="num">0.0354</td><td class="num green">0.0000</td></tr>
+      <tr><td>m1 手臂进躯干 m（chibi）</td><td class="num">0.0558</td><td class="num">0.0558</td><td class="num">0.0558</td></tr>
     </table>
     <div class="grid2">
       <div><img src="../figures/real_e1_sliding.png" alt="E1 滑动"><div class="cap">E1：滑动来自动画本身（原地录制），不是比例造成的</div></div>
@@ -113,16 +113,16 @@
 
     <table>
       <tr><th>E2 累积消融（5 clip × 3 比例）</th><th>m2 滑动</th><th>m3 接地 m</th><th>m4 保真代价</th></tr>
-      <tr><td>L0 naive</td><td class="num">0.1383</td><td class="num">0.2835</td><td class="num">0.0000</td></tr>
-      <tr><td>L1 比例归一</td><td class="num">0.1383</td><td class="num">0.0564</td><td class="num">0.0000</td></tr>
-      <tr><td>L2 根位移恢复</td><td class="num">0.0431</td><td class="num">0.0564</td><td class="num">0.0000</td></tr>
-      <tr><td>L3 脚锁 IK</td><td class="num green">0.0006</td><td class="num">0.0566</td><td class="num">0.0027</td></tr>
-      <tr><td>L4 逐帧接地</td><td class="num green">0.0006</td><td class="num green">0.0000</td><td class="num">0.0027</td></tr>
+      <tr><td>L0 naive</td><td class="num">0.1589</td><td class="num">0.3041</td><td class="num">0.0000</td></tr>
+      <tr><td>L1 比例归一</td><td class="num">0.1589</td><td class="num">0.0358</td><td class="num">0.0000</td></tr>
+      <tr><td>L2 根位移恢复</td><td class="num">0.0497</td><td class="num">0.0358</td><td class="num">0.0000</td></tr>
+      <tr><td>L3 脚锁 IK</td><td class="num green">0.0007</td><td class="num">0.0360</td><td class="num">0.0028</td></tr>
+      <tr><td>L4 逐帧接地</td><td class="num green">0.0007</td><td class="num green">0.0000</td><td class="num">0.0028</td></tr>
     </table>
     <p class="note">两个修正彼此正交：比例归一只动 m3，根位移只砍 m2（降 69%），脚锁收尾滑动，接地收尾悬空。
       m4 在 L0–L2 严格为 0 并非漏算 —— 改比例和恢复根轨迹都是同一姿态的刚体平移，末端相对髋部的偏移分毫不变；
-      只有脚锁需要真的弯腿，代价 0.0027（0.0008 rad 旋转 + 0.0020 身高的末端位移，15 格平均），
-      不到身高的 0.3%，而它把 m2 从 0.0431 压到 0.0006。</p>
+      只有脚锁需要真的弯腿，代价 0.0028（0.0008 rad 旋转 + 0.0020 身高的末端位移，15 格平均），
+      不到身高的 0.3%，而它把 m2 从 0.0497 压到 0.0007。</p>
 
     <div class="grid2">
       <div><img src="../figures/real_e2_ablation.png" alt="E2 消融"><div class="cap">E2：每个阶段只推动它该推动的指标</div></div>
@@ -132,13 +132,13 @@
     <h2 style="font-size:17px;margin-top:26px">E3 脚锁强度 / E4 阈值敏感性</h2>
     <table>
       <tr><th>E3 strength（walk · chibi）</th><th>0</th><th>0.25</th><th>0.5</th><th>0.75</th><th>1.0</th></tr>
-      <tr><td>m2 滑动</td><td class="num">0.0633</td><td class="num">0.0476</td><td class="num">0.0317</td><td class="num">0.0159</td><td class="num green">0.0002</td></tr>
+      <tr><td>m2 滑动</td><td class="num">0.0642</td><td class="num">0.0483</td><td class="num">0.0322</td><td class="num">0.0161</td><td class="num green">0.0002</td></tr>
     </table>
     <p class="note">按请求强度线性响应 —— 这才让「相位自适应强度」成为一个有意义的旋钮，而不是开关。</p>
     <table>
       <tr><th>E4 速度阈值（h=0.05）</th><th>0.002</th><th>0.004</th><th>0.008</th><th>0.016</th></tr>
       <tr><td>stance 帧 L/R</td><td class="num">5/5</td><td class="num">6/8</td><td class="num">12/10</td><td class="num">16/13</td></tr>
-      <tr><td>m2 滑动</td><td class="num">0.0000</td><td class="num">0.0001</td><td class="num">0.0004</td><td class="num red">0.0671</td></tr>
+      <tr><td>m2 滑动</td><td class="num">0.0000</td><td class="num">0.0001</td><td class="num">0.0004</td><td class="num red">0.0679</td></tr>
     </table>
     <p class="note">最后一格是关键：速度门限一旦松到把摆动相也判成支撑，脚锁就去钉一只真正在空中的脚，
       m2 直接跳两个数量级。默认值 0.008 / 0.035 就卡在这个断崖之前。</p>

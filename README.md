@@ -37,7 +37,7 @@ the synthetic skeleton, so every number is measured on actual skinned geometry:
 
 | Proposal section | Real-asset module |
 |---|---|
-| 3.2 proportions via pose-bone scale (chain-compensated) | `src/io/real_asset.py::apply_bone_scale` |
+| 3.2 proportions via pose-bone scale (axis-aware, chain-compensated) | `src/io/real_asset.py::apply_bone_scale` |
 | 3.3 foot locking, two-bone CCD on the pose | `src/retarget/real_pipeline.py::apply_foot_lock` |
 | 3.4 per-frame root grounding from the skin | `src/retarget/real_pipeline.py::run_cell` (L4) |
 | 3.5 stance detection | `src/retarget/real_pipeline.py::detect_stance` |
@@ -238,46 +238,55 @@ Source: `Xbot.glb`, 49,112 tris, Mixamo-standard rig, five real clips
 read from the evaluated skin, not from bone proxies. Stance thresholds
 v=0.008 h=0.035 of height, calibrated by `scripts/probe_stance.py`.
 
-### E1 - main comparison (mean over the five clips)
+### E1 - main comparison (mean over the five clips; m2 over defined clips)
 
 | proportion | method | m2 sliding | m3 grounding (m) | m1 penetration (m) |
 |---|---|---|---|---|
 | standard | L0 naive | 0.2100 | 0.0042 | 0.0111 |
 | standard | L1 normalized | 0.2100 | 0.0042 | 0.0111 |
 | standard | L4 full | **0.0005** | **0.0000** | 0.0111 |
-| chibi | L0 naive | 0.0659 | 0.4157 | 0.0146 |
-| chibi | L1 normalized | 0.0659 | 0.0899 | 0.0146 |
-| chibi | L4 full | **0.0006** | **0.0000** | 0.0146 |
-| longleg | L0 naive | 0.1390 | 0.4306 | 0.0116 |
-| longleg | L1 normalized | 0.1390 | 0.0750 | 0.0116 |
-| longleg | L4 full | **0.0006** | **0.0000** | 0.0116 |
+| chibi | L0 naive | 0.0835 | 0.4379 | 0.0558 |
+| chibi | L1 normalized | 0.0835 | 0.0678 | 0.0558 |
+| chibi | L4 full | **0.0008** | **0.0000** | 0.0558 |
+| longleg | L0 naive | 0.1706 | 0.4703 | 0.0257 |
+| longleg | L1 normalized | 0.1706 | 0.0354 | 0.0257 |
+| longleg | L4 full | **0.0007** | **0.0000** | 0.0257 |
+
+m2 is averaged over the clips where it is defined: 5 for standard, 4 for chibi and
+long-leg (the 17-frame `run` crop has no consecutive stance pair there; see *What is
+not measurable on this asset*). m1/m3 cover all five clips.
 
 Three things the table actually says:
 
 1. **Sliding is a property of the clip, not of the proportions.** The standard rig
    slides 0.21 of its height because the Mixamo clip is recorded in place — the
-   support foot runs backwards under the body. Chibi slides less only because its
-   shorter legs cover less ground per frame. Nothing here is caused by the target
-   body, which is why root-motion recovery has to come before any foot lock.
-2. **Grounding is a property of the proportions.** Chibi floats 0.42 m, long-leg
-   sinks 0.43 m, standard is already clean at 0.004 m. A single constant root shift
-   (L1) gets chibi to 0.090 m and long-leg to 0.075 m and then stops: the residue is
+   support foot runs backwards under the body. Chibi slides 0.084 and long-leg
+   0.171 only because their legs cover a different amount of ground per frame; L1,
+   the only proportion-only stage, leaves m2 untouched to the last digit. Nothing
+   here is caused by the target body, which is why root-motion recovery has to come
+   before any foot lock.
+2. **Grounding is a property of the proportions.** Chibi floats 0.438 m, long-leg
+   sinks 0.470 m, standard is already clean at 0.004 m. A single constant root shift
+   (L1) gets chibi to 0.068 m and long-leg to 0.035 m and then stops: the residue is
    the *gait-phase* variation, which only a per-frame correction can remove.
 3. **Arm-into-torso penetration is a property of the proportions, and no stage
-   touches it.** Chibi reports 0.0146 m against 0.0111 m for standard — the
-   oversized head and short torso push the forearms deeper into the capsule. It is
-   flat across L0/L1/L4 on purpose: none of the four stages moves the arms, and a
-   metric that changed here would mean the pipeline was disturbing the upper body.
+   touches it.** Chibi reports 0.0558 m against 0.0111 m for standard (long-leg
+   0.0257 m). With the arm chain actually shortened (upper arm and forearm ×0.6)
+   the hands end beside the pelvis, inside the 0.17 m capsule measured from the
+   spine-weighted skin — the capsule keeps the same radius on all three proportions
+   because the torso scaling is vertical. It is flat across L0/L1/L4 on purpose:
+   none of the four stages moves the arms, and a metric that changed here would
+   mean the pipeline was disturbing the upper body.
 
-### E2 - cumulative ablation (mean over 5 clips x 3 proportions)
+### E2 - cumulative ablation (mean over 5 clips x 3 proportions; m2 over defined cells)
 
 | stage | m2 sliding | m3 grounding (m) | m4 fidelity |
 |---|---|---|---|
-| L0 naive | 0.1383 | 0.2835 | 0.0000 |
-| L1 normalized | 0.1383 | 0.0564 | 0.0000 |
-| L2 root motion | 0.0431 | 0.0564 | 0.0000 |
-| L3 foot lock | **0.0006** | 0.0566 | 0.0027 |
-| L4 full | **0.0006** | **0.0000** | 0.0027 |
+| L0 naive | 0.1589 | 0.3041 | 0.0000 |
+| L1 normalized | 0.1589 | 0.0358 | 0.0000 |
+| L2 root motion | 0.0497 | 0.0358 | 0.0000 |
+| L3 foot lock | **0.0007** | 0.0360 | 0.0028 |
+| L4 full | **0.0007** | **0.0000** | 0.0028 |
 
 The two corrections are cleanly separable and each one only moves its own metric:
 normalization moves grounding and nothing else, root motion cuts sliding by 69 %
@@ -285,16 +294,16 @@ and nothing else, the lock finishes sliding off, grounding finishes the contact
 error off. m4 stays at exactly 0.0000 through L0-L2, and that is not a bug: a
 proportion change and a recovered root trajectory are *rigid translations* of the
 same pose, so every end effector keeps its offset from the hips to the last bit.
-The lock is the only stage that has to bend the pose, and it costs 0.0027
+The lock is the only stage that has to bend the pose, and it costs 0.0028
 (0.0008 rad of rotation plus 0.0020 of height of end-effector shift, averaged over
-the 15 cells) - under 0.3 % of the character, for a metric that went from 0.0431
-to 0.0006.
+the 15 cells) - under 0.3 % of the character, for a metric that went from 0.0497
+to 0.0007.
 
 ### E3 - lock strength (walk / chibi)
 
 | strength | 0 | 0.25 | 0.5 | 0.75 | 1.0 |
 |---|---|---|---|---|---|
-| m2 sliding | 0.0633 | 0.0476 | 0.0317 | 0.0159 | 0.0002 |
+| m2 sliding | 0.0642 | 0.0483 | 0.0322 | 0.0161 | 0.0002 |
 
 Linear in the requested strength, which is what makes a phase-adaptive strength
 (proposal E3) a meaningful knob rather than an on/off switch.
@@ -304,8 +313,8 @@ Linear in the requested strength, which is what makes a phase-adaptive strength
 | velocity | 0.002 | 0.004 | 0.008 | 0.016 |
 |---|---|---|---|---|
 | stance frames L/R at h=0.035 | 5/2 | 5/5 | 10/7 | 14/10 |
-| m2 sliding at h=0.035 | 0.0000 | 0.0000 | 0.0002 | 0.0003 |
-| m2 sliding at h=0.05 | 0.0000 | 0.0001 | 0.0004 | **0.0671** |
+| m2 sliding at h=0.035 | 0.0000 | 0.0001 | 0.0002 | 0.0003 |
+| m2 sliding at h=0.05 | 0.0000 | 0.0001 | 0.0004 | **0.0679** |
 
 The last cell is the useful one: once the velocity gate is loose enough to admit
 swing frames, the lock pins a foot that is genuinely in the air and m2 rises by two
@@ -313,30 +322,36 @@ orders of magnitude. The default (0.008 / 0.035) sits just before that cliff.
 
 ### What is *not* measurable on this asset
 
-`run` has 17 frames at 30 fps. On the chibi proportion no threshold in the sweep
-produces even one *consecutive* stance pair, so m2 is undefined for that cell (the
-per-clip figure draws no bar rather than a fake zero); m3 and m1 still report, and
-they show the same proportion mismatch as every other clip. Fixing it properly needs
-sub-frame sampling or a longer crop, not a looser threshold — and loosening the
-threshold is exactly what E4 shows would corrupt the metric.
+`run` has 17 frames at 30 fps. At the default thresholds (v=0.008, h=0.035) its
+stance mask is 0 left / 4 right frames on the chibi target and 2 / 3 on long-leg,
+and neither mask contains a consecutive pair, so m2 is undefined for those cells:
+`nan` in `real_e{1,2}.csv`, excluded from the means above, and the per-clip figure
+draws no bar rather than a fake zero. m3 and m1 still report there and show the
+same proportion mismatch as every other clip. Fixing it properly needs sub-frame
+sampling or a longer crop, not a looser threshold — and loosening the threshold is
+exactly what E4 shows would corrupt the metric.
 
 
 ## 5.2 Real-model demo results (measured, not asserted)
 
-Same rig, same clip, chibi proportions (legs ×0.55, arms ×0.74, head ×1.38);
+Same rig, same clip, chibi proportions (legs ×0.55 on thigh and shin, arms ×0.74
+on upper arm and forearm, head ×1.38, neck ×1.12; unlisted bones such as feet keep
+their standard size — these are the world factors the mesh measures, see §6);
 ground contact is the lowest world-z among that character's own foot/toe skinned
 vertices.
 
 | | Xbot (30 frames) | Soldier (32 frames) |
 |---|---|---|
-| naive grounding error (mean) | 0.5134 m | 0.5146 m |
-| naive float range | 0.497 – 0.536 m | 0.474 – 0.569 m |
-| constant global shift only | 0.0098 m residual | 0.0254 m residual |
+| grounded body height | 1.51 m | 1.53 m |
+| naive grounding error (mean) | 0.3701 m | 0.3514 m |
+| naive float range | 0.349 – 0.394 m | 0.290 – 0.410 m |
+| constant global shift only | 0.0090 m residual | 0.0290 m residual |
 | per-frame root grounding | 0.0000 m | 0.0000 m |
 
-Pose identity check: comparing 12 bone world positions between the naive and
-grounded character at frames 0/9/20 gives a maximum deviation of `0.000000 m`,
-so the two sides really are one clip — the only difference is the root height.
+Pose identity check (`scripts/verify_pose_match.py`): comparing 12 bone world
+positions between the naive and grounded character at frames 0/9/20 gives a maximum
+deviation of `0.000000 m` on both assets, so the two sides really are one clip —
+the only difference is the root height.
 
 
 ## 5.3 Bundled Blender GUI (D drive)
@@ -423,10 +438,25 @@ explicit user-perspective view instead of `view_center_camera`.
   its head is at 0.084 m). Never measure or edit with `bone.tail`; use bone heads
   and skinned vertices. Editing rest-pose bone heads to reshape the rig destroys
   the rigid joint parts (fingers explode) — pose-bone scale is the safe route.
-* Pose scale **inherits multiplicatively**. Writing 0.55 into three spine bones
-  makes the head 0.55³ of its size and the character collapses; `apply_bone_scale`
-  divides each local scale by the accumulated parent scale so the *world* factor
-  equals the configured one.
+* Pose scale **inherits multiplicatively**, and **the length axis differs per rig**.
+  Xbot's arm chain runs along local ±X and its legs along -Y; Soldier's arms and
+  legs both run along +Y. Scaling Y on an Xbot arm only flattened it — measured
+  length stayed ×1.00 — and writing 0.55 into both leg bones gave 0.55 on the
+  thigh but 0.55² = 0.31 on the shin, while a 1.38 head under a 1.12 neck became
+  1.12 × 1.38 = 1.55; that is why the demo's chibi looked wrong (giant head, long
+  arms, stubby shins) even though the numbers in the footer were right.
+  `apply_bone_scale` now reads each bone's dominant child-offset axis from the
+  rig, solves the local scale against the accumulated 3×3 parent transform, and
+  lets unlisted bones cancel the inherited scale. Measured world factors after
+  the fix: thigh 0.5500, shin 0.5500, upper arm 0.7400, forearm 0.7400, neck
+  1.1200, head 1.3800, foot 1.0000 on both Xbot and Soldier; config `chibi`
+  (0.6 arms, 1.9 head) hits 0.6000 / 1.9000 the same way.
+* One exception, measured not hidden: `longleg` asks for `LeftFoot`/`RightFoot`
+  ×0.85, but the foot's toe bone points diagonally in the foot's local frame
+  (0.63·Y + 0.78·Z on Xbot), so under ×1.55 shin scaling the component already
+  exceeds 0.85 and no single-axis scale can reach it — the solver returns the
+  closest reachable length (measured ×0.98). In `chibi` the same solve lands on
+  ×0.7000 exactly.
 * The `bpy` pip wheel ships **no FFMPEG**: `render.image_settings.file_format =
   "FFMPEG"` raises `enum "FFMPEG" not found`. Render a PNG sequence and encode
   with the system `ffmpeg`.

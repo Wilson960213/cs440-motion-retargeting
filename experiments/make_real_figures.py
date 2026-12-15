@@ -10,6 +10,7 @@ writes a markdown summary used by the README and the slides.
 from __future__ import annotations
 
 import csv
+import math
 import os
 import sys
 
@@ -62,9 +63,11 @@ def save(fig, name):
 
 
 def mean_metric(rows, metric, **where):
+    """Mean over the *defined* cells (NaN = undefined, e.g. no stance pair)."""
     vals = [f(r, metric) for r in rows
             if all(str(r[k]) == str(v) for k, v in where.items())]
-    return float(np.mean(vals)) if vals else 0.0
+    vals = [v for v in vals if not math.isnan(v)]
+    return float(np.mean(vals)) if vals else float("nan")
 
 
 # ---------------------------------------------------------------- E1
@@ -84,6 +87,8 @@ def e1_bars():
             bars = ax.bar(x + (i - 1) * w, vals, w, label=m,
                           color="white", edgecolor="#000000", hatch=["", "///", "..."][i])
             for b, v in zip(bars, vals):
+                if math.isnan(v):
+                    continue
                 ax.text(b.get_x() + b.get_width() / 2, b.get_height(),
                         f"{v:.3f}" if v < 1 else f"{v:.2f}",
                         ha="center", va="bottom", fontsize=7.5)
@@ -133,6 +138,8 @@ def e2_ablation():
         vals = [mean_metric(rows, metric, level=l) for l in LEVELS]
         bars = ax.bar(short, vals, color="white", edgecolor="#000000")
         for b, v in zip(bars, vals):
+            if math.isnan(v):
+                continue
             ax.text(b.get_x() + b.get_width() / 2, b.get_height(),
                     f"{v:.4f}" if v < 0.1 else f"{v:.3f}",
                     ha="center", va="bottom", fontsize=8)
@@ -154,9 +161,11 @@ def e3_strength():
             for s in pts]
     ax.plot(pts, vals, marker="o", color="#000000", label="walk")
     for p, v in zip(pts, vals):
+        if math.isnan(v):
+            continue
         ax.annotate(f"{v:.4f}", (p, v), textcoords="offset points",
                     xytext=(0, 8), ha="center", fontsize=8)
-    ax.set_ylim(-0.002, max(vals) * 1.18)
+    ax.set_ylim(-0.002, max(v for v in vals if not math.isnan(v)) * 1.18)
     ax.set_xlabel("foot-lock strength (fraction of stance drift corrected)")
     ax.set_ylabel("m2 foot sliding / height")
     ax.set_title("E3 lock-strength sweep, walk on the chibi target\n"
@@ -216,7 +225,7 @@ def summary_md():
                       read("real_e3.csv"), read("real_e4.csv"))
     lines = ["# Real-asset experiment summary (generated)", "",
              f"Source: {SRC}. Metrics measured on the deformed skinned mesh.", "",
-             "## E1 main comparison (mean over 5 clips, 24-62 frames each)", "",
+             "## E1 main comparison (mean over 5 clips, 24-62 frames each; m2 over defined clips only)", "",
              "| proportion | method | m2 sliding | m3 grounding (m) | m1 penetration (m) |",
              "|---|---|---|---|---|"]
     for p in PROPS:
@@ -224,7 +233,7 @@ def summary_md():
             lines.append(f"| {p} | {m} | {mean_metric(e1, 'm2_foot_sliding', proportion=p, level=m):.4f} "
                          f"| {mean_metric(e1, 'm3_grounding_m', proportion=p, level=m):.4f} "
                          f"| {mean_metric(e1, 'm1_penetration', proportion=p, level=m):.4f} |")
-    lines += ["", "## E2 cumulative ablation (mean over 5 clips x 3 proportions)", "",
+    lines += ["", "## E2 cumulative ablation (mean over 5 clips x 3 proportions; m2 over defined cells)", "",
               "| stage | m2 sliding | m3 grounding (m) | m4 fidelity |", "|---|---|---|---|"]
     for l in LEVELS:
         lines.append(f"| {l} | {mean_metric(e2, 'm2_foot_sliding', level=l):.4f} "
