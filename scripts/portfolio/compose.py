@@ -27,6 +27,9 @@ CLIPS = [
          title='CARTWHEEL', sub='MTOON avatar · 22 mapped bones · rigid bone-name transfer'),
     dict(key='salsa', clip='Salsa_Dancing', who='AvatarSample_B',
          title='SALSA DANCING', sub='MTOON avatar · 22 mapped bones · rigid bone-name transfer'),
+    dict(key='dual', clip='Cartwheel', who='AvatarSample_A',
+         title='STANDARD vs CHIBI',
+         sub='same clip, synchronized · chibi applied through pose-bone scale (legs ×0.5, head ×1.9) · per-frame grounding'),
 ]
 
 
@@ -103,7 +106,8 @@ def overlay_frame(base_img, track, idx, meta, progress):
     ov = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(ov)
     # Motion trails for feet and hands (short history).
-    for key, color in (('LFoot', CYAN), ('RFoot', MAGENTA), ('LHand', CYAN), ('RHand', MAGENTA)):
+    if meta['key'] != 'dual':
+      for key, color in (('LFoot', CYAN), ('RFoot', MAGENTA), ('LHand', CYAN), ('RHand', MAGENTA)):
         pts = []
         for j in range(max(0, idx - 26), idx + 1):
             if key in track[j]:
@@ -121,7 +125,8 @@ def overlay_frame(base_img, track, idx, meta, progress):
             ov.alpha_composite(glow)
             d = ImageDraw.Draw(ov)
     # Contact cue rings on feet, brightness from foot height above its own minimum.
-    for key, color in (('LFoot', AMBER), ('RFoot', AMBER)):
+    if meta['key'] != 'dual':
+      for key, color in (('LFoot', AMBER), ('RFoot', AMBER)):
         if key not in track[idx]:
             continue
         zs = [row[key][2] for row in track if key in row]

@@ -21,6 +21,7 @@ from bpy_extras.object_utils import world_to_camera_view
 from mathutils import Vector
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
 BLEND = ROOT / 'results/blender_anime/anime_showcase.blend'
 META = json.loads((ROOT / 'results/blender_anime/showcase/meta.json').read_text(encoding='utf8'))
 
@@ -35,6 +36,8 @@ def parse():
     p.add_argument('--width', type=int, default=1280)
     p.add_argument('--height', type=int, default=720)
     p.add_argument('--frames', type=int, default=0)
+    p.add_argument('--dual', action='store_true')
+    p.add_argument('--offset', type=float, default=0.62)
     return p.parse_args(argv)
 
 
@@ -207,6 +210,70 @@ def camera(target, span, start, end):
     return cam, focus
 
 
+CHIBI_VROID = {
+    'J_Bip_C_Hips': 1.0, 'J_Bip_C_Spine': 0.55, 'J_Bip_C_Chest': 0.55, 'J_Bip_C_UpperChest': 0.55,
+    'J_Bip_C_Neck': 0.6, 'J_Bip_C_Head': 1.9,
+    'J_Bip_L_UpperLeg': 0.5, 'J_Bip_L_LowerLeg': 0.5, 'J_Bip_L_Foot': 0.7,
+    'J_Bip_R_UpperLeg': 0.5, 'J_Bip_R_LowerLeg': 0.5, 'J_Bip_R_Foot': 0.7,
+    'J_Bip_L_Shoulder': 0.8, 'J_Bip_L_UpperArm': 0.6, 'J_Bip_L_LowerArm': 0.6,
+    'J_Bip_R_Shoulder': 0.8, 'J_Bip_R_UpperArm': 0.6, 'J_Bip_R_LowerArm': 0.6,
+}
+
+
+def make_dual(arm_name, offset, frames):
+    """Duplicate the active avatar as a chibi-proportioned twin, side by side."""
+    from src.io.real_asset import apply_bone_scale
+    s = bpy.context.scene
+    arm = bpy.data.objects[arm_name]
+    new_arm = arm.copy()
+    new_arm.data = arm.data.copy()
+    s.collection.objects.link(new_arm)
+    body = None
+    for child in list(arm.children):
+        if child.type != 'MESH':
+            continue
+        dup = child.copy()
+        dup.data = child.data.copy()
+        s.collection.objects.link(dup)
+        dup.parent = new_arm
+        dup.matrix_parent_inverse = child.matrix_parent_inverse.copy()
+        for mod in dup.modifiers:
+            if mod.type == 'ARMATURE':
+                mod.object = new_arm
+        if child.animation_data and child.animation_data.action:
+            dup.animation_data.action = child.animation_data.action
+        if child.name.startswith('Body'):
+            body = dup
+    left = bpy.data.objects.new('DUAL_STD', None)
+    right = bpy.data.objects.new('DUAL_CHIBI', None)
+    s.collection.objects.link(left)
+    s.collection.objects.link(right)
+    left.location = (-offset, 0, 0)
+    right.location = (offset, 0, 0)
+    arm.parent = left
+    new_arm.parent = right
+    apply_bone_scale(new_arm, CHIBI_VROID)
+    # Per-frame grounding from the chibi body skin, so the shortened legs stand on z=0.
+    assert body is not None
+    for f in frames:
+        s.frame_set(f)
+        base_z = right.location.z
+        dg = bpy.context.evaluated_depsgraph_get()
+        ev = body.evaluated_get(dg)
+        me = ev.to_mesh()
+        try:
+            zs = [(ev.matrix_world @ v.co).z for v in me.vertices]
+            right.location.z = base_z - min(zs)
+            right.keyframe_insert('location', index=2, frame=f)
+        finally:
+            ev.to_mesh_clear()
+    if right.animation_data and right.animation_data.action:
+        for fc in action_fcurves(right.animation_data.action):
+            for kp in fc.keyframe_points:
+                kp.interpolation = 'LINEAR'
+    return new_arm
+
+
 def bones(arm_name):
     arm = bpy.data.objects[arm_name]
     want = {'Hips': ('Hips',), 'LFoot': ('L_Foot',), 'RFoot': ('R_Foot',),
@@ -264,6 +331,8 @@ def setup(args):
     s.view_settings.look = 'AgX - Medium High Contrast'
     s.view_settings.exposure = 0.1
     principled_materials()
+    if args.dual:
+        make_dual(clip['vrm'] + '_arm', args.offset, range(start, end + 1))
 
     mid = (start + end) // 2
     s.frame_set(mid)
@@ -280,7 +349,7 @@ def setup(args):
                 lo = Vector((min(lo[i], p[i]) for i in range(3)))
                 hi = Vector((max(hi[i], p[i]) for i in range(3)))
     cx, cy, cz = (lo.x + hi.x) / 2, (lo.y + hi.y) / 2, (lo.z + hi.z) / 2
-    span = max(1.0, (hi.z - lo.z) / 1.5)
+    span = max(1.0, (hi.z - lo.z) / 1.5, (hi.x - lo.x) / 1.7)
     print('BOUNDS', [round(v, 3) for v in lo], [round(v, 3) for v in hi], 'span', round(span, 3))
     target = (cx, cy, max(0.90, lo.z + 0.55 * max(1.5, hi.z - lo.z)))
     studio(target, span)
