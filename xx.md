@@ -260,11 +260,17 @@ git log --oneline --first-parent -16
 - [x] `scripts/portfolio/cinematic.py`：加载 `results/blender_anime/anime_showcase.blend`，把 MToon 发光材质改为带原贴图的 Principled 受光材质，搭暗色影棚地面与青/品红轮廓光、景深与弧线跟拍相机，用 Blender 5.1.2 + Cycles OptiX（RTX 5070，1920×1080，32 spp，降噪）渲染 Cartwheel（AvatarSample_A，85 帧 244 s）与 Salsa_Dancing（AvatarSample_B，121 帧 348 s），同时导出逐帧关节相机投影。
 - [x] `scripts/portfolio/compose.py`：加入片头/片尾字卡、投影到 2D 的足/手轨迹尾迹、按脚骨高度着色的接触环与简洁 HUD，经 FFmpeg 编码为 `results/portfolio/portfolio_demo.mp4`（9.67 s，1920×1080，30 fps，290 帧，完整解码通过），并输出 `poster_cartwheel.png`、`poster_salsa.png`。
 - [x] 2026-12-17 追加 `--dual`：复制 AvatarSample_A 的骨架与网格并用 `apply_bone_scale` 按 VRoid 骨名映射应用 chibi 比例（腿 ×0.5、头 ×1.9），逐帧从复制后的 Body 皮肤最低点给右侧角色根部贴地；与左侧标准比例同步播放同一 Cartwheel 动作，渲染 85 帧 1920×1080 32 spp，合成到短片末段。成片现为 12.5 s、375 帧、完整解码通过，新增 `poster_dual.png`。
-- [ ] 该短片仅作展示，不进入报告/PPT/E1–E8；穿模区域高亮、实时比例/参数滑块尚未实现；既有 `contact.mp4`/`showcase.mp4` 已有分屏、慢放与科学叠加，`CS440_Lab.html` 已有 E6–E8 交互。资产许可仍见 `docs/asset_provenance.md`。
+- [x] 穿模高亮与离线包：
+  - `scripts/portfolio/collision_still.py` 重放 E8 保守版手臂修正（短腿 Soldier 行走第 6 帧，左右 +8°），用与 `review/evidence/audit_surface.py` 相同的关节权重 >0.5 不共享三角面与 BVH 相交检测：手臂相交面 199→95、相交三角面对 548→232，断言与 `review/evidence/surface_check.csv` 一致；改深色基底材质并高亮手臂相交面（橙红）与躯干相交面（琥珀），Cycles OptiX 渲出前后两幅 960×1080 图。
+  - `scripts/portfolio/collision_plate.py` 合成 1920×1080 对比图 `results/portfolio/collision_highlight.png`，标注计数与 E8 皮肤深度 12.04→3.88 mm 的对比；`compose.py` 在片尾字卡前加 3 秒缓推镜头，短片现为 15.5 s、465 帧、完整解码通过。
+  - `scripts/defense/package.py` 将 `portfolio_demo.mp4`、3 张海报与 `collision_highlight.png` 加入离线包并验证短片 465 帧/30 fps；重出 `D:\CS440\CS440_Defense.zip`，38 文件、约 27 MB。
+- [ ] 该短片仅作展示，不进入报告/PPT/E1–E8；实时比例/参数滑块尚未实现；既有 `contact.mp4`/`showcase.mp4` 已有分屏、慢放与科学叠加，`CS440_Lab.html` 已有 E6–E8 交互。资产许可仍见 `docs/asset_provenance.md`。
 
 ~~~powershell
 & $bl -b --factory-startup --python scripts/portfolio/cinematic.py -- --clip Cartwheel --out "$home440\tmp\portfolio\cartwheel" --samples 32 --width 1920 --height 1080
 & $bl -b --factory-startup --python scripts/portfolio/cinematic.py -- --clip Salsa_Dancing --out "$home440\tmp\portfolio\salsa" --samples 32 --width 1920 --height 1080
 & $bl -b --factory-startup --python scripts/portfolio/cinematic.py -- --clip Cartwheel --out "$home440\tmp\portfolio\dual" --samples 32 --width 1920 --height 1080 --dual
+& $bl -b --factory-startup --python scripts/portfolio/collision_still.py -- --out "$home440\tmp\portfolio" --samples 32
+& $py scripts/portfolio/collision_plate.py "$home440\tmp\portfolio"
 & $py scripts/portfolio/compose.py --source "$home440\tmp\portfolio"
 ~~~

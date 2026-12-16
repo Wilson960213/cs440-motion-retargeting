@@ -166,6 +166,7 @@ def main():
     p.add_argument('--source', required=True)
     p.add_argument('--out', default=str(ROOT / 'results/portfolio/portfolio_demo.mp4'))
     p.add_argument('--poster-dir', default=str(ROOT / 'results/portfolio'))
+    p.add_argument('--collision', default=str(ROOT / 'results/portfolio/collision_highlight.png'))
     args = p.parse_args()
     source = Path(args.source)
     out = Path(args.out)
@@ -203,6 +204,22 @@ def main():
                 comp.save(poster_dir / f'poster_{meta["key"]}.png', optimize=True)
             emit(comp)
         print('clip', meta['key'], len(files), 'frames')
+    # Short mesh-check chapter from the E8 collision stills.
+    collision = Path(args.collision)
+    if collision.exists():
+        plate = Image.open(collision).convert('RGB')
+        total = 90
+        for i in range(total):
+            t = i / (total - 1)
+            zoom = 1.0 + 0.035 * t
+            w, h = int(W / zoom), int(H / zoom)
+            x0, y0 = (W - w) // 2, (H - h) // 2
+            frame = plate.crop((x0, y0, x0 + w, y0 + h)).resize((W, H), Image.LANCZOS)
+            fade = min(1.0, (i + 1) / 8, (total - i) / 8)
+            if fade < 1:
+                frame = Image.eval(frame, lambda v: int(v * fade))
+            emit(frame)
+        print('clip collision', total, 'frames')
     # Closing card (1.2 s).
     total = 36
     for i in range(total):

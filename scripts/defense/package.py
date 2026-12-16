@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 DOC = ROOT / "docs"
 STUDY = ROOT / "results/defense"
 EXT = STUDY / "extension"
+PORTFOLIO = ROOT / "results/portfolio"
 PPT = DOC / "CS440_Defense.pptx"
 PDF = DOC / "cs440_final_report.pdf"
 GUIDE = DOC / "defense_guide.md"
@@ -33,13 +34,13 @@ def average(rows, key):
     return mean(float(r[key]) for r in rows)
 
 
-def decode(path, expected):
+def decode(path, expected, fps="24 fps"):
     result = subprocess.run(
         [imageio_ffmpeg.get_ffmpeg_exe(), "-hide_banner", "-xerror", "-i", str(path),
          "-progress", "pipe:1", "-f", "null", "-"],
         capture_output=True, check=True, text=True,
     )
-    assert all(x in result.stderr for x in ("Video: h264", "1920x1080", "24 fps"))
+    assert all(x in result.stderr for x in ("Video: h264", "1920x1080", fps))
     assert int(re.findall(r"^frame=(\d+)", result.stdout, re.M)[-1]) == expected
     print(path.name, expected, "decoded frames")
 
@@ -106,6 +107,7 @@ def verify():
     assert FILM.name in LAB.read_text(encoding="utf8")
     decode(MOVIE, 480)
     decode(FILM, 1440)
+    decode(PORTFOLIO / "portfolio_demo.mp4", 465, "30 fps")
     print("PASS 12 slides with notes, 550 s, 8 A4 pages, E5-E8")
 
 
@@ -113,7 +115,10 @@ def package(target):
     # Keep the two files referenced by the live demo together at the root.
     files = [GUIDE, PPT, PDF, MOVIE, FILM, LAB, STUDY / "comparison.jpg",
              STUDY / "findings.png", EXT / "knee.jpg", EXT / "windows.png",
-             STUDY / "probe/CS440_Contact_Lab.html", STUDY / "probe/CS440_Knee.png"]
+             STUDY / "probe/CS440_Contact_Lab.html", STUDY / "probe/CS440_Knee.png",
+             PORTFOLIO / "portfolio_demo.mp4", PORTFOLIO / "poster_cartwheel.png",
+             PORTFOLIO / "poster_salsa.png", PORTFOLIO / "poster_dual.png",
+             PORTFOLIO / "collision_highlight.png"]
     entries = {p.name: p for p in files}
     entries.update({f"data/{p.name}": p for p in (STUDY / "surface.csv", STUDY / "pairs.csv")})
     for folder in (EXT, STUDY / "probe"):
@@ -127,6 +132,7 @@ def package(target):
 4. 无法播放时看 comparison.jpg、findings.png、knee.jpg、windows.png。
 5. 查看报告 cs440_final_report.pdf 第 6–7 页及 data 下的数据。源文件与复现记录见 xx.md。
 6. CS440_Contact_Lab.html 用于五档补偿对比。cs440_qa_prep.md 有更多英文追问。
+7. 作品集短片 portfolio_demo.mp4（15.5 秒，1080p/30 fps）含 Q 版同步、标准 vs Q 版同框与网格相交高亮；静帧见 poster_*.png 与 collision_highlight.png。
 本包包含离线演示和数据，复现完整流程需另取仓库。文档中的 GitHub 链接需联网。
 """
     docs = [ROOT / "xx.md", DOC / "xx-contact.md", DOC / "cs440_qa_prep.md"]
