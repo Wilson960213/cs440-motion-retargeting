@@ -2,6 +2,18 @@
 
 The original E1–E8 CSVs remain the baseline. The new measurements live in [results/defense/checks](../results/defense/checks/). These are repeated measures on existing clips. No independent contact labels or preference ratings were collected.
 
+## E1. What happens on the same walk pairs?
+
+We used the 22 pairs from standard Xbot at L0 for every walk. Each pair specifies a foot and the two frame indices. L4 uses each target's own mask for solving. We changed only the scoring mask, and report mean distance in millimetres per pair separately from m2.
+
+| Walk | Own pairs | L0 on 22 pairs | L4 on 22 pairs | L4 on 2 common pairs |
+|---|---:|---:|---:|---:|
+| Standard | 22 | 63.99 | 0.04 | 0.021 |
+| Short legs | 8 | 35.70 | 19.35 | 0.014 |
+| Long legs | 13 | 94.26 | 32.45 | 0.027 |
+
+Only the right foot at frames 1–2 and the left foot at 16–17 qualify in all three walks. A window chosen from the standard rig may include swing for a different body. Run has no common pair. [All five clips](../results/defense/checks/e1_fixed.csv) use blank cells for undefined distances. The pair IDs name the one-based end frame and foot. Run `python scripts/defense/fixed_pairs.py` to replay the 30 L0/L4 cells and score both masks.
+
 ## E9. Preserving source clearance
 
 At each time t, let z be the lowest foot vertex of the standard source in metres. We take the source support mask before editing any target. When either foot registers support, or when z exceeds 5 mm for only a single isolated frame, the requested clearance is zero. Otherwise let u = clamp((z − 0.005) / 0.015, 0, 1). We target max(0, z) × u² × (3 − 2u). After horizontal IK we translate the root by the target minus the measured foot minimum. `source_clearance` is opt-in, validates frame alignment and accepts optional per-frame source support overrides. The original L4 default remains unchanged.
@@ -42,6 +54,12 @@ We test a separate search on the short-leg Soldier walk and run. The candidate s
 | Run | 1.000 / 0.707 degrees | 16 of 17 | 2,903 / 2,903 |
 
 A smaller step in the correction angles does not establish smoother perceived motion. The walk still has residual collisions. A protected side admits only zero correction. To test the bypass, supply an optional JSON file such as `{"walk":{"6":["Left","Right"]}}` with one-based frame numbers. This is a format example, not a ground-truth annotation. Keep these results separate with `python scripts/defense/validation.py --protected labels.json --output local-checks`.
+
+## Viewer regression
+
+The browser first restores the original scale and root position. It measures the minimum Y of the skinned geometry excluding hair. The height target is this minimum clamped to zero. Each scaled pose receives a vertical translation to that target. A negative minimum on the original scale also needs correction. Avatar B, Drop Kick frame 51, previously dipped by 24.26 mm even at standard scale.
+
+`node tests/web_clearance.mjs` covers 3 avatars, all 15 clips and 4 presets, including leg scale alone. It checks 15,228 poses, including flips and inversions. It bounds both the difference from the source target and its successive changes at 0.1 mm. This test concerns transforms and skinning. It does not establish perceived smoothness, correct source contact, hair dynamics or identity of every supporting body part. The 15 viewer clips contain no ordinary walk. E1 handles walking separately.
 
 ## Reproduction
 

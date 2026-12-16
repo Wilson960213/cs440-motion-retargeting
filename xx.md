@@ -316,3 +316,9 @@ git log --oneline --first-parent -16
 # 复用现有全部渲染帧。新目录完整生成时去掉 -ReuseFrames。
 & ./scripts/portfolio/rebuild.ps1 -Python $py -Blender $bl -Source "$home440/tmp/portfolio" -ReuseFrames
 ~~~
+
+## 阶段 20 · 用相同时间和脚重新计分，扩大实时回归
+
+- [x] `python scripts/defense/fixed_pairs.py` 重放 E1 中 L0 和 L4 的 30 项，对每段使用标准窗口和三比例交集，生成 60 行，保留单侧与帧号。步行固定 22 对时，L4 得到 0.04、19.35、32.45 mm/对。交集仅有两对。报告第 3 页与[补充验证](docs/validation.md)均已注明。
+- [x] `node tests/web_clearance.mjs` 扩为三角色各 15 个动作、四种比例设置。标准比例的 B 在 Drop Kick 第 51 帧低于地面 24.26 mm，已修正原比例提前返回。共 15,228 个姿势通过，最大高度残差低于 0.00003 mm。本地 Chrome 对敬礼、侧手翻、飞踢和后空翻各取一帧，在三角色间切换并依次使用标准、短腿、长腿和恢复标准，共 48 次检查通过。实际网页动作集没有普通步行，实验步行另由 E1 验证。
+- [x] 依据验证记录的 JSON 示例保护双侧，短腿 Soldier 步行第 6 帧两档时间权重下的手位移均为 0，548 对相交保持原样。该用例检验保护接口，不能证明系统识别出了有意接触。

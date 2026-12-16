@@ -78,7 +78,8 @@ for(const avatar of ['AvatarSample_A','AvatarSample_B','AvatarSample_C']){
  if(avatar==='AvatarSample_A'){applyPose(rec,anim.clips.Salute,0);rec.restHipsY=rec.hips.position.y}
  console.log(avatar,'hips',rec.restHipsY);
  const keys=['L_Hand','R_Hand','L_Foot','R_Foot','C_Head'];
- for(const clipName of ['Cartwheel','Salute']){
+ for(const clipName of Object.keys(anim.clips)){
+  const prev = new Map();
   const clip=anim.clips[clipName];let min={y:10};
   for(let i=0;i<clip.frames;i++){
    let data={},ref;
@@ -86,8 +87,17 @@ for(const avatar of ['AvatarSample_A','AvatarSample_B','AvatarSample_C']){
     state.proportions=props;applyPose(rec,clip,i/clip.fps);applyProportions(rec);scene.updateMatrixWorld(true);
     const low=rec.minimumY();
     if(!Number.isFinite(low))throw Error('No geometry');
-    if(preset==='standard')ref=Math.max(0,low);
+    if(preset==='standard'){
+      const corrected=scene.position.y;
+      scene.position.y=rec.restSceneY;
+      ref=Math.max(0,rec.minimumY());
+      scene.position.y=corrected;
+      scene.updateMatrixWorld(true);
+    }
     if(Math.abs(low-ref)>.0001)throw Error([avatar,clipName,i,preset,low,ref].join(' '));
+    const error=low-ref;
+    if(prev.has(preset) && Math.abs(prev.get(preset)-error)>.0001)throw Error('Height jump relative to source');
+    prev.set(preset,error);
     if(clipName==='Salute' && Math.abs(skinY()[0])>.001)throw Error('Body clearance');
     const ys=keys.map(k=>rec.bones['J_Bip_'+k].matrixWorld.elements[13]);
     output.push([avatar,clipName,i+1,preset,scene.position.y,...ys,ref,low,...skinY()].join(','));

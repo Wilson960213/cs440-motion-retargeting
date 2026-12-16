@@ -36,6 +36,18 @@ def check():
     e4=table('review/evidence/e4_frozen.csv')
     assert [int(e4[i]['pairs']) for i in [0,-1]]==[1,22] and float(e4[-1]['reach_max'])>1
     directory='results/defense/checks/'
+    fixed=table(directory+'e1_fixed.csv')
+    assert len(fixed)==60
+    for clip in {r['motion'] for r in fixed}:
+        for window in ('standard','intersection'):
+            rows=[r for r in fixed if r['motion']==clip and r['window']==window]
+            assert len(rows)==6 and len({r['evaluated_pairs'] for r in rows})==1
+            for r in rows:
+                assert int(r['pairs'])==len(r['evaluated_pairs'].split())
+                assert bool(r['ankle_mm']) == bool(int(r['pairs']))
+    walk=[r for r in fixed if (r['motion'],r['window'],r['level'])==('walk','standard','L4_full')]
+    assert [round(float(r['ankle_mm']),2) for r in walk]==[.04,19.35,32.45]
+    assert all(r['pairs']=='22' for r in walk)
     flight=table(directory+'flight_transfer.csv')
     frames=table(directory+'flight_frames.csv')
     assert len(flight)==24 and len(frames)==249

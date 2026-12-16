@@ -278,8 +278,15 @@ function applyProportions(rec) {
     if (rec.bones[name]) rec.bones[name].scale.copy(rec.restScale[name]);
   }
   // The reference may be airborne or inverted. Use skinned surfaces excluding loose hair.
-  if (Object.values(p).every(v=>v===1)) return;
   const source = rec.minimumY();
+  // Some imported clips dip below zero even at the original proportions.
+  if (Object.values(p).every(v=>v===1)) {
+    if (Number.isFinite(source) && source < 0) {
+      scene.position.y -= source;
+      scene.updateMatrixWorld(true);
+    }
+    return;
+  }
   for (const [name,key,parentKey] of PROP_SPEC) {
     if (rec.bones[name]) rec.bones[name].scale.multiplyScalar(T[key] / T[parentKey]);
   }
