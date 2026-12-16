@@ -1,0 +1,50 @@
+# CS440 动作重定向 · 复现与答辩记录
+
+2026-12-16，UTC+8。基线 [5c2db16](https://github.com/Wilson960213/cs440-motion-retargeting/commit/5c2db16e8deedcde7ebfd24bf964a2ca694266c9)。分支 `codex/defense-motion-lab`。只开一个草稿 PR，保留 main。按 [课程说明](docs/course_requirements.md) 先准备 12/18 展示，再交 12/20 报告。
+
+## 阶段 0 · 环境与复核 ✅
+
+- [x] 检查提案、8 个 issue、代码、PDF、12 页幻灯片及备注、实时播放数据、既有视频联系表。#8 的 Pillow 与合成回归已有更新，真实资产仍需独立复跑。
+- [x] Windows x64，Ryzen 7 9800X3D、RTX 5070 12227 MiB，驱动 617.42。D 盘独立环境，未改系统 PATH 或全局 Blender 设置。Python 3.13.14、bpy 与 Blender 均为 5.1.2，FFmpeg 9.0.2。Blender 枚举到 CUDA 与 OPTIX。
+- [x] Python 3.12 单独安装 [MCP for Blender](https://github.com/ahujasid/mcp-for-blender) 2.6.7。只在临时 Blender 进程内启用插件，绑定 127.0.0.1:19876，关闭遥测。首次断言错误地匹配 objects，按实际 Scene 文本格式修正。复测 13 个工具，get_scene_info 返回 3 armature、15 mesh、1 camera，测试后退出。MCP 用于现场检查，批处理用 bpy。
+- [x] 合成测试 14 项通过。独立目录重跑 Xbot E1/E2/E3/E4 共 45/75/10/12 行，逐字段检查，忽略耗时，最大绝对差 3.18e-9。E2 每级 m2 只含 13/15 项。run/chibi、run/longleg 没有连续支撑帧，E3 的 run 五档全缺，保持 NaN。E4 只有 walk/chibi。
+- [x] 复核 Web 3×15 段、22 骨骼、四元数和髋位移数组。最大单位长度误差 < 3.1e-7。Salsa 首尾髋部差 177.4°。动画展示 11 段 881 帧，旧 meta.json 含 11 个机器绝对路径。
+
+### 复现命令 · PowerShell，仓库根目录
+
+可从干净克隆运行。下文 D 盘位置可整体替换，需 uv 与相应 Python。便携版 [Blender ZIP](https://download.blender.org/release/Blender5.1/blender-5.1.2-windows-x64.zip) 按[官方校验表](https://download.blender.org/release/Blender5.1/blender-5.1.2.sha256) 验证后解压到 D:\CS440，实测 SHA256 为 `345bedea7b0acf7cc9666423d8553f9129622aea34ded65c23e8cb70f83f14ff`。
+
+```powershell
+$home440='D:\CS440'
+$py="$home440\venv\Scripts\python.exe"
+$bl="$home440\blender-5.1.2-windows-x64\blender.exe"
+$mpy="$home440\mcp\Scripts\python.exe"
+$env:UV_CACHE_DIR="$home440\cache"
+$env:BLENDER_USER_RESOURCES="$home440\user"
+$env:PYTHONUTF8='1'
+$env:DISABLE_TELEMETRY='true'
+# 仅首次安装
+uv venv "$home440\venv" --python 3.13
+uv pip install --python $py -r scripts/defense/windows-py313.lock
+uv venv "$home440\mcp" --python 3.12
+uv pip install --python $mpy mcp-for-blender==2.6.7
+# 日常复核
+& $py tests/smoke_test.py
+& $py scripts/defense/audit_baseline.py
+& $py scripts/defense/reproduce.py "$home440\baseline"
+& $mpy scripts/defense/mcp_probe.py $bl results/blender_anime/anime_showcase.blend
+```
+
+### 分析与验收顺序
+
+1. **实验与演示统一。** 实测 GLB 评估场景 24 fps，walk 24 帧，run 17 帧。演示预设 30 fps，Xbot walk 30 帧。旧演示腿/臂/头为 0.55/0.74/1.38，实验为 0.50/0.60/1.90。旧 FULL 只展示逐帧贴地。VRoid 展示采用另一套骨架映射与接触插值。提案的 jump/turn/wave 被 idle/agree/headShake 替换，不能把展示当作量化证据。
+2. **研究深度。** L0–L4 使用相同比例。L1 仅根高度，L2 为支撑脚漂移中位数推算的定速平移，L3 为自写 CCD 水平锁踝，L4 按最低脚顶点贴地。原 m2/m3 直接测约束对象，m4 混合弧度和归一化距离。补充独立于踝目标的脚底观测、固定接触窗口、姿态开销及失败样本。参考 [Kovar 等的足滑清理研究](https://research.cs.wisc.edu/graphics/Gallery/kovar.vol/Cleanup/)。不宣称提出新 IK。飞行动作不可直接套全帧贴地。
+3. **工程风险。** src/io/bpy_loader.py 原 131 行调用缺一个参数，Euler 与旋转向量混用。旧 travel_m 是估计量，L0 也有 12 行非零。旧 demo 的 height_m 记录最高点，Xbot 1.878 m 减 0.368 m 才是当前高度。报告 HTML 硬编码，QA 分配合计 675 s。CI 只覆盖合成路径。
+4. **发布边界。** 新研究数据另存。原始帧、中间网格、环境和来源未确认的新资产不进 Git。VRM 元数据标记 Other，公开发布前需逐项核对使用条件。保留课程归属，组员复核陈述和 AI 使用披露。
+
+## 待办
+
+- [ ] 同源动作研究、独立测量、实测故障与新测试
+- [ ] 显卡小样、画面检查、可离线播放的对照短片和 Blender 场景
+- [ ] 修复播放与可复现性问题，检查答辩内容、时长、数据一致性
+- [ ] 最终复查、草稿 PR 与可下载文件
