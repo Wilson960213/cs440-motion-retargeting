@@ -1,0 +1,175 @@
+# Related work & reference library
+
+Reference library for **Motion Retargeting to Anime-Proportioned Characters**
+(CS440 final project, Group 23). Links / DOIs were checked against the ACM DL,
+arXiv and publisher pages on 2026-12-16.
+
+Tags: `[cited]` = already in the report / proposal reference list;
+`[candidate]` = verified, useful for Related Work or Q&A; `[tool]` = asset/format/tool.
+
+## 0. Gap map — how this project sits in the literature
+
+| Thread | Representative work | What exists | What this project adds |
+|---|---|---|---|
+| Constrained retargeting | Gleicher 1998; Popović & Witkin 1999 | rotation-preserving retargeting; spacetime constraints | an explicit 4-stage pipeline + a measurable protocol for stylized proportions |
+| Foot-skate cleanup | Kovar et al. 2002; Ikemoto et al. 2006; Mourot et al. 2022 | contact detection + IK foot-skate fixes | stance-based two-bone lock + grounding, measured on the deformed skin (m2/m3) |
+| Geometry-aware retargeting | SAME 2023; MeshRet 2024; adaptive anchors 2026 | learned / geometry-aware retargeting that avoids interpenetration | honest negative result: our stages do not touch arm-into-torso penetration (m1) |
+| Anime-specific | UniRig 2025; Anime-Ready 2026 | auto-rigging; anime body models (Anime-SMPL) | retargeting + metrics on anime-proportioned rigs; VRoid showcase |
+| IK foundations | CCD (Wang & Chen 1991); FABRIK 2011; IK survey 2018 | solvers and taxonomy | analytic two-bone CCD with a world→local pose-channel write-back |
+
+## 1. Classical motion retargeting
+
+**[cited] Gleicher 1998** — M. Gleicher. *Retargetting motion to new characters.*
+SIGGRAPH 1998, pp. 33–42. https://doi.org/10.1145/280814.280820
+The original constrained-retargeting formulation (spacetime constraints on motion
+features); our framing follows it. (Official title spelling: "Retargetting".)
+
+**[cited] Popović & Witkin 1999** — Z. Popović, A. Witkin. *Physically based motion
+transformation.* SIGGRAPH 99, pp. 11–20. https://doi.org/10.1145/311535.311536
+Scaling + IK for physically based motion transformation; the second half of the
+classical lineage.
+
+**[candidate] Yamane, Ariki & Hodgins 2010** — K. Yamane, Y. Ariki, J. K. Hodgins.
+*Animating non-humanoid characters with human motion data.* SCA 2010, pp. 169–178.
+https://doi.org/10.2312/SCA/SCA10/169-178
+Closest classical precedent for targets with "significantly different" proportions
+or topology: shared-GPLVM pose mapping + dynamics optimisation; good citation for
+"proportions break retargeting".
+
+**[candidate] SAME 2023** — S. Lee, T. Kang, J. Park, J. Lee, J. Won.
+*SAME: Skeleton-agnostic motion embedding for character animation.* SIGGRAPH Asia
+2023. https://doi.org/10.1145/3610548.3618206 · code: https://github.com/sunny-Codes/SAME
+Disentangles skeleton from motion in a learned embedding; skeleton-agnostic
+animation tasks. Contrast: our pipeline is training-free / analytic.
+
+**[candidate] Villegas et al. 2018** — R. Villegas, J. Yang, D. Ceylan, H. Lee.
+*Neural kinematic networks for unsupervised motion retargetting.* CVPR 2018,
+pp. 8639–8648. arXiv:1804.05653
+RNN + forward-kinematics layer, unsupervised retargeting across bone lengths
+(Mixamo). The learned alternative to the analytic pipeline.
+
+**[candidate] Aberman et al. 2019** — K. Aberman, R. Wu, D. Lischinski, B. Chen,
+D. Cohen-Or. *Learning character-agnostic motion for motion retargeting in 2D.*
+SIGGRAPH 2019 / ACM TOG 38(4), Art. 75. https://doi.org/10.1145/3306346.3322999
+"Motion vs skeleton" decomposition in 2D; useful for the representation argument.
+
+## 2. Foot-skate, stance detection, grounding
+
+**[candidate] Kovar, Schreiner & Gleicher 2002** — L. Kovar, J. Schreiner,
+M. Gleicher. *Footskate cleanup for motion capture editing.* SCA 2002, pp. 97–104.
+https://doi.org/10.1145/545261.545277
+Canonical foot-skate cleanup (contact detection + IK). Strongest missing citation
+for "foot locking is a standard correction".
+
+**[candidate] Ikemoto, Arikan & Forsyth 2006** — L. Ikemoto, O. Arikan,
+D. Forsyth. *Knowing when to put your foot down.* I3D 2006, pp. 49–53.
+https://doi.org/10.1145/1111411.1111420
+Foot-plant detection from velocity / height cues, then IK; directly comparable to
+our stance thresholds and the E4 sweep.
+
+**[candidate] UnderPressure 2022** — L. Mourot, L. Hoyet, F. Le Clerc, P. Hellier.
+*UnderPressure: Deep learning for foot contact detection, ground reaction force
+estimation and footskate cleanup.* Computer Graphics Forum 41(8), 2022.
+https://doi.org/10.1111/cgf.14635 · arXiv:2208.04598
+Learned contact detection outperforms height/velocity heuristics — our heuristic is
+the classic baseline; cite in the threshold / limitations discussion.
+
+**[candidate] PadFoot 2025** — *PadFoot: Synthesizing detailed foot motion from
+body motion capture.* ACM TOG 2025. https://doi.org/10.1145/3829340.3842178
+Kinematic optimisation for foot motion detail beyond contact; future-work direction.
+
+## 3. Geometry-aware / skinned-mesh retargeting
+
+**[candidate] MeshRet 2024** — Z. Ye, J.-W. Liu, J. Jia, S. Sun, M. Z. Shou.
+*Skinned motion retargeting with dense geometric interaction perception.*
+NeurIPS 2024 (Spotlight). arXiv:2410.20986 · code: https://github.com/abcyzj/MeshRet
+Dense mesh interaction field: prevents self-interpenetration and preserves contact.
+Directly relevant to our m1 (penetration) limitation and future work.
+
+**[candidate] Spatially adaptive interaction guidance 2026** — S. Choi, S. Hong,
+C. Kim, J. Nam, J. Jeon, J. Noh. *Skinned motion retargeting with spatially adaptive
+interaction guidance.* arXiv:2605.19355 (2026).
+Geometry-aware retargeting that repositions anchors for exaggerated target
+proportions — newest work in the thread our m1 points to.
+
+## 4. IK foundations
+
+**[candidate] Wang & Chen 1991 (CCD)** — L.-C. T. Wang, C. C. Chen. *A combined
+optimization method for solving the inverse kinematics problem of mechanical
+manipulators.* IEEE Trans. Robotics and Automation 7(4):479–491, 1991.
+The cyclic-coordinate-descent family our two-bone solver belongs to.
+
+**[candidate] FABRIK 2011** — A. Aristidou, J. Lasenby. *FABRIK: A fast, iterative
+solver for the inverse kinematics problem.* Graphical Models 73(5):243–260, 2011.
+https://doi.org/10.1016/j.gmod.2011.05.003
+Classic position-based iterative IK alternative.
+
+**[candidate] IK survey 2018** — A. Aristidou, J. Lasenby, Y. Chrysanthou,
+A. Shamir. *Inverse kinematics techniques in computer graphics: A survey.*
+Computer Graphics Forum 37(6):35–58, 2018. https://doi.org/10.1111/cgf.13310
+Taxonomy (analytic / numerical / data-driven / hybrid) to place our analytic
+two-bone CCD.
+
+## 5. Learning-based and recent (2024–2026)
+
+**[candidate] GMR / Retargeting Matters 2025** — J. P. Araujo, Y. Ze, P. Xu, et al.
+*Retargeting matters: General motion retargeting for humanoid motion tracking.*
+arXiv:2510.02252 (2025). Code: https://github.com/YanjieZe/GMR
+Modern general retargeter for humanoid tracking; compares PHC and ProtoMotions.
+
+**[candidate] SCAIL 2025** — W. Yan et al. *SCAIL: Towards studio-grade character
+animation via in-context learning of 3D-consistent pose representations.*
+arXiv:2512.05905 (2025, rev. 2026).
+Video-driven stylized character animation — the generative-video neighbour of our
+kinematic pipeline.
+
+**[candidate] XRetarget 2026** — Y. Du et al. *XRetarget: Cross-robot humanoid
+motion retargeting via transfer of link orientations and foot-contact timing.*
+arXiv:2612.23821 (2026).
+Transfers link orientations and foot-contact timing; recent and foot-contact
+focused.
+
+**[cited] UniRig 2025** — J.-P. Zhang, C.-F. Pu, M.-H. Guo, Y.-P. Cao, S.-M. Hu.
+*One model to rig them all: Diverse skeleton rigging with UniRig.* SIGGRAPH 2025 /
+ACM TOG 44(4). arXiv:2504.12451 · code: https://github.com/VAST-AI-Research/UniRig
+Automatic rigging (anime characters among its categories); motivates our
+skeleton-mapping stage and topology tolerance.
+
+**[candidate] Anime-Ready 2026** — *Anime-Ready: Controllable 3D anime character
+generation with body-aligned component-wise garment modeling.* ICLR 2026.
+Introduces Anime-SMPL (a stylized anime-proportion body model) — evidence that anime
+proportions need dedicated body models; useful context for "anime-proportioned".
+
+## 6. Assets, formats, tools `[tool]`
+
+| Item | Link | Used for |
+|---|---|---|
+| Mixamo | https://www.mixamo.com | source motion library (Xbot/Soldier clips; 18 anime GLB clips) |
+| three.js example models (Xbot.glb, Soldier.glb) | https://github.com/mrdoob/three.js/tree/dev/examples/models/gltf | real rigged GLB assets (r160, MIT) |
+| VRoid Studio | https://vroid.com/en/studio | anime avatars AvatarSample_A/B/C |
+| VRM / VRM Animation spec | https://vrm.dev/ | VRM 0.x humanoid; VRMA |
+| @pixiv/three-vrm | https://github.com/pixiv/three-vrm | web viewer (MToon, spring bones) |
+| Blender Python API (bpy) | https://docs.blender.org/api/current/ | headless pipeline + renders |
+| MeshRet code | https://github.com/abcyzj/MeshRet | reference implementation |
+| SAME code | https://github.com/sunny-Codes/SAME | reference implementation |
+| GMR code | https://github.com/YanjieZe/GMR | reference implementation |
+| UniRig code | https://github.com/VAST-AI-Research/UniRig | reference implementation |
+| vrm-mixamo-retarget | npm package `vrm-mixamo-retarget` | Mixamo→VRM retarget utility (browser-side; cf. §1c path) |
+| AI4Animation | https://github.com/sebastianstarke/AI4Animation | neural character animation reference |
+
+## 7. Suggested Related Work additions (5 refs, no number changes)
+
+1. **Kovar 2002** — anchor the foot-lock / foot-skate-cleanup family.
+2. **Ikemoto 2006** — stance detection from velocity/height thresholds.
+3. **SAME 2023** — learned skeleton-agnostic retargeting (contrast with ours).
+4. **MeshRet 2024** — geometry-aware retargeting; anchors the m1 limitation.
+5. **Yamane 2010** — non-humanoid / different-proportion motion transfer.
+
+Optional context: UniRig 2025 + Anime-Ready 2026 for the anime-proportion angle.
+
+## 8. Citation notes (verified)
+
+- Gleicher DOI is **10.1145/280814.280820** (not …818 — that is a different paper).
+- Popović & Witkin DOI is **10.1145/311535.311536** (not …547).
+- IK survey DOI is **10.1111/cgf.13310**.
+- Page numbers above follow the ACM DL / publisher pages; arXiv IDs as linked.

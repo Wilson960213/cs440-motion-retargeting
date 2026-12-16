@@ -12,12 +12,15 @@ speaker notes on every slide), `docs/cs440_final_report.pdf` (A4, 7 pages; HTML
 source in `docs/cs440_final_report.html`), `docs/build_slides.py` regenerates the
 deck (reads the CSVs / metrics.json / GLBs directly; needs `python-pptx` and
 `Pillow`, both in `requirements.txt`), `docs/build_report.py` regenerates the PDF
-(headless Chrome). Demo video: `results/blender_real/xbot/real_demo.mp4` and
-`results/blender_real/soldier/real_demo.mp4`.
+(headless Chrome). Demo videos: `results/blender_real/xbot/real_demo.mp4`,
+`results/blender_real/soldier/real_demo.mp4` and
+`results/blender_anime/anime_demo.mp4`.
 
 Course requirements (grading weights, deadlines, presentation slot) and the
 requirement-to-deliverable map: `docs/course_requirements.md`. The submitted
 checkpoint-1 proposal is in `docs/cs440_project_proposal.pdf` (source: `.md`).
+Related work and the reference library (papers, code, tools, gap map):
+`docs/references.md`.
 
 ---
 
