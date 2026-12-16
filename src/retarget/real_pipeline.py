@@ -10,7 +10,7 @@ it is only meaningful after the travel that the clip implies has been recovered.
                   factor (pure anthropometry, no peeking at the clip)
   L2_rootmotion   L1 + travel recovered from the stance-foot drift
                   (precondition for a meaningful foot lock)
-  L3_footlock     L2 + analytic two-bone IK pinning the stance foot   (proposal 3.3)
+  L3_footlock     L2 + iterative two-bone IK pinning the stance foot   (proposal 3.3)
   L4_full         L3 + per-frame root grounding from the skin         (proposal 3.4)
 
 Two passes per cell: pass 1 records the naive baseline in world space, derives the
@@ -143,8 +143,16 @@ def _ccd(ch: Character, side: str, target_xy: Vector, iters: int = 20,
     Starting from the animated pose keeps the knee on the side the clip put it on.
     Each step is capped at ``max_step`` radians to keep the walk monotone.
     """
+    # Soldier is rotated relative to world up. Project onto the floor
+    # in armature coordinates (both evaluated rigs have uniform scale).
+    up = (ch.arm.matrix_world.to_3x3().inverted() @ Vector((0, 0, 1))).normalized()
+    aligned = abs(up.z) > 1.0 - 1e-7 and abs(up.x) + abs(up.y) < 1e-7
+
     def hdist(a):
-        return math.hypot(a.x - target_xy.x, a.y - target_xy.y)
+        if aligned:
+            return math.hypot(a.x - target_xy.x, a.y - target_xy.y)
+        delta = a - target_xy
+        return (delta - up * delta.dot(up)).length
 
     err = hdist(ch.head(f"{side}Foot"))
     for _ in range(iters):
@@ -153,7 +161,8 @@ def _ccd(ch: Character, side: str, target_xy: Vector, iters: int = 20,
         for seg in ("Leg", "UpLeg"):
             head = ch.head(f"{side}{seg}")
             ankle = ch.head(f"{side}Foot")
-            aim = Vector((target_xy.x, target_xy.y, ankle.z))
+            aim = (Vector((target_xy.x, target_xy.y, ankle.z)) if aligned else
+                   target_xy + up * (ankle - target_xy).dot(up))
             v1 = ankle - head
             v2 = aim - head
             if v1.length < 1e-6 or v2.length < 1e-6:
@@ -227,11 +236,12 @@ def apply_foot_lock(ch: Character, targets: dict[str, tuple], strength: float = 
 # --------------------------------------------------------------------------- #
 def run_cell(glb: str, clip: str, prop_key: str, props: dict, level: str,
              params: dict, tag: str = "", verbose: bool = False,
-             trace: list | None = None) -> dict:
+             trace: list | None = None, observer=None, anchor_offsets=None) -> dict:
     if level not in LEVELS:
         raise ValueError(level)
 
-    ch = Character(glb, clip, props[prop_key].get("bone_scale"), tag=tag or prop_key)
+    ch = Character(glb, clip, props[prop_key].get("bone_scale"), tag=tag or prop_key,
+                   legacy_scale=params.get("legacy_scale", False))
     frames = list(range(ch.fs, ch.fe + 1))
 
     # ---------------- pass 1: naive baseline ----------------
@@ -306,7 +316,11 @@ def run_cell(glb: str, clip: str, prop_key: str, props: dict, level: str,
                 if anchors[side] is None:
                     p = ch.head_world(f"{side}Foot")
                     anchors[side] = (p.x, p.y)
-                targets[side] = anchors[side]
+                # Optional rolling-contact correction in world metres. The default
+                # path stays byte-for-byte comparable to the original experiment.
+                x, y = anchors[side]
+                dx, dy = (0., 0.) if anchor_offsets is None else anchor_offsets[i][side]
+                targets[side] = (x + dx, y + dy)
             if targets:
                 res = apply_foot_lock(ch, targets, lock)
                 reach_max = max(reach_max, res["reach_max"])
@@ -329,6 +343,8 @@ def run_cell(glb: str, clip: str, prop_key: str, props: dict, level: str,
             "torso": {n: tuple(ch.head_world(n)) for n in TORSO_CHAIN if short(n) in ch._pb},
             "limb": {n: tuple(ch.head_world(n)) for n in LIMB_CHAIN if short(n) in ch._pb},
         })
+        if observer is not None:
+            observer(ch, i, trace_row)
         if trace is not None:
             trace_row["ank"] = dict(tracked[-1]["ank"])
             trace_row["foot_min_z"] = st["foot_min_z"]
