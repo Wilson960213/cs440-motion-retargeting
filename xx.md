@@ -71,3 +71,23 @@ uv pip install --python $mpy mcp-for-blender==2.6.7
 ```
 
 - [x] E5 与原协议分开保存。回归检查缺失值、逐对均值、共同窗口和接地误差。
+
+## 阶段 2 · 可离线演示的三路对比 ✅
+
+阶段 1 提交 [6bda943](https://github.com/Wilson960213/cs440-motion-retargeting/commit/6bda943)。[20 秒 MP4](results/defense/contact.mp4) 为 1920×1080、24 fps、H.264 yuv420p，无声方便讲解。0–5 秒原速与四倍慢放，5–11 秒为四组左脚支撑帧对，11–18 秒六组行走结果，最后 2 秒定格。画面数值来自 E5，不要与旧版 30 fps 的 root-only 视频混用。
+
+- [x] 从实验回调保存逐帧变形网格。用形态键烘焙 3 个实测角色，每个 28,374 顶点 × 24 帧，保持原始根运动，只给每列加固定展示偏移。此场景支持逐帧查看和改灯光材质，重新求解请改 study.py。
+- [x] RTX 5070 OptiX 单进程，8 采样预览两次，调整左列边距后正式渲染 2880×1620、40 采样、降噪，24 张约 188 秒。观察到一次 GPU 98%、显存约 5.2 GB、58°C。Blender 无法写系统缩略图，实际场景与帧均保存成功。重开 .blend 逐顶点复核，最大局部坐标差 5.96e-8 m。FFmpeg 解码 480 帧完整通过。
+- [x] 只发布视频、静帧和构建脚本。可再生成的 .blend、NPZ、PNG 序列只留本机。
+
+```powershell
+$mesh="$home440\mesh"
+$film="$home440\film"
+& $bl -b --factory-startup --disable-autoexec --python-exit-code 1 -P scripts/defense/studio.py -- $mesh $film preview
+# 查看 preview_08.png 后再执行正式渲染
+& $bl -b --factory-startup --disable-autoexec --python-exit-code 1 -P scripts/defense/studio.py -- $mesh $film full
+& $py scripts/defense/verify_scene.py $mesh "$film\contact.blend"
+& $py scripts/defense/film.py $film
+```
+
+复现环境要求 OptiX GPU 及 Windows Arial 字体。无显卡的答辩电脑直接播放 MP4，或打开 [对照图](results/defense/comparison.jpg) 和 [数据图](results/defense/findings.png)。
