@@ -254,3 +254,15 @@ git log --oneline --first-parent -16
 ~~~powershell
 & $py scripts/defense/flight_probe.py
 ~~~
+
+## 阶段 14 · RTX 5070 作品集演示片
+
+- [x] `scripts/portfolio/cinematic.py`：加载 `results/blender_anime/anime_showcase.blend`，把 MToon 发光材质改为带原贴图的 Principled 受光材质，搭暗色影棚地面与青/品红轮廓光、景深与弧线跟拍相机，用 Blender 5.1.2 + Cycles OptiX（RTX 5070，1920×1080，32 spp，降噪）渲染 Cartwheel（AvatarSample_A，85 帧 244 s）与 Salsa_Dancing（AvatarSample_B，121 帧 348 s），同时导出逐帧关节相机投影。
+- [x] `scripts/portfolio/compose.py`：加入片头/片尾字卡、投影到 2D 的足/手轨迹尾迹、按脚骨高度着色的接触环与简洁 HUD，经 FFmpeg 编码为 `results/portfolio/portfolio_demo.mp4`（9.67 s，1920×1080，30 fps，290 帧，完整解码通过），并输出 `poster_cartwheel.png`、`poster_salsa.png`。
+- [ ] 该短片仅作展示，不进入报告/PPT/E1–E8；标准比例与 Q 版同框同步、穿模区域高亮、实时比例/参数滑块尚未实现（前者需同场景双角色，后者需展开网页交互）；既有 `contact.mp4`/`showcase.mp4` 已有分屏、慢放与科学叠加，`CS440_Lab.html` 已有 E6–E8 交互。资产许可仍见 `docs/asset_provenance.md`。
+
+~~~powershell
+& $bl -b --factory-startup --python scripts/portfolio/cinematic.py -- --clip Cartwheel --out "$home440\tmp\portfolio\cartwheel" --samples 32 --width 1920 --height 1080
+& $bl -b --factory-startup --python scripts/portfolio/cinematic.py -- --clip Salsa_Dancing --out "$home440\tmp\portfolio\salsa" --samples 32 --width 1920 --height 1080
+& $py scripts/portfolio/compose.py --source "$home440\tmp\portfolio"
+~~~

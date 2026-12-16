@@ -24,6 +24,8 @@ Asset sources, embedded metadata and local replacement notes: [docs/asset_proven
 
 Exploratory real-style flight check ([flight.csv](results/defense/extension/flight.csv), `scripts/defense/flight_probe.py`): on Xbot and Soldier run clips, per-frame grounding (L4) drove the 8 and 6 airborne frames (lowest foot vertex > 5 mm) to 0 mm, whereas raw and root-travel kept 100%; stance residuals were 0.9-2.1 mm raw/travel and 0 mm at L4; wrist positions relative to the hips changed by at most 0.0002 mm. No independent contact labels; not part of E1-E8 or the report.
 
+Portfolio short ([portfolio_demo.mp4](results/portfolio/portfolio_demo.mp4), 9.7 s, 1920×1080, 30 fps): built by `scripts/portfolio/cinematic.py` (Blender 5.1.2 Cycles OptiX on the RTX 5070, 32 spp, lit Principled materials, cyan/magenta rim lights, DOF, tracking camera) and `scripts/portfolio/compose.py` (title cards, projected joint trails and foot-height contact rings from the same scene's bone tracks). It reuses the existing VRoid showcase scene and two clips, Cartwheel on AvatarSample_A and Salsa Dancing on AvatarSample_B; posters are [poster_cartwheel.png](results/portfolio/poster_cartwheel.png) and [poster_salsa.png](results/portfolio/poster_salsa.png). It is presentation only, not an E1-E8 result; asset terms remain those in [docs/asset_provenance.md](docs/asset_provenance.md).
+
 ## Original framework and baseline
 
 
