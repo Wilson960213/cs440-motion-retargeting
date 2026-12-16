@@ -173,7 +173,7 @@ D:\workbuddy-projects\2026-11-27-15-34-04\cg_project\framework\.venv\Scripts\pyt
 To recreate from scratch (if `.venv` is missing), keeping pip cache on D drive:
 ```
 set PIP_CACHE_DIR=D:\workbuddy-projects\2026-11-27-15-34-04\cg_project\framework\.pip-cache
-"C:\Users\罗炜诚\.workbuddy\binaries\python\versions\3.13.12\python.exe" -m venv .venv
+python -m venv .venv          :: any Python 3.13 works (bpy 5.1.x needs cp313)
 .venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 `bpy` wheels for cp313 exist on PyPI (5.1.x), so Blender Python works on Python 3.13
@@ -234,10 +234,9 @@ compose_real_demo.py  # PIL: annotation layer, contact sheet, foot close-up, MP4
 
 ## 4. Running
 
-Smoke test (no bpy needed, uses managed Python 3.13.12):
+Smoke test (no bpy needed):
 ```
-cd D:\workbuddy-projects\2026-11-27-15-34-04\cg_project\framework
-"C:\Users\罗炜诚\.workbuddy\binaries\python\versions\3.13.12\python.exe" tests\smoke_test.py
+.venv\Scripts\python.exe tests\smoke_test.py
 ```
 
 Single retarget (fallback / synthetic motion):
@@ -245,10 +244,11 @@ Single retarget (fallback / synthetic motion):
 .venv\Scripts\python.exe scripts\run_retarget.py --mode synthetic --motion walk --prop chibi --level L3_full
 ```
 
-Single retarget (real Mixamo BVH + VRoid FBX, with offscreen demo render):
+Single retarget (BVH motion, with offscreen demo render; `--rig` is optional —
+without it the synthetic rig of `--prop` is used as the target):
 ```
 .venv\Scripts\python.exe scripts\run_retarget.py --mode bvh ^
-  --bvh assets\motions\mixamo\walk.bvh --rig assets\rigs\target\chibi.fbx ^
+  --bvh assets\motions\mixamo\walk_test.bvh --prop chibi ^
   --level L3_full --out results\demo
 ```
 
@@ -267,6 +267,10 @@ Real-asset experiment suite (E1–E4 on `Xbot.glb`, ~85 s for 142 cells):
 .venv\Scripts\python.exe experiments\run_real_experiments.py one   :: sanity, 7 cells
 .venv\Scripts\python.exe experiments\run_real_experiments.py all   :: full sweep
 .venv\Scripts\python.exe experiments\make_real_figures.py          :: figures + real_summary.md
+```
+Or the whole real-asset chain in one go (experiments -> figures -> demo -> slides -> report PDF):
+```
+run_all_real.bat
 ```
 Diagnostic probes behind the real pipeline (each answers a specific question, and
 the answers are quoted in the notes below):
@@ -423,9 +427,9 @@ to 0.0007.
 |---|---|---|---|---|---|
 | m2 sliding | 0.0642 | 0.0483 | 0.0322 | 0.0161 | 0.0002 |
 
-Linear in the requested strength by construction — strength slerp-blends the
-correction towards the anchor — so the sweep shows the knob behaves as designed;
-a true phase-adaptive schedule (per-frame strength) is not yet tested.
+Linear in the requested strength by construction — the aim point is the linear
+interpolation `ankle.lerp(anchor, strength)` — so the sweep shows the knob behaves
+as designed; a true phase-adaptive schedule (per-frame strength) is not yet tested.
 
 ### E4 - stance thresholds (walk / chibi)
 
@@ -527,6 +531,15 @@ explicit user-perspective view instead of `view_center_camera`.
   fallback numbers (kept as the go/no-go evidence); `results/csv/real_e{1,2,3,4}.csv`
   are the same experiments on the real rigged GLB with deformed-mesh metrics, and
   those are what §5d and the slides quote. Figures: `results/figures/real_*.png`.
+* **Synthetic fallback was repaired on 2026-12-16.** `results/csv/results_e*.csv`
+  were regenerated after three bugs: the target rig received `bone_scale` twice
+  (built scaled *and* `retarget()` re-applied it), m2 read joint rotation vectors
+  instead of FK ankle positions (so it was 0 in all 110 rows), and the two-bone IK
+  wrote world-space rotations into local pose channels (its lower-bone direction
+  also did not close the triangle). In the synthetic path L0 = L1 = L2 (the
+  proportions are already in the stylised rig from construction), and L3's
+  m3 = 0 is by construction (root set from the lowest ankle it is then evaluated
+  on) — the same caveat as the real L4.
 * m1 measures **arm-into-torso** penetration only (upper arm, forearm, hand sampled
   along the chain, 3D capsule distance against the spine chain). Leg-versus-leg
   penetration and full mesh-mesh collision are not covered. Legs are deliberately

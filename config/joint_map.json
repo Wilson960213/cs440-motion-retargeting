@@ -1,6 +1,5 @@
 {
-  "_comment": "3.1 Skeleton mapping: hand-checkable joint correspondence from Mixamo source to stylized target. Source names use the standard Mixamo prefix. 'target' is the target-rig bone name; null means the target topology lacks this bone (e.g. no finger bones) and the stage must tolerate it. Extra target bones (hair, accessories) not listed here are left untouched.",
-  "source_prefix": "mixamorig:",
+  "_comment": "3.1 Skeleton mapping: hand-checkable joint correspondence from Mixamo source to stylized target. Source names are bare bone names -- the importers strip the mixamorig: prefix (see src/io/bpy_loader.py, src/io/real_asset.py). 'target' is the target-rig bone name; null means the target topology lacks this bone (e.g. no finger bones) and the stage must tolerate it. Extra target bones (hair, accessories) not listed here are left untouched.",
   "correspondence": [
     {"source": "Hips",          "target": "Hips"},
     {"source": "LeftUpLeg",     "target": "LeftUpLeg"},

@@ -218,6 +218,7 @@ def two_bone_ik(origin: np.ndarray, target: np.ndarray, l1: float, l2: float,
     dmax = l1 + l2 - 1e-6
     d = min(max(d, dmin), dmax)  # clamp to reachable range
     direction = D / (np.linalg.norm(D) + 1e-12)
+    reach = origin + direction * d      # the point the clamped chain can actually reach
 
     # law of cosines for the interior knee angle
     cos_knee = (d*d - l1*l1 - l2*l2) / (2.0*l1*l2)
@@ -239,7 +240,12 @@ def two_bone_ik(origin: np.ndarray, target: np.ndarray, l1: float, l2: float,
     bend = bend / (np.linalg.norm(bend) + 1e-12)
 
     upper_dir = direction * math.cos(upper_off) + bend * math.sin(upper_off)
-    lower_dir = direction - upper_dir * (np.dot(direction, upper_dir))
+    # The lower bone runs from the knee to the (clamped) target, so its direction is
+    # (reach - knee).  The earlier expression (the component of `direction`
+    # perpendicular to upper_dir) does not close the triangle: the chain then missed
+    # its target by up to ~0.5 * l2.
+    knee = origin + l1 * upper_dir
+    lower_dir = reach - knee
     lower_dir = lower_dir / (np.linalg.norm(lower_dir) + 1e-12)
 
     # rest bone directions are assumed +Y-ish downward for legs; build rotation

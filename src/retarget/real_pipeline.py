@@ -334,7 +334,9 @@ def run_cell(glb: str, clip: str, prop_key: str, props: dict, level: str,
             trace_row["foot_min_z"] = st["foot_min_z"]
             trace.append(trace_row)
 
-    radius = params.get("foot_lock", {}).get("capsule_radius", 0.0) * height or ch.torso_radius()
+    # m1 capsule radius is measured from the spine-weighted skin (Character.torso_radius,
+    # 0.1705 m on Xbot); it is not a tunable config value.
+    radius = ch.torso_radius()
     m = real_evaluate.evaluate(base, tracked, stance_L, stance_R, height, radius)
     if verbose:
         print(f"    height={height:.3f} capsule={radius:.3f} "

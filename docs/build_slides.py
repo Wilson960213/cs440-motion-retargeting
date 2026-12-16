@@ -509,7 +509,7 @@ title(s, "E3 & E4: a smooth lock knob, and a threshold cliff", 9)
 picture(s, os.path.join(FIG, "real_e3_strength.png"), 0.62, 1.28, 5.70, 3.42, valign="top")
 picture(s, os.path.join(FIG, "real_e4_sensitivity.png"), 6.60, 1.28, 6.10, 2.61, valign="top")
 text(s, 0.62, 4.76, 5.70, 0.62,
-     f"E3 · walk/chibi: lock strength {e3_min:g} → {e3_full:g} cuts m2 {E3_STAT[e3_min]:.4f} → {E3_STAT[e3_full]:.4f}, approximately linear — strength slerp-blends the correction (exploratory probe).",
+     f"E3 · walk/chibi: lock strength {e3_min:g} → {e3_full:g} cuts m2 {E3_STAT[e3_min]:.4f} → {E3_STAT[e3_full]:.4f}, approximately linear — the aim point is ankle→anchor lerp, so linearity is by construction (exploratory probe).",
      size=10.8, line_spacing=1.05)
 wv, wh = float(e4_worst_row["velocity_threshold"]), float(e4_worst_row["height_threshold"])
 text(s, 6.60, 4.02, 6.10, 0.70,
@@ -519,13 +519,13 @@ rect(s, 0.62, 5.62, 12.08, 0.86, fill=LIGHT)
 text(s, 0.84, 5.74, 11.7, 0.62,
      f"The threshold is not loosened to “fix” the {CLIP_FRAMES['run']}-frame run clip: E4 shows that loosening the velocity gate pins a foot that is genuinely in the air, raising m2 by two orders of magnitude.",
      size=11.2, line_spacing=1.06)
-notes(s, "E3 is the lock-strength sweep: sliding falls roughly linearly with the requested strength, "
-         "which is what would make a phase-adaptive strength meaningful; it is a probe, not a claimed "
-         "algorithm. E4 sweeps stance thresholds: the default sits just before a cliff. Up to "
-         "v=0.008 everything is stable; at 0.016/0.05 the mask admits swing frames and the lock pins "
-         "an airborne foot, m2 jumps to 0.068. That is also why we do not loosen the threshold to "
-         "make the short run clip measurable. Also be precise: the linearity in E3 comes from "
-         "blending the correction by slerp with the requested strength — it is a knob by construction.")
+notes(s, "E3 is the lock-strength sweep: sliding falls roughly linearly with the requested strength "
+         "because the aim point is ankle.lerp(anchor, strength) — a fraction s of the drift is "
+         "corrected by construction; it is a probe, not a claimed algorithm, and a true "
+         "phase-adaptive schedule is not yet tested. E4 sweeps stance thresholds: the default sits "
+         "just before a cliff. Up to v=0.008 everything is stable; at 0.016/0.05 the mask admits "
+         "swing frames and the lock pins an airborne foot, m2 jumps to 0.068. That is also why we "
+         "do not loosen the threshold to make the short run clip measurable.")
 
 # ===================================================================== 10 DEMO
 s = new_slide()

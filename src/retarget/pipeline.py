@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from ..skeleton import Skeleton, two_bone_ik
+from ..skeleton import Skeleton, two_bone_ik, rotvec_to_matrix, matrix_to_rotvec
 from ..io.synthetic import ANKLE_NAMES
 
 LEVELS = ["L0_naive", "L1_mapping", "L2_normalize", "L3_full"]
@@ -50,6 +50,11 @@ def normalize_bones(target: Skeleton, bone_scale: dict[str, float]) -> Skeleton:
 
     Rotations are untouched; this keeps motion semantics while making
     end-effectors land at plausible positions on the stylized rig (3.2).
+
+    ``target`` must be the *unscaled* rig: the rigs handed to ``retarget()``
+    are already stylised (``make_stylized_rig`` / the real ``Character``
+    constructor apply ``bone_scale``), and scaling them a second time would
+    square the proportions (chibi legs x0.5 -> x0.25).
     """
     return target.scaled(bone_scale)
 
@@ -73,6 +78,14 @@ def lock_feet_in_stance(sk: Skeleton, angle_seq: list[dict[str, np.ndarray]],
     for f, fr in enumerate(out):
         sk.set_pose(fr, np.array([0.0, root_ys[f], 0.0]))
         pos = sk.forward_kinematics()
+        # World orientation of every joint.  two_bone_ik returns rotations that map
+        # the rest bone direction onto the solved *world* directions, but the pose
+        # stores *local* rotations (FK: ori[j] = ori[parent] @ rot(j)).
+        ori: dict[str, np.ndarray] = {}
+        for n in sk.order():
+            j = sk.joints[n]
+            R = rotvec_to_matrix(np.asarray(fr.get(n, np.zeros(3)), dtype=float))
+            ori[n] = R if j.parent is None else ori[j.parent] @ R
         for side in ("Left", "Right"):
             stance = stance_L[f] if side == "Left" else stance_R[f]
             ankle_name = f"{side}Foot"
@@ -88,6 +101,13 @@ def lock_feet_in_stance(sk: Skeleton, angle_seq: list[dict[str, np.ndarray]],
             l1 = float(np.linalg.norm(sk.joints[knee_name].offset))
             l2 = float(np.linalg.norm(sk.joints[ankle_name].offset))
             upper, lower = two_bone_ik(hip, anchor[side], l1, l2, bend_hint=np.array([0.0, 0.0, 1.0]))
+            # Convert the solver's world-space rotations to local joint rotations.
+            R_upper = rotvec_to_matrix(upper)
+            R_lower = rotvec_to_matrix(lower)
+            parent = sk.joints[hip_name].parent
+            R_parent = ori[parent] if parent else np.eye(3)
+            upper = matrix_to_rotvec(R_parent.T @ R_upper)   # local at the hip
+            lower = matrix_to_rotvec(R_upper.T @ R_lower)    # local at the knee
             # blend by strength (E3 phase-adaptive probe can vary this per frame)
             s = float(np.clip(lock_strength, 0.0, 1.0))
             fr[hip_name] = (1 - s) * fr.get(hip_name, np.zeros(3)) + s * upper
@@ -150,8 +170,13 @@ def retarget(source_motion: dict, source_rig: Skeleton, target_rig: Skeleton,
     if level == "L1_mapping":
         return {**source_motion, "angles": pose, "root_y": root_ys, "rig": target_rig.name}
 
-    # L2: bone-length normalization - build working rig with target bone lengths
-    work = normalize_bones(target_rig, proportions.get("bone_scale", {}))
+    # L2: bone-length normalization.  ``target_rig`` is already the proportioned
+    # target -- make_stylized_rig() and the real Character(...) constructor both
+    # apply bone_scale when the rig is built -- so the working rig is the target
+    # itself.  Calling normalize_bones() here again would square the proportions
+    # (chibi legs x0.5 -> x0.25) and would solve the IK on a different skeleton
+    # from the one the metrics are evaluated on.
+    work = target_rig
 
     if level == "L2_normalize":
         return {**source_motion, "angles": pose, "root_y": root_ys, "rig": work.name}

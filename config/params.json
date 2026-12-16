@@ -21,12 +21,7 @@
     "_comment": "3.4 adjust root/pelvis height so the lowest foot contacts ground."
   },
   "metrics": {
-    "m1_use_mesh": false,
-    "m1_capsule_segments": [
-      "limb endpoints",
-      "torso capsule"
-    ],
-    "_comment": "m1 uses capsule/mesh distance, NOT bounding-box proxy (over-reports for big-head rigs)."
+    "_comment": "m1 uses capsule/mesh distance, NOT bounding-box proxy (over-reports for big-head rigs). The m1 capsule radius is measured per character from the spine-weighted skin (Character.torso_radius, 0.1705 m on Xbot), not configured here."
   },
   "e4_sweep": {
     "velocity_threshold": [
@@ -53,7 +48,6 @@
       "velocity_threshold": 0.008,
       "height_threshold": 0.035
     },
-    "capsule_radius": 0.055,
     "e3_lock_strength": [
       0.0,
       0.25,

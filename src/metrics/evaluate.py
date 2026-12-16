@@ -69,23 +69,26 @@ def penetration(poses: list[dict[str, np.ndarray]], capsule_radius: float = 0.09
 # --------------------------------------------------------------------------- #
 # m2 Foot sliding (stance ankle displacement)
 # --------------------------------------------------------------------------- #
-def foot_sliding(motion: dict, stance_L: list[bool], stance_R: list[bool],
+def foot_sliding(poses: list[dict[str, np.ndarray]], stance_L: list[bool], stance_R: list[bool],
                  rig_height: float = 1.0) -> float:
-    """Sum of per-frame ankle displacement while the foot is in stance.
+    """Sum of per-frame horizontal ankle displacement while the foot is in stance.
 
-    Normalized by rig height so different proportions are comparable.  Uses
-    the detected stance mask (proposal 3.5 / m2).
+    ``poses`` are FK joint positions (from ``_pose_positions``): the ankle is the
+    Foot joint's *position*, not its rotation.  y is up in this framework, so the
+    horizontal drift is the x-z component -- the same definition as
+    ``real_evaluate.foot_sliding``.  Normalized by rig height so different
+    proportions are comparable.
     """
     total = 0.0
-    angles = motion["angles"]
     for side, stance in (("Left", stance_L), ("Right", stance_R)):
         ankle = f"{side}Foot"
-        for f in range(1, len(angles)):
+        for f in range(1, len(poses)):
             if stance[f] and stance[f-1]:
-                a = angles[f-1].get(ankle)
-                b = angles[f].get(ankle)
+                a = poses[f-1].get(ankle)
+                b = poses[f].get(ankle)
                 if a is not None and b is not None:
-                    total += float(np.linalg.norm(np.asarray(b) - np.asarray(a)))
+                    d = np.asarray(b) - np.asarray(a)
+                    total += float(np.hypot(d[0], d[2]))
     return float(total / rig_height)
 
 
@@ -150,7 +153,7 @@ def evaluate_motion(src_motion: dict, tgt_motion: dict, src_rig: Skeleton,
     fid = motion_fidelity(src_motion, tgt_motion, src_rig, tgt_rig, pairs)
     return {
         "m1_penetration": penetration(poses),
-        "m2_foot_sliding": foot_sliding(tgt_motion, stance_L, stance_R, rig_height),
+        "m2_foot_sliding": foot_sliding(poses, stance_L, stance_R, rig_height),
         "m3_grounding": grounding_error(poses, rig_height),
         "m4_rotation_error": fid["rotation_error"],
         "m4_trajectory_error": fid["trajectory_error"],

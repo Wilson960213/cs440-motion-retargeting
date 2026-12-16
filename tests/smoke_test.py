@@ -56,12 +56,32 @@ def main():
 
     # 4. all retarget levels + metrics
     motion = synthetic.make_motion("walk", 60)
+    results = {}
     for level in pipeline.LEVELS:
         out = pipeline.retarget(motion, sk, chibi, jm, props["chibi"], params, level)
         m = evaluate.evaluate_motion(motion, out, sk, chibi, pairs,
                                      motion["stance_L"], motion["stance_R"])
         check(f"{level} metrics finite", all(np.isfinite(list(m.values()))))
         print("   ", level, {k: round(v, 4) for k, v in m.items()})
+        results[level] = m
+
+    # 5. regression checks for the synthetic path
+    # 5a. the target rig is scaled exactly once (chibi LeftLeg = 0.25 * 0.5)
+    check("chibi LeftLeg scaled once (0.125)", np.isclose(
+        np.linalg.norm(chibi.joints["LeftLeg"].offset), 0.125, atol=1e-9))
+    # 5b. m2 measures ankle POSITIONS: a moving clip must have non-zero sliding
+    check("m2 sliding > 0 for naive walk", results["L0_naive"]["m2_foot_sliding"] > 1e-4)
+    # 5c. the analytic two-bone IK closes its triangle (ankle reaches the target)
+    tgt = np.array([0.30, -0.20, 0.0])
+    ru, rl = two_bone_ik(np.zeros(3), tgt, 0.25, 0.22, np.array([0.0, 0.0, 1.0]))
+    rest = np.array([0.0, -1.0, 0.0])
+    knee = 0.25 * (rotvec_to_matrix(ru) @ rest)
+    ankle = knee + 0.22 * (rotvec_to_matrix(rl) @ rest)
+    check("two-bone IK reaches its target", np.linalg.norm(ankle - tgt) < 1e-6)
+    # 5d. the L3 lock cuts sliding; grounding brings m3 to ~0
+    check("L3 lock cuts sliding",
+          results["L3_full"]["m2_foot_sliding"] < 0.1 * results["L0_naive"]["m2_foot_sliding"])
+    check("L3 grounding ~ 0", results["L3_full"]["m3_grounding"] < 1e-6)
 
     print("\nALL SMOKE TESTS PASSED")
 
