@@ -2,7 +2,7 @@
 
 ## December 18 defense
 
-Open the [12-slide deck](docs/CS440_Defense.pptx) with the [9 min 10 s presenter guide](docs/defense_guide.md). On slide 10 play [contact.mp4](results/defense/contact.mp4) separately for 20 seconds. The [shoe close-up](results/defense/comparison.jpg) and [six walking cases](results/defense/findings.png) are backups.
+Open the [12-slide deck](docs/CS440_Defense.pptx) with the [9 min 10 s presenter guide](docs/defense_guide.md); the one-page [rehearsal checklist](docs/rehearsal_checklist.md) covers packing, timing, projection checks and the 12/20 submission. On slide 10 play [contact.mp4](results/defense/contact.mp4) separately for 20 seconds. The [shoe close-up](results/defense/comparison.jpg) and [six walking cases](results/defense/findings.png) are backups.
 
 For questions, download [CS440_Lab.html](results/defense/extension/CS440_Lab.html) and [showcase.mp4](results/defense/extension/showcase.mp4) to the same directory. Open the HTML offline and step between frames 5 and 6 of short-leg Soldier. The one-minute film shows the soles, knees, contact windows and arm clearance. The [report](docs/cs440_final_report.pdf) gives the full comparisons in Tables 4–7 on pages 6–7.
 
