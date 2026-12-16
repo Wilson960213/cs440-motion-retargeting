@@ -1,13 +1,24 @@
 # Motion Retargeting to Anime-Proportioned Characters — Project Framework
 
+## December 18 defense
+
+1. Open [the reviewed deck](docs/CS440_Defense.pptx) and [the 9:10 presenter guide](docs/defense_guide.md).
+2. On slide 10 play [the offline 20-second film](results/defense/contact.mp4) in a separate player. [Comparison](results/defense/comparison.jpg) and [six walking cases](results/defense/findings.png) work as stills.
+3. See [report p. 6](docs/cs440_final_report.pdf), [E5 summary](results/defense/surface.csv), [per-pair observations](results/defense/pairs.csv) and [xx.md](xx.md) for methods, command history, replication and limitations. Use `python scripts/serve_web.py` for the separate VRoid viewer.
+
+**What changed.** Across Xbot and Soldier at three proportions, mean sole displacement fell from 7.87 to 1.21 mm per detected support pair when a rolling anchor replaced a fixed ankle. These are equally weighted means of six walking cases (80 pairs). Ankle motion increased. Running had five eligible pairs, too few for a general claim. E5 uses the world floor and guards against singular foot scales. The 142 original Xbot rows remain reproducible at 24 fps. The older 30 fps video only corrects root height.
+
+![Measured chibi walk](results/defense/comparison.jpg)
+
+## Original framework and baseline
+
+
 CS440 Final Project, Group 23 (Wang Ruifan 1230027498 / Luo Weicheng 1230024266).
-This scaffold implements the submitted proposal end-to-end. **Every module maps
-to a numbered item in the proposal; nothing is simplified away.**
+The proposal, controlled Xbot study, contact extension and VRoid showcase have different scopes. See xx.md for the differences.
 
-Everything (venv, caches, assets, results) lives under this project directory on
-**D drive**. Nothing is written to C drive except the shared managed Python base.
+The original workstation paths below are historical. The current isolated environment and replay instructions are in xx.md.
 
-**Final deliverables** (Dec 2026): `docs/cs440_final_slides.pptx` (12 slides,
+**Original E1–E4 deliverables** (Dec 2026): `docs/cs440_final_slides.pptx` (12 slides,
 speaker notes on every slide), `docs/cs440_final_report.pdf` (A4, 7 pages; HTML
 source in `docs/cs440_final_report.html`), `docs/build_slides.py` regenerates the
 deck (reads the CSVs / metrics.json / GLBs directly; needs `python-pptx` and
@@ -132,7 +143,7 @@ scrubbed / orbited in real time in two ways.
     `action.layers[*].strips[*].channelbags[*].fcurves` instead.
 
 **B. Browser (WebGL) viewer** — `assets/web/` (self-contained, served over localhost)
-* `start_web_demo.bat` starts a local static server on `http://127.0.0.1:8137/`
+* `start_web_demo.bat` starts a loopback-only static server on `http://127.0.0.1:8137/`
   and opens the page. (`file://` will not work: ES modules + fetch need HTTP.)
 * Stack: three.js 0.170 (local copy in `assets/web/vendor/`) + `@pixiv/three-vrm`
   3.6.1 (MToon materials, spring bones), plus OrbitControls. No CDN needed at runtime.
@@ -159,7 +170,7 @@ scrubbed / orbited in real time in two ways.
     `vendor/controls/OrbitControls.js` in that relative layout; import map maps
     `three`, `three/addons/` and `three-vrm`.
 
-`assets/web/models/*.vrm` are hard links to `assets/rigs/anime/*.vrm` (no extra
+`assets/web/models/*.vrm` are served on demand from `assets/rigs/anime/*.vrm` (no extra
 disk space); `assets/web/data/` is ~1.9 MB total.
 
 ---
@@ -449,7 +460,7 @@ orders of magnitude. The default (0.008 / 0.035) sits just before that cliff.
 
 ### What is *not* measurable on this asset
 
-`run` has 17 frames at 30 fps. At the default thresholds (v=0.008, h=0.035) its
+`run` has 17 frames at 24 fps. At the default thresholds (v=0.008, h=0.035) its
 stance mask is 0 left / 4 right frames on the chibi target and 2 / 3 on long-leg,
 and neither mask contains a consecutive pair, so m2 is undefined for those cells:
 `nan` in `real_e{1,2}.csv`, excluded from the means above, and the per-clip figure
@@ -483,7 +494,7 @@ are one clip — the only difference is the root height.
 
 
 ## 5.3 Bundled Blender GUI (D drive)
-A full Blender 5.1.2 (Windows x64) is extracted under `blender_gui/` so you can
+A prior workstation extracted Blender 5.1.2 (Windows x64) under `blender_gui/` so you can
 open `retarget_demo.blend` and orbit/drag the character — the headless `bpy` pip
 package cannot show a viewport. Reinstall with:
 ```

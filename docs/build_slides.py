@@ -354,7 +354,7 @@ cols = [
       "Measured world factors (demo chibi, Xbot & Soldier): thigh 0.5500, shin 0.5500, upper arm 0.7400, forearm 0.7400, head 1.3800."]),
     ("2 · Stance + foot lock", "detect_stance → two-bone CCD",
      [f"A foot supports when it is the lower foot, vertical speed < {STANCE_V:g}·H and height < {STANCE_H:g}·H.",
-      "CCD minimizes horizontal ankle error only — height floats; 20 iterations, 0.4 mm tolerance.",
+      "CCD minimizes horizontal ankle error only — height floats; up to 20 iterations.",
       "Foot orientation restored after the solve; rotation written in bone basis (no matrix decompose)."]),
     ("3 · Per-frame grounding", "lowest foot vertex → controller z",
      ["Take the lowest world-z among that character's own foot/toe skinned vertices.",
@@ -576,7 +576,7 @@ cards = [
     ("m2 is measured at the ankle the lock pins",
      f"L3/L4 report ≈ 0 by construction. L3's m3 ({E2_STAT['L3_footlock']['m3']:.4f}) and m4 ({E2_STAT['L3_footlock']['m4']:.4f}) still carry information; L4's m3 is zero by construction too (root set from the lowest foot vertex) — judge L4 by m4 and its definitional grounding. This is a fair criticism of m2 as a scoring function."),
     ("run is undefined, not zero",
-     f"{CLIP_FRAMES['run']} frames at 30 fps: chibi stance mask {RUN_CHIBI['stance_frames_L']}L/{RUN_CHIBI['stance_frames_R']}R ({RUN_LONGLEG['stance_frames_L']}/{RUN_LONGLEG['stance_frames_R']} on longleg), no consecutive pair → {NAN_E1} E1 cells NaN, excluded from means. Fix = sub-frame sampling or a longer crop, not a looser threshold."),
+     f"{CLIP_FRAMES['run']} frames at 24 fps: chibi stance mask {RUN_CHIBI['stance_frames_L']}L/{RUN_CHIBI['stance_frames_R']}R ({RUN_LONGLEG['stance_frames_L']}/{RUN_LONGLEG['stance_frames_R']} on longleg), no consecutive pair → {NAN_E1} E1 cells NaN, excluded from means. Fix = sub-frame sampling or a longer crop, not a looser threshold."),
     ("Scope of the claims",
      "No leg–leg or mesh–mesh collision · E3 is a probe · solver is hand-written two-bone CCD, not a Blender IK constraint · demo video shows grounding only · longleg foot ×0.85 unreachable (solver returns ×0.98)."),
 ]

@@ -3,24 +3,26 @@
 **Slot:** Day 2 (Dec 18, 2026), 15:30–18:20 · Group 23 · order 19 (Luo Weicheng, Wang Ruifan listed).
 **Report deadline:** Dec 20, 2026, 23:59 UTC+8 (slides + A4 document + optional demo video; one set per group; Dropbox link from the Moodle announcement).
 
-## Suggested 10-minute timing (12 slides)
+## 9:10 rehearsal with 0:50 spare in a ten-minute slot (12 slides)
 
 | Slide | Content | Time |
 |---|---|---|
-| 1 | Title | 0:30 |
-| 2 | Problem (3 artifacts, 0.438 m callout) | 1:15 |
-| 3 | Method: L0–L4 pipeline | 1:15 |
-| 4 | What is actually implemented | 1:15 |
-| 5 | Protocol, assets, metrics | 1:00 |
-| 6 | E1 sliding | 1:00 |
-| 7 | E1 grounding + penetration | 1:00 |
-| 8 | E2 ablation | 1:00 |
-| 9 | E3 + E4 | 0:50 |
-| 10 | Real-model demo | 0:50 |
+| 1 | Title | 0:25 |
+| 2 | Problem (3 artifacts, 0.438 m callout) | 0:45 |
+| 3 | Method: L0–L4 pipeline | 1:00 |
+| 4 | What is actually implemented | 0:40 |
+| 5 | Protocol, assets, metrics | 0:45 |
+| 6 | E1 sliding | 0:45 |
+| 7 | E1 grounding + penetration | 0:40 |
+| 8 | E2 ablation | 0:45 |
+| 9 | E3 + E4 | 0:40 |
+| 10 | E5 sole drift, including the 20 s film | 1:30 |
 | 11 | Limitations | 0:50 |
-| 12 | Conclusion | 0:30 |
+| 12 | Conclusion | 0:25 |
 
-Speaker notes are embedded in `docs/cs440_final_slides.pptx` (View → Notes / presenter view).
+Speaker notes are embedded in `docs/CS440_Defense.pptx` (View → Notes / presenter view).
+
+Use [the timed bilingual guide](defense_guide.md). On slide 10 switch to [contact.mp4](../results/defense/contact.mp4), then return to the slide. The older root-height clips mentioned below use a milder cartoon shape at 30 fps.
 
 ## Likely questions — short answers
 
@@ -47,7 +49,7 @@ Speaker notes are embedded in `docs/cs440_final_slides.pptx` (View → Notes / p
   IK solver. Contribution: a reproducible real-asset pipeline (bpy), a four-metric
   protocol on the deformed skinned mesh, a 142-cell E1–E4 study with a cumulative
   ablation, and an honest map of what the metrics cannot see.
-- **Why does the demo say 0.37 m while E1 says 0.438 m?** Different chibi sets:
+- **Why does the older grounding demo say 0.37 m while E1 says 0.438 m?** Different chibi sets:
   E1 uses `config/proportions.json` (legs ×0.5, torso ×0.55, head ×1.9); the demo
   uses the milder measured world factors (legs ×0.55, arms ×0.74, head ×1.38).
 - **Why is E1's L1 residual 0.0678 m while the demo's constant shift leaves
@@ -57,7 +59,7 @@ Speaker notes are embedded in `docs/cs440_final_slides.pptx` (View → Notes / p
   mean of the per-frame foot lows on the milder demo chibi (legs ×0.55), walk
   only. E1's residue mixes a clip-dependent constant offset with per-frame
   variation; the demo's 0.9 cm shows the per-frame variation alone.
-- **Why is `run` NaN in some cells?** `run` is 17 frames at 30 fps; at the default
+- **Why is `run` NaN in some cells?** `run` is 17 frames at 24 fps; at the default
   thresholds the chibi stance mask is 0L/4R (2/3 on long-leg) with no consecutive
   stance pair, so m2 is undefined for 6 E1 cells and excluded from the means —
   undefined, not zero. Fix: sub-frame sampling or a longer crop; loosening the
@@ -80,7 +82,7 @@ Speaker notes are embedded in `docs/cs440_final_slides.pptx` (View → Notes / p
 - **Reproducibility / cost.** Configs in `config/`, driver
   `experiments/run_real_experiments.py all`, fixed frames and seed; 142 cells in
   about 85 s headless on CPU (`bpy 5.1.2`, Python 3.13). All CSVs and figure
-  scripts are in the repo; `docs/build_slides.py` rebuilds the deck (needs
+  scripts are in the repo; `docs/build_slides.py` rebuilds the E1–E4 base deck (needs
   `python-pptx` + `Pillow`, both in requirements.txt) and `docs/build_report.py`
   rebuilds the PDF (needs Chrome).
 - **Threshold cliff in E4?** With v=0.016, h=0.05 the velocity gate admits swing

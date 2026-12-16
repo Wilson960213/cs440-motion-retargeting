@@ -1,0 +1,63 @@
+// Optional editable rebuild. Requires the Codex node runtime with @oai/artifact-tool.
+// Run from repo root with RUNTIME_NODE_MODULES pointing to its node_modules.
+// This preview uses plain notes. The reviewed deck includes formatted notes.
+import fs from "node:fs/promises";
+import path from "node:path";
+import {pathToFileURL} from "node:url";
+const {PresentationFile,FileBlob}=await import(pathToFileURL(path.join(process.env.RUNTIME_NODE_MODULES,'@oai/artifact-tool/dist/artifact_tool.mjs')).href);
+const source=path.resolve("docs/cs440_final_slides.pptx");
+const deck=await PresentationFile.importPptx(await FileBlob.load(source));
+const snapshot=(await deck.inspect({select:'$.slides[*]',include:['index','id','layout','elements.id','elements.kind','elements.text','elements.name','notes.text']})).records;
+function makeSpeakerNotesParagraphs({cues,sources}){
+  return ['Notes',...cues,'','','Sources',...sources].join('\n');
+}
+const data=await fs.readFile("results/defense/surface.csv","utf8");
+const walks=data.trim().split(/\r?\n/).map(r=>r.split(',')).filter(r=>r[1]=='walk');
+function mean(k,idx=7){let a=walks.filter(r=>r[3]==k);if(a.length!==6)throw Error('cases');return a.reduce((s,r)=>s+Number(r[idx]),0)/a.length}
+let lo=mean('ankle').toFixed(2),hi=mean('roll').toFixed(2),gain=(100*(1-mean('roll')/mean('ankle'))).toFixed(1);
+function edit(i,num,t){
+ const el=snapshot[i-1].elements.find(r=>r.name==='TextBox '+num);
+ if(!el)throw Error('shape '+i+' '+num);
+ const sh=deck.resolve(el.id);
+ sh.text.replace(el.text,t);
+ if(i===11)sh.text.fontSize=14;
+ if(i===12 && [17,19].includes(num))sh.text.fontSize=16;
+ if(num===1)sh.name="Title";
+}
+function notes(i,cues,sources){deck.slides.items[i-1].speakerNotes.text=makeSpeakerNotesParagraphs({cues,sources})}
+edit(6,1,"E1 shows near-zero ankle drift across all three proportions");
+edit(8,1,"E2 separates root travel, ankle locking and grounding");
+edit(4,18,"The 142 baseline trials use joint trajectories and deformed mesh vertices. All experiments sample the imported motion at 24 fps.");
+const desc=snapshot[3].elements.find(e=>e.name==='TextBox 12');
+deck.resolve(desc.id).text.fontSize=14;
+deck.resolve(desc.id).text.replace("20 iterations, 0.4 mm tolerance.","up to 20 iterations.");
+edit(1,6,'142 baseline trials and 48 additional trials on foot contact');
+const s=deck.slides.items[9];
+for(let el of snapshot[9].elements.slice(4))deck.delete(el.id);
+edit(10,1,'E5 shows how the sole can slide under a fixed ankle');
+const img=await fs.readFile('results/defense/comparison.jpg');
+s.images.add({blob:img,contentType:'image/jpeg',alt:'Same Xbot walk and chibi proportions in three measured conditions',fit:'contain',position:{left:60,top:128,width:739,height:416}});
+function line(name,x,y,w,h,str,size,bold=false,color='#111111'){
+ let sh=s.shapes.add({name,geometry:'textbox',position:{left:x,top:y,width:w,height:h},fill:'none',line:{fill:'none',style:'solid',width:0}});
+ sh.text=str;
+ sh.text.style={typeface:'Arial',fontSize:size+'pt',bold,color,verticalAlignment:'top',insets:{left:0,right:0,top:0,bottom:0},wrap:'square'};
+}
+line('Panel heading',835,137,390,39,'Mean sole drift per frame pair',17,true);
+line('Fixed ankle',835,206,380,35,'Fixed ankle',16);
+line('Baseline drift',835,239,360,57,lo+' mm',29,true);
+line('Rolling anchor',835,327,380,35,'Rolling anchor',16);
+line('New drift',835,362,360,57,hi+' mm',29,true,'#006956');
+line('Population',835,440,380,105,'The mean fell by '+gain+'% across six walking cases on Xbot and Soldier. Each case has equal weight.',14);
+line('Interpretation',60,570,1150,76,'The ankle moves as the foot rolls. We estimate this adjustment with one set of sole vertices and measure the remaining drift with another.',16);
+notes(10,['Play the 20-second contact.mp4. The picture shows one chibi walk. The means on the right cover all six walking cases.','On frames 7 to 8, the fixed ankle moves only 0.07 mm while its sole moves 14.09 mm. Allowing 12.28 mm at the ankle leaves 1.44 mm at the sole.','We use the same 80 detected support pairs. Nearby vertices share skin weights, so the split does not establish generalization.'],['Group 23, E5. results/defense/surface.csv and pairs.csv, walk rows.']);
+edit(11,16,'At 24 fps, the 17-frame Xbot run has no consecutive support pair for chibi or long legs. We exclude six undefined E1 scores from the means.');
+edit(11,20,'The solver uses two-bone CCD. E5 measures neighbouring skin points on two rigs. Only five running pairs qualify, so the walking result cannot establish a running benefit.');
+notes(11,['The ankle target and ground correction explain why baseline m2 and m3 approach zero. The E5 patch measurement adds evidence but depends on the same detector.','The original long-leg foot scaling was nearly singular. E5 uses uniform local scaling for unreachable lengths and projects the solver onto the world floor.'],['Group 23, E2 and E5. results/csv/real_e2.csv and results/defense/surface.csv.']);
+edit(12,9,'ankle drift reduction');
+edit(12,17,'Across six walks, moving the ankle with the rolling foot reduced mean sole drift from '+lo+' to '+hi+' mm per support pair. This increased ankle travel.');
+edit(12,19,'Test longer running clips and compare predicted contact times with human annotations.');
+notes(12,['The original ankle lock meets its own constraint. E5 shows that an animator may prefer a moving ankle if the contact patch stays steadier.','The next test is to compare against manually labelled support phases on new clips.'],['Group 23, E1 through E5 results. See xx.md for commands.']);
+const out=path.resolve(process.argv[2] || 'docs/CS440_preview.pptx');
+if(out===source)throw Error('Keep the original base deck');
+await (await PresentationFile.exportPptx(deck)).save(out);
+console.log(out);
