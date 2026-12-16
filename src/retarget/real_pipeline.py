@@ -289,6 +289,23 @@ def run_cell(glb: str, clip: str, prop_key: str, props: dict, level: str,
     lock = params.get("foot_lock", {}).get("strength", 1.0)
     anchors: dict[str, tuple | None] = {"Left": None, "Right": None}
     reach_max = 0.0
+    release = params.get("release_frames", 0)
+    if type(release) is not int or release < 0:
+        raise ValueError("release_frames must be a nonnegative integer")
+    fit = params.get("stance_fit")
+    if fit is not None:
+        from .stance_fit import fit_offsets
+        if release or level not in ("L3_footlock", "L4_full"):
+            raise ValueError("Use stance_fit with a hard L3/L4 lock only")
+        offsets = anchor_offsets
+        anchor_offsets = [{} for _ in frames]
+        for side, track, mask in (("Left",track_L,stance_L),("Right",track_R,stance_R)):
+            roll = (np.asarray([f[side] for f in offsets]) if offsets is not None
+                    else np.zeros((len(frames),2)))
+            xy = np.asarray(track)[:, :2] + np.asarray(travel)
+            for row, v in zip(anchor_offsets, fit_offsets(xy, mask, roll, **fit), strict=True):
+                row[side] = v
+    last_lock = {}
 
     # ---------------- pass 2: corrected ----------------
     tracked = []
@@ -312,6 +329,23 @@ def run_cell(glb: str, clip: str, prop_key: str, props: dict, level: str,
             for side, mask in (("Left", stance_L), ("Right", stance_R)):
                 if not mask[i]:
                     anchors[side] = None
+                    if fit is not None:
+                        dx, dy = anchor_offsets[i][side]
+                        if dx or dy:
+                            p = ch.head_world(f"{side}Foot")
+                            targets[side] = (p.x + dx, p.y + dy)
+                    if release and side in last_lock:
+                        # Carry only the residual, so the foot follows the swing.
+                        # Stop at the next onset, including a one-frame gap.
+                        end, residual = last_lock[side]
+                        age = i - end
+                        if age <= release:
+                            span = min(release + 1, next(
+                                (j - end for j in range(i+1, min(len(mask), end+release+1))
+                                 if mask[j]), release + 1))
+                            gain = 0.5 + 0.5 * math.cos(math.pi * age / span)
+                            p = ch.head_world(f"{side}Foot")
+                            targets[side] = (p.x + gain * residual[0], p.y + gain * residual[1])
                     continue
                 if anchors[side] is None:
                     p = ch.head_world(f"{side}Foot")
@@ -321,6 +355,9 @@ def run_cell(glb: str, clip: str, prop_key: str, props: dict, level: str,
                 x, y = anchors[side]
                 dx, dy = (0., 0.) if anchor_offsets is None else anchor_offsets[i][side]
                 targets[side] = (x + dx, y + dy)
+                if release:
+                    p = ch.head_world(f"{side}Foot")
+                    last_lock[side] = (i, (x + dx - p.x, y + dy - p.y))
             if targets:
                 res = apply_foot_lock(ch, targets, lock)
                 reach_max = max(reach_max, res["reach_max"])

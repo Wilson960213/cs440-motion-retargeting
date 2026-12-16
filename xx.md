@@ -134,9 +134,24 @@ git log --oneline --first-parent -8
 
 - [x] 以 7aaed94 为基线，用 6 组步行 × 5 档补偿复测。固定估计带宽只改变测量带宽，降幅范围 79.7%–85.4%。比较膝角变化，发现短腿 Soldier 的第 5 帧突变。详见[复测步骤](docs/xx-contact.md)与[英文配图](results/defense/probe/CS440_Knee.png)。按作者项目页更正 PadFoot 年份。
 - [x] 重跑对照并核对 4 个 CSV 和 HTML。交互图已测试 5 × 4 个组合。获取 HTML 请下载后离线打开。
-- [ ] 验证支撑解除的不同渐变长度，单独复查近地判断、躯干碰撞与演示材料。
+- [x] 验证支撑解除的不同渐变长度。后续分阶段检查近地判断、躯干碰撞与演示材料。
 
 ~~~powershell
 & $py scripts/defense/ground_probe.py . results/defense/probe
 & $py scripts/defense/build_probe.py results/defense/probe
+~~~
+
+## 阶段 5B · E6 离线时序拟合
+
+[五档补偿 41c8dcb](https://github.com/Wilson960213/cs440-motion-retargeting/commit/41c8dcb) 后开始 E6。支撑目标延续 E5 的全补偿。求解前，用原本的踝位置加根运动计算水平修正量 r。在同一连续支撑段加一个公共平移，可改变落脚位置但保留每步目标增量。允许支撑前后两帧的非支撑脚独立调整。求得 x = r + Bc，使 ‖x‖² + 2‖Δ²x‖² 最小。B 的列分别代表一个支撑段或一个临近摆动帧。按脚分别求解，最后用相同 CCD 与贴地流程执行。整段离线处理，短片用稠密求解。默认不启用，旧实验参数保留。
+
+- [x] 6 组步行 × 6 方案。0 为 E5 硬切，1–3 为离开支撑后余弦渐变，center 只将支撑修正去均值，fit 为上述正则化。零档重现 E5。对照[汇总](results/defense/extension/release.csv)与[逐帧骨点](results/defense/extension/legs.csv)。
+- [x] 短腿 Soldier 简单渐变让膝角二阶差分绝对峰值由 57.54 升到 62.03°/帧²，fit 降至 42.50。另五组峰值没有下降。按六组等权，最终双膝二阶差分 RMS 从 7.69 到 6.83°/帧²，鞋底从 1.208 到 1.085 mm/支撑帧对，两项各 5/6 组改善。标准 Soldier 两项略升。末端相对髋部平均偏差从身高的 0.319% 升至 0.435%。角度不是观感评分。只居中鞋底均值更低（1.068），但膝角 RMS 升为 8.12。拟合权重为探索性选择，未使用独立测试集。
+- [x] 检查最优性、一阶条件、目标增量、窗口和双膝曲线。原 14 项合成检查、E5 检查通过。测试放入 PR 自动检查，真实求解需本地 bpy。
+
+~~~powershell
+& $py scripts/defense/release.py --cache "$home440\film2\mesh"
+& $py tests/stance_fit_test.py
+& $py tests/defense_evidence.py
+& $py tests/smoke_test.py
 ~~~
