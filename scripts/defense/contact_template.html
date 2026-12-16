@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CS440 · 鞋底位移与膝盖弯曲</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef2f4;color:#143040;font:16px/1.6 "Segoe UI","Microsoft YaHei",sans-serif}
+main{max-width:1440px;margin:0 auto;padding:18px 3%}section{padding:22px 26px;background:white;border-radius:16px;margin:16px 0}
+header,.line,nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+button,select{background:#fff;color:#163b51;font:inherit;font-size:15px;padding:7px 16px;border-radius:8px;border:1px solid #bfd2da;cursor:pointer}
+button[aria-pressed=true]{color:white;background:#086e66;border-color:#086e66}button:hover{border-color:#087f70}
+svg{width:100%;height:auto;display:block;font-family:'Segoe UI',sans-serif}
+#slide{border-radius:16px;overflow:hidden;margin-top:16px}h1,h2,p{margin:0}h1{font-size:24px}h2{font-size:20px}p{margin-top:10px;font-size:15px}
+.muted{color:#536c7b;font-size:14px}a{color:#006a63}table{border-collapse:collapse;width:100%;font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}
+td,th{border-bottom:1px solid #e2ebef;padding:10px 8px;text-align:right}td:first-child,th:first-child{text-align:left}tbody tr:nth-last-child(1){font-weight:bold;background:#f0f7f6}th{color:#536c7b;font-weight:500}.table{overflow:auto;margin:12px 0}.negative{color:#ae4713}.positive{color:#006d61}
+@media(max-width:730px){body{font-size:14px}button,select{padding:5px 9px;font-size:14px}nav{gap:6px}section{padding:16px}h1{font-size:20px}h2{font-size:17px}#slide{overflow-x:auto}#slide svg{min-width:825px}}
+body.only{background:#f3f6f7}body.only main{max-width:none;padding:0}body.only #slide{border-radius:0;margin:0}body.only main>:not(#slide){display:none}
+@media print{header,nav{display:none}main{padding:0}section,#slide{break-inside:avoid}}
+</style>
+<main>
+<header><h1>鞋底更稳，膝盖也更平顺吗？</h1><nav id="controls">滚动补偿幅度</nav></header>
+<div id="slide"></div>
+<section><div class="line"><h2>六组步行对照</h2><label>评分范围　<select id="band"><option value="1">最低点以上 12 mm（原方案）</option><option value="0">最低点以上 6 mm</option><option value="2">最低点以上 24 mm</option><option value="3">12 mm，另加双帧近地筛选</option></select></label></div>
+<p id="comment"></p>
+<div class="table"><table><thead><tr><th>骨架与比例</th><th>帧对数</th><th>固定踝 · mm</th><th id="current"></th><th>鞋底降幅</th><th>膝角二阶差分 RMS · °/帧²</th><th>变化</th></tr></thead><tbody></tbody></table></div>
+<p class="muted">本页上图始终显示短腿 Soldier 在原 12 mm 评分范围下的第 4–6 帧。调整评分范围只改变下表鞋底统计。0% 仍然启用锁踝，100% 应用全部滚动偏移。所有档位均在限幅 50 mm 后乘以系数，使用同样的接触窗口、12 mm 估计带和完整 IK。五档都在 Blender 中实测。</p>
+<p class="muted">鞋底位移是支撑期同侧相邻帧间、奇数组近底顶点水平位移的中位数。先算组内帧对均值，再给六组相同权重。近地筛选要求原动作中该脚最低点在两帧均不高于双脚最低点 10 mm 以上。它只衡量相对高度，无法验证真实触地。相邻顶点和帧对有相关性。</p>
+<p class="muted">膝角使用三维髋、膝和踝计算，伸直为 0°。对整段左右膝分别求二阶差分，合并有效样本后计算均方根（RMS），不连接片尾和片头。数值较大表示角度变化更急，不能直接等同于主观抖动。上图只放大左膝的一个局部变化。</p>
+</section>
+<section><h2>现场讲解建议</h2>
+<p>先选 0%，再切到 100%。看第 5 帧，左脚上一对帧的鞋底滑移明显减少，左膝却出现更大的弯曲峰值。第 6 帧支撑约束解除，膝角回落。可以用这个例子说明为何下一步值得测试接触切换时的渐变，并观察膝盖是否更自然。</p>
+<p class="muted">探索性复测 · 2026 年 12 月 16 日 · <a href="https://github.com/Wilson960213/cs440-motion-retargeting/blob/7aaed945e386393c73cdd36a1a1a3a3d7acacc55/scripts/defense/study.py">E5 方法</a>　<a href="https://github.com/Wilson960213/cs440-motion-retargeting/blob/7aaed945e386393c73cdd36a1a1a3a3d7acacc55/results/defense/pairs.csv">逐帧数据</a>　<a href="https://research.cs.wisc.edu/graphics/Gallery/kovar.vol/Cleanup/">Kovar 等关于支撑切换与膝部突变的研究</a></p>
+</section>
+</main>
+<script>
+const d=@@DATA@@, $=q=>document.querySelector(q);
+let a=4;const ink='#122f42',blue='#3367ad',sea='#008677',gray='#546d7c',rust='#ab461e';
+const text=(x,y,s,size=20,c=ink,w=500,anchor='start')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" font-size="'+size+'" fill="'+c+'" font-weight="'+w+'">'+s+'</text>';
+const rect=(x,y,w,h,c,r=14)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+c+'"/>';
+const path=(pts,c,w=3,dash='')=>'<polyline fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-dasharray="'+dash+'" stroke-linecap="round" stroke-linejoin="round" points="'+pts.map(p=>p.join(',')).join(' ')+'"/>';
+const circ=(x,y,r,c,s='white',w=2)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" stroke="'+s+'" stroke-width="'+w+'"/>';
+const avg=v=>v.reduce((a,b)=>a+b,0)/v.length;
+const fixed=n=>n.toFixed(2);
+const pct=(n,b)=>(100*(1-n/b)).toFixed(1)+'%';
+function draw(){
+ const v=d[a], base=d[0], start=base.sample, end=v.sample;
+ let svg=rect(0,0,1440,810,'#f1f5f6',0);
+ svg+=text(50,50,'CS440   /   WALKING STUDY     •     SOLDIER   /   SHORT LEGS',18,gray,650)+text(1390,50,'24 FPS     /     LEFT LEG',18,gray,650,'end');
+ svg+=text(48,113,a?'Less sole drift, a sharper bend at the knee':'What happens when we lock the ankle?',48,ink,700);
+ svg+=text(50,155,'Watch frame 5, just before the solver releases the left foot.',25,gray);
+ svg+=rect(48,190,795,510,'white')+rect(863,190,529,510,'white');
+ svg+=text(77,236,'Side view',25,ink,700);
+ svg+=path([[304,227],[343,227]],blue,4,'7 6')+text(355,234,'Fixed ankle',19,blue,650)+path([[539,227],[578,227]],sea,5)+text(592,234,a*25+'% compensation',19,sea,650);
+ [3,4,5].forEach((t,k)=>{
+  const x=191+254*k,cen=[.195,.21,.287][k];
+  if(k==1)svg+=rect(x-117,263,234,405,'#e9f6f2');
+  svg+=text(x,306,'FRAME 0'+(t+1),17,gray,700,'middle');
+  svg+=text(x,339,v.support[t]?'Foot IK on':'Foot IK off',22,v.support[t]?ink:rust,650,'middle');
+  const coords=r=>r.leg[t].map(([y,z])=>[x+(y-cen)*384,578-z*384]);
+  svg+=path([[x-95,578],[x+95,578]],'#b2c4c8',2);
+  const curr=coords(v),old=coords(base);
+  svg+=path(curr,'#d0eae4',17)+path(old,blue,4,'7 7')+path(curr,sea,4);
+  for(let i=0;i<4;i++){
+    if(Math.hypot(old[i][0]-curr[i][0],old[i][1]-curr[i][1])>4)svg+=circ(...old[i],6,'white',blue,3);
+    svg+=circ(...curr[i],i==1?8:5,sea);
+  }
+  svg+=text(x,634,v.angle[t].toFixed(1)+'°',32,sea,700,'middle');
+ });
+ svg+=text(445,687,'3D knee flexion  •  Each view is centered separately.',17,gray,500,'middle');
+ svg+=text(896,236,'Sole drift',25,ink,700)+text(1358,236,'Frames 4–5',18,gray,500,'end');
+ svg+=text(895,293,fixed(start),38,blue,700)+text(1024,292,'→',36,gray)+text(1092,293,fixed(end)+' mm',38,sea,700);
+ svg+=rect(896,320,451,12,blue,6)+rect(896,344,451*end/start,12,sea,6);
+ svg+=text(896,415,'Knee flexion',25,ink,700)+text(1358,415,'Frames 3–7',18,gray,500,'end');
+ const X=i=>964+93*(i-2),Y=n=>633-(n-20)*4.1;
+ for(let n of [20,40,60])svg+=path([[953,Y(n)],[1348,Y(n)]],'#dce5e7',1.5)+text(935,Y(n)+6,n+'°',16,gray,500,'end');
+ svg+=path([[X(4),454],[X(4),633]],'#a5bbbf',1.7,'5 5');
+ for(const [vals,c,w,ds] of [[v.raw,'#97a4aa',3,'3 5'],[base.angle,blue,4,'7 7'],[v.angle,sea,4,'']]){
+   const ps=[2,3,4,5,6].map(i=>[X(i),Y(vals[i])]);svg+=path(ps,c,w,ds);
+   if(c===sea) for(const p of ps)svg+=circ(...p,6,c);
+ }
+ svg+=text(X(4),Y(v.angle[4])-17,v.angle[4].toFixed(1)+'°',20,sea,700,'middle');
+ if(a)svg+=text(X(4),Y(base.angle[4])+40,base.angle[4].toFixed(1)+'°',17,blue,650,'middle');
+ for(let i=2;i<=6;i++)svg+=text(X(i),658,i+1,17,gray,500,'middle');
+ svg+=text(896,683,'Dotted gray line shows the uncorrected pose.',16,gray);
+ svg+=text(50,749,'This walk has seven detected support pairs. The example above shows one of them.',23,ink,650);
+ svg+=text(50,783,'The six-case result uses equal case weights. This example illustrates a local trade-off, not a perceptual score.',19,gray);
+ $('#slide').innerHTML='<svg viewBox="0 0 1440 810" role="img" aria-label="Soldier 左腿三帧实测对照">'+svg+'</svg>';
+}
+function table(){
+ const b=+$('#band').value, count=b==3?6:5;
+ const vs=d[a].groups, bs=d[0].groups;
+ const names=['Xbot · 标准','Xbot · 短腿','Xbot · 长腿','Soldier · 标准','Soldier · 短腿','Soldier · 长腿','六组等权平均'];
+ let body='';
+ for(let i=0;i<=6;i++){
+   const get=(z,q)=>i<6?z[i][q]:avg(z.map(r=>r[q]));
+   const f=get(bs,b),v=get(vs,b),k0=get(bs,4),k1=get(vs,4),change=100*(k1/k0-1);
+   const n=i<6?vs[i][count]:vs.reduce((s,r)=>s+r[count],0);
+   body+='<tr><td>'+names[i]+'</td><td>'+n+'</td><td>'+fixed(f)+'</td><td>'+fixed(v)+'</td><td>'+pct(v,f)+'</td><td>'+fixed(k0)+' → '+fixed(k1)+'</td><td class="'+(change>.05?'negative':'positive')+'">'+(change>.05?'+':'')+change.toFixed(1)+'%</td></tr>';
+   if(i===6)$('#comment').textContent='共 '+n+' 对支撑帧。鞋底位移均值从 '+fixed(f)+' 到 '+fixed(v)+' 毫米，降幅 '+pct(v,f)+'。膝角变化更急的有 '+vs.filter((r,j)=>r[4]>bs[j][4]).length+' 组。';
+ }
+ $('tbody').innerHTML=body;$('#current').textContent=a*25+'% 补偿 · mm';
+}
+function render(){
+ document.querySelectorAll('button').forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i===a)));
+ draw();table();
+}
+for(let i=0;i<5;i++){
+ const btn=document.createElement('button');btn.textContent=i*25+'%';btn.onclick=()=>{a=i;render()};$('#controls').append(btn);
+}
+$('#band').onchange=table;
+if(location.hash==='#slide')document.body.classList.add('only');
+render();
+</script></html>

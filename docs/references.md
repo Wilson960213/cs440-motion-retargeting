@@ -74,8 +74,8 @@ https://doi.org/10.1111/cgf.14635 · arXiv:2208.04598
 Learned contact detection outperforms height/velocity heuristics — our heuristic is
 the classic baseline; cite in the threshold / limitations discussion.
 
-**[candidate] PadFoot 2025** — *PadFoot: Synthesizing detailed foot motion from
-body motion capture.* ACM TOG 2025. https://doi.org/10.1145/3829340.3842178
+**[candidate] PadFoot 2026** — J. Lee and J. Won. *PadFoot: Synthesizing detailed foot motion from
+body motion capture.* [SIGGRAPH Asia 2026 Conference Papers](https://jiyewise.github.io/projects/PadFoot/). https://doi.org/10.1145/3829340.3842178
 Kinematic optimisation for foot motion detail beyond contact; future-work direction.
 
 ## 3. Geometry-aware / skinned-mesh retargeting

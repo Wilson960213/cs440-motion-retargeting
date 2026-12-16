@@ -129,3 +129,14 @@ git log --oneline --first-parent -8
 - [ ] 两位组员在演示电脑彩排一次，确认本地 MP4、投影与实际限时。课程平台提交由组员完成。
 - [ ] 继续研究时优先采集新动作，独立标注脚跟和脚尖接触，扫描 12 mm 带宽与 50 mm 限幅，检查膝部加速度和腾空动作。
 - [ ] 将未覆盖的 VRoid 角色、匹配的第三方蒙皮 FBX 纳入定量评估，单独核对再分发条件。
+
+## 阶段 5A · 评分范围与五档补偿
+
+- [x] 以 7aaed94 为基线，用 6 组步行 × 5 档补偿复测。固定估计带宽只改变测量带宽，降幅范围 79.7%–85.4%。比较膝角变化，发现短腿 Soldier 的第 5 帧突变。详见[复测步骤](docs/xx-contact.md)与[英文配图](results/defense/probe/CS440_Knee.png)。按作者项目页更正 PadFoot 年份。
+- [x] 重跑对照并核对 4 个 CSV 和 HTML。交互图已测试 5 × 4 个组合。获取 HTML 请下载后离线打开。
+- [ ] 验证支撑解除的不同渐变长度，单独复查近地判断、躯干碰撞与演示材料。
+
+~~~powershell
+& $py scripts/defense/ground_probe.py . results/defense/probe
+& $py scripts/defense/build_probe.py results/defense/probe
+~~~
