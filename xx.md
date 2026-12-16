@@ -194,3 +194,9 @@ $f2="$home440\film2"
 & $py scripts/defense/verify_scene.py "$f2\mesh" "$f2\release.blend"
 & $py scripts/defense/showcase.py "$home440\film" $f2
 ~~~
+
+## 阶段 9 · 离线交互实验室
+
+- [x] [成片提交 f8a48c9](https://github.com/Wilson960213/cs440-motion-retargeting/commit/f8a48c9)。下载 [CS440_Lab.html](results/defense/extension/CS440_Lab.html)，与 showcase.mp4 放在同一目录。双击 HTML 可断网使用。它重播实测数据，不会在浏览器里重跑 Blender。两个角色、三种比例，E6 只测试步行，E7 和 E8 可切换跑步。E6 切换支撑解除方法、左右腿与逐帧进度，E7 看三条触地时间线，E8 看手臂轨迹及单帧手移。
+- [x] 在临时 Chrome 配置测试 144 种组合、3213 个帧状态，检查空值、控件、首尾、播放切换与默认布局。未连接教室投影进行人工验收。
+- [x] 重建命令为仓库根目录运行 `& $py scripts/defense/lab.py`，输入为 results/defense/extension 下的 CSV。原 VRoid 展示和 5 档滚动演示分开保留。
