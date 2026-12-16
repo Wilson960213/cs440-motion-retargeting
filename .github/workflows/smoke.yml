@@ -25,9 +25,14 @@ jobs:
           python tests/contact_windows.py
           python tests/arm_guard.py
           python tests/defense_regression.py
+          python tests/defense_deck.py
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - name: Verify report, videos and offline bundle
+        run: |
+          python -m pip install pymupdf imageio-ffmpeg
+          python scripts/defense/package.py /tmp/CS440_Defense.zip
       - name: Replay the viewer clock and real VRM skinning
         run: |
           node tests/playback.mjs

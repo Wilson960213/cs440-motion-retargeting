@@ -1,8 +1,8 @@
 # CS440 动作重定向 · 复现与答辩记录
 
-2026-12-16，UTC+8。基线 [5c2db16](https://github.com/Wilson960213/cs440-motion-retargeting/commit/5c2db16e8deedcde7ebfd24bf964a2ca694266c9)。分支 `codex/defense-motion-lab`。只开一个草稿 PR，保留 main。按 [课程说明](docs/course_requirements.md) 先准备 12/18 展示，再交 12/20 报告。
+2026-12-16 至 2026-12-17，UTC+8。基线 [5c2db16](https://github.com/Wilson960213/cs440-motion-retargeting/commit/5c2db16e8deedcde7ebfd24bf964a2ca694266c9)。分支 `codex/defense-motion-lab`。只开一个草稿 PR，保留 main。按 [课程说明](docs/course_requirements.md) 先准备 12/18 展示，再交 12/20 报告。
 
-**答辩入口**　[草稿 PR #9](https://github.com/Wilson960213/cs440-motion-retargeting/pull/9) · [新版 12 页 PPT](docs/CS440_Defense.pptx) · [手卡](docs/defense_guide.md) · [第 10 页配套 20 秒视频](results/defense/contact.mp4) · [8 页报告](docs/cs440_final_report.pdf) · [独立复核](review/CS440_Review.md) · [复核证据](review/CS440_Review_Evidence.zip)。最新打包与待办在阶段 10，复核修订见阶段 11，收尾清理、展示增强与核对清单见阶段 12–16。早期记录保留当时版本。
+**答辩入口**　[草稿 PR #9](https://github.com/Wilson960213/cs440-motion-retargeting/pull/9) · [新版 12 页 PPT](docs/CS440_Defense.pptx) · [手卡](docs/defense_guide.md) · [第 10 页配套 20 秒视频](results/defense/contact.mp4) · [8 页报告](docs/cs440_final_report.pdf) · [独立复核](review/CS440_Review.md) · [复核证据](review/CS440_Review_Evidence.zip)。12 月 17 日以[逐项验收](docs/closeout.md)和阶段 18–21 为准。阶段 0–17 是历史记录，包括当时的命令、材料和未完成项。
 
 ## 阶段 0 · 环境与复核 ✅
 
@@ -121,7 +121,7 @@ node tests/playback.mjs
 & $py docs/build_report.py
 # 可选，用带 @oai/artifact-tool 的 Codex Node 环境从底稿生成预览，普通电脑直接打开成品即可。
 # RUNTIME_NODE_MODULES 指向该运行时的 node_modules。预览使用纯文本备注，终版另做了格式与布局校验。
-node docs/defense.mjs "$home440\tmp\preview.pptx"
+# 当时的脚本已更新，当前版本使用阶段 21 的三参数命令。
 & $py scripts/defense/package.py "$home440\CS440_Defense.zip"
 git log --oneline --first-parent -8
 ```
@@ -129,7 +129,7 @@ git log --oneline --first-parent -8
 ### 阶段 4 当时的后续计划（进度见阶段 5–10）
 
 - [ ] 两位组员在演示电脑彩排一次，确认本地 MP4、投影与实际限时。课程平台提交由组员完成。
-- [ ] 继续研究时优先采集新动作，独立标注脚跟和脚尖接触，扫描 12 mm 带宽与 50 mm 限幅，检查膝部加速度和腾空动作。
+- [ ] 继续研究时优先采集新动作，独立标注脚跟和脚尖接触，检查膝部加速度和腾空动作。
 - [ ] 将未覆盖的 VRoid 角色、匹配的第三方蒙皮 FBX 纳入定量评估，单独核对再分发条件。
 
 ## 阶段 5A · 评分范围与五档补偿
@@ -230,7 +230,7 @@ git log --oneline --first-parent -16
 
 - [ ] 12 月 18 日前，两位组员在演示机试播第 10 页，确认投影、英文分工与单组实际限时。按 10 分钟预排，课程说明仅给场次。
 - [ ] 12 月 20 日 23:59 前，由组员复核作者分工、课程要求、素材来源和 AI 披露，再按课程渠道提交。
-- [ ] 新增独立标注的步行、跑步及腾空片段，检验覆盖率与检测误差。另扫 50 mm 补偿限幅和拟合权重，加入观感盲评，检验手臂真实网格碰撞与有意接触。
+- [ ] 新增独立标注的步行、跑步及腾空片段，检验覆盖率与检测误差。观感盲评、真实意图标签仍待收集。限幅、权重和选区网格复测见阶段 19。
 
 ## 阶段 11 · 独立复核修订
 
@@ -249,7 +249,7 @@ git log --oneline --first-parent -16
 ## 阶段 13 · 真实风格角色腾空探索
 
 - [x] 新增 `scripts/defense/flight_probe.py`，在现有 `Xbot.glb` 与 `Soldier.glb`（standard、walk/run）上对比 `L0_naive`、`L2_rootmotion`、`L4_full`，输出 `results/defense/extension/flight.csv`（12 行）。结果：Xbot run 8 帧、Soldier run 6 帧最低脚顶点离地 > 5 mm（最高 94.4 / 64.9 mm，均值 38.3 / 39.0 mm）；raw 与 travel 保留 100%，L4 逐帧贴地把这些帧全部压到 0 mm。支撑帧贴地残差均值 raw/travel 为 0.9–2.1 mm，L4 为 0（由贴地定义）。腕相对髋部的位移最大 0.0002 mm，说明腿部修正不动手臂。局限：无独立接触标注，腾空帧仅按未校正最低脚 > 5 mm 定义，现有资产许可仍未确认；只作探索，不进入 E1–E8 或正式报告。
-- [ ] 短腿 Soldier 残余网格相交的手位时间约束与有意接触保留尚未实现，需先有独立接触/有意接触标注。
+- [x] 阶段 19–20 已测试短腿 Soldier 手臂时间约束和显式保护。残余相交与独立标注仍见最新验收清单。
 
 ~~~powershell
 & $py scripts/defense/flight_probe.py
@@ -264,7 +264,7 @@ git log --oneline --first-parent -16
   - `scripts/portfolio/collision_still.py` 重放 E8 保守版手臂修正（短腿 Soldier 行走第 6 帧，左右 +8°），用与 `review/evidence/audit_surface.py` 相同的关节权重 >0.5 不共享三角面与 BVH 相交检测：手臂相交面 199→95、相交三角面对 548→232，断言与 `review/evidence/surface_check.csv` 一致；改深色基底材质并高亮手臂相交面（橙红）与躯干相交面（琥珀），Cycles OptiX 渲出前后两幅 960×1080 图。
   - `scripts/portfolio/collision_plate.py` 合成 1920×1080 对比图 `results/portfolio/collision_highlight.png`，标注计数与 E8 皮肤深度 12.04→3.88 mm 的对比；`compose.py` 在片尾字卡前加 3 秒缓推镜头，短片现为 15.5 s、465 帧、完整解码通过。
   - `scripts/defense/package.py` 将 `portfolio_demo.mp4`、3 张海报与 `collision_highlight.png` 加入离线包并验证短片 465 帧/30 fps；重出 `D:\CS440\CS440_Defense.zip`，38 文件、约 27 MB。
-- [ ] 该短片仅作展示，不进入报告/PPT/E1–E8；实时比例/参数滑块尚未实现；既有 `contact.mp4`/`showcase.mp4` 已有分屏、慢放与科学叠加，`CS440_Lab.html` 已有 E6–E8 交互。资产许可仍见 `docs/asset_provenance.md`。
+- [x] 该短片仅作展示。比例滑块已在后续阶段实现。既有 `contact.mp4`/`showcase.mp4` 已有分屏、慢放与科学叠加，`CS440_Lab.html` 已有 E6–E8 交互。资产许可仍见 `docs/asset_provenance.md`。
 
 ~~~powershell
 & $bl -b --factory-startup --python scripts/portfolio/cinematic.py -- --clip Cartwheel --out "$home440\tmp\portfolio\cartwheel" --samples 32 --width 1920 --height 1080
@@ -279,7 +279,7 @@ git log --oneline --first-parent -16
 
 - [x] `assets/web/index.html` / `style.css` / `app.js` 新增比例面板：标准/Q版/长腿三个预设与腿、臂、躯干、头四个滑杆（0.5–1.9）；对 22 个映射骨按父级累积因子做局部分布缩放（如 Q版：spine 0.55、upperleg 0.5、head 3.4545，对应世界因子 0.55/0.5/1.9）并以 `(1−腿部因子)` 下移根高度保持脚部贴地；手动拖动即变为“比例自定义”。
 - [x] 浏览器实测（Playwright + `serve_web.py`）：默认标准 Salute 画面正常；点击 Q版/长腿/标准预设与手动拖动滑杆均即时生效，骨骼缩放因子与预期一致（head 1.9/0.55、hand 1/0.6、scene.y −0.424 等），无新增控制台错误（仅原有 favicon 404）。
-- [ ] 这是浏览器内骨骼缩放展示，不是浏览器内重跑求解；与离线轴感知 `apply_bone_scale` 在厚度上不同，不进入 E1–E8。
+- [x] 这是浏览器内骨骼缩放展示，不是浏览器内重跑求解；与离线轴感知 `apply_bone_scale` 在厚度上不同，不进入 E1–E8。
 
 ## 阶段 16 · 答辩现场核对清单
 
@@ -295,7 +295,7 @@ git log --oneline --first-parent -16
 - [x] 重算 E1，图 1 分组为 5/4/4，0.210 H 为五段均值，walk 为 0.786 H。重新生成 E1–E3 图、摘要和 8 页 A4 报告。E4 用 1、8、22 对及峰值可达比 1.0722 说明覆盖和几何限制。已将真实 GLB 匹配、模型来源和旧 demo 竖直跨度分开。
 - [x] 网页每次从原骨骼缩放出发，比较当前姿势缩放前后的蒙皮最低点，保留源高度。长发不作为支撑点。三角色敬礼与侧手翻、三预设和仅改腿长共 2,040 个姿势，误差门限 0.1 mm。Chrome 另测三角色敬礼和侧手翻第 52 帧的标准、Q 版、长腿、恢复标准。A 的侧手翻约 121.79 mm。该测试检查源高度一致性，无法证明所有动作的接触真实性。
 - 复现使用阶段 0 环境。按顺序执行 `python experiments/make_real_figures.py`、`python docs/build_report.py`、`node tests/playback.mjs`、`node tests/web_clearance.mjs`。最后一条可追加临时 CSV 路径。
-- [ ] 正式 PPT、时间线、E9、离线包与 PR 说明在后续阶段验收。旧审查保存历史原文。
+- [x] E9 见阶段 19，正式 PPT、时间线和离线包见阶段 21。旧审查保存历史原文。
 
 ## 阶段 19 · 源高度、参数和手臂时间约束
 
@@ -322,3 +322,33 @@ git log --oneline --first-parent -16
 - [x] `python scripts/defense/fixed_pairs.py` 重放 E1 中 L0 和 L4 的 30 项，对每段使用标准窗口和三比例交集，生成 60 行，保留单侧与帧号。步行固定 22 对时，L4 得到 0.04、19.35、32.45 mm/对。交集仅有两对。报告第 3 页与[补充验证](docs/validation.md)均已注明。
 - [x] `node tests/web_clearance.mjs` 扩为三角色各 15 个动作、四种比例设置。标准比例的 B 在 Drop Kick 第 51 帧低于地面 24.26 mm，已修正原比例提前返回。共 15,228 个姿势通过，最大高度残差低于 0.00003 mm。本地 Chrome 对敬礼、侧手翻、飞踢和后空翻各取一帧，在三角色间切换并依次使用标准、短腿、长腿和恢复标准，共 48 次检查通过。实际网页动作集没有普通步行，实验步行另由 E1 验证。
 - [x] 依据验证记录的 JSON 示例保护双侧，短腿 Soldier 步行第 6 帧两档时间权重下的手位移均为 0，548 对相交保持原样。该用例检验保护接口，不能证明系统识别出了有意接触。
+
+## 阶段 21 · 统一课件、投影备份与离线包
+
+- [x] 在 `d160221` 的量化结果上更新 12 页和备注。Wang 第 1–5 页共 215 秒，Luo 第 6–12 页共 335 秒，第 10 页含 20 秒短片。手卡提供逐页要点。时间为预算，真实语速尚未测量。
+- [x] 第 4 页是单帧对，第 6 页区分累计归一化和固定帧对的毫米值，第 7 页分开相交面、相交帧和胶囊深度，第 8 页只解释高度传递，第 9 页不诊断未标注的误锁，第 12 页展示源窗口反例。第 2 页改用 24 fps 实验图。旧 30 fps 视频保留在其演示目录。
+- [x] 相交特写先以 420×420、5 采样预览，再以 1120×1120、48 采样输出。第 6 帧核对 548→232 对相交三角面，199→95 个手臂面。两幅图与前六组姿势图均嵌入 PPT，原始渲染帧保留在本机。
+- [x] 检查 12 张重导入预览和本机演示软件导出的 12 页横版 PDF。四张表在副本上修改并重新导出成功。校验文件结构、版式和备注，逐页比对投影 PDF 的文字。教室设备仍需实测。
+- [x] 打包校验 8 页 A4、讲者交接、E1–E9、离线实验室与三段 1080p 成片。文件清单动态生成，包含检查记录、资产说明、离线窗口图、现场核对单、原始结果 CSV 与补充表格。`manifest.json` 记录完整文件总数及其余各项 SHA-256。
+- [ ] 新动作与人体接触标注、盲评、素材再分发证明、课堂投影、实际限时和最终提交仍须独立确认。配音、跟读视频与提词器排在内容确认之后。
+
+### 复现课件
+
+只检查现成材料时，直接运行下方最后两条 Python 命令。重新排版时，使用阶段 0 的 Python 和 Blender 及已安装的演示文稿运行环境。`RUNTIME_NODE_MODULES` 指向含 `@oai/artifact-tool` 的依赖目录，`SKILL_DIR` 指向含 `container_tools` 的演示文稿工具目录，`RUNTIME_PYTHON` 指向对应校验环境的 Python。该排版环境需另备，仓库没有随附这些依赖。原稿固定为提交 `d160221`，需本地具备该提交。输入文件 SHA-256 为 `ccf10a7c9201568a38abc6fcc4e03c8173ceb4c331c63a3ee883802129d4c0ed`。
+
+~~~powershell
+$dir = Join-Path $home440 'tmp/deck-rebuild'
+New-Item -ItemType Directory -Force $dir | Out-Null
+& $py -c "import pathlib,subprocess,sys;pathlib.Path(sys.argv[1]).write_bytes(subprocess.check_output(['git','show','d160221:docs/CS440_Defense.pptx']))" "$dir/source.pptx"
+& $bl -b --factory-startup --python-exit-code 1 -P scripts/defense/plates.py -- "$dir/art" preview
+& $bl -b --factory-startup --python-exit-code 1 -P scripts/portfolio/collision_still.py -- --out "$dir/art" --detail --width 420 --height 420 --samples 5
+# 检查小样后再运行
+& $bl -b --factory-startup --python-exit-code 1 -P scripts/defense/plates.py -- "$dir/art"
+& $bl -b --factory-startup --python-exit-code 1 -P scripts/portfolio/collision_still.py -- --out "$dir/art" --detail --width 1120 --height 1120 --samples 48
+node docs/defense.mjs "$dir" "$dir/source.pptx" review
+# 查看 $dir/build/page1.png 至 page12.png。使用新的版本名可防止覆盖已校验文件。
+# 审阅后将 $dir/final/review.pptx 复制为 docs/CS440_Defense.pptx。
+# 用演示软件导出全部幻灯片到 docs/CS440_Slides.pdf，保留文本和原始页面比例。
+& $py tests/defense_deck.py
+& $py scripts/defense/package.py "$home440/CS440_Defense_1217.zip"
+~~~

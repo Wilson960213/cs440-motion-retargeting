@@ -39,6 +39,7 @@ def parse():
     p.add_argument('--samples', type=int, default=32)
     p.add_argument('--width', type=int, default=960)
     p.add_argument('--height', type=int, default=1080)
+    p.add_argument('--detail', action='store_true', help='Show the arm and torso contact at close range')
     p.add_argument('--cam', default='0.85,-2.6,0.28')
     args = p.parse_args(argv)
     if not args.start and not args.end:
@@ -223,7 +224,13 @@ def main():
     target_bone = ch.head_world('Spine2')
     target = (target_bone.x, target_bone.y, target_bone.z - 0.02)
     studio(target, 1.0)
-    camera(target, tuple(float(v) for v in args.cam.split(',')), 2.0)
+    direction = tuple(float(v) for v in args.cam.split(','))
+    if args.detail:
+        focus = Vector(target) + Vector((-0.145, -0.05, -0.107))
+        close = camera(focus, direction, 1.25, 88)
+        close.data.dof.use_dof = False
+    else:
+        camera(target, direction, 2.0)
 
     sequence = args.start != args.end
     rows = []

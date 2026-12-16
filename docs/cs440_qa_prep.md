@@ -8,17 +8,17 @@
 | Slide | Content | Time |
 |---|---|---|
 | 1 | Title | 0:25 |
-| 2 | Problem (3 artifacts, 0.438 m callout) | 0:45 |
-| 3 | Method: L0–L4 pipeline | 1:00 |
-| 4 | What is actually implemented | 0:40 |
+| 2 | E1 floor gap at 24 fps | 0:45 |
+| 3 | Three proportion variants | 1:00 |
+| 4 | Two-bone IK and a rolling target | 0:40 |
 | 5 | Protocol, assets, metrics | 0:45 |
-| 6 | E1 sliding | 0:45 |
-| 7 | E1 grounding + penetration | 0:40 |
-| 8 | E2 ablation | 0:45 |
+| 6 | E1 ankle drift on native and fixed windows | 0:45 |
+| 7 | E8 capsule depth and remaining intersections | 0:40 |
+| 8 | E2 grounding and E9 source height | 0:45 |
 | 9 | E3 + E4 | 0:40 |
 | 10 | E5 sole drift, including the 20 s film | 1:30 |
 | 11 | Temporal fitting and pose cost | 0:50 |
-| 12 | Timing sensitivity and arm clearance | 0:25 |
+| 12 | E7 shared and source-only pairs | 0:25 |
 
 Speaker notes are embedded in `docs/CS440_Defense.pptx` (View → Notes / presenter view).
 
@@ -60,8 +60,7 @@ Use [the timed bilingual guide](defense_guide.md). On slide 10 switch to [contac
 - **Why is penetration not improved?** m1 is arm-into-torso only and is driven by
   proportions: chibi's shortened arms (×0.6) end beside the pelvis, inside the
   0.1705 m capsule (0.0558 m vs 0.0111 m standard). No stage moves the arms, so
-  m1 is flat across L0/L1/L4 on purpose. Leg–leg and mesh–mesh collision are
-  future work.
+  m1 is flat across L0/L1/L4 on purpose. E8 separately evaluates selected mesh intersections. Leg–leg collisions remain untested.
 - **The proposal promised Blender built-in two-bone IK constraints.** Our solver
   is a hand-written iterative two-bone CCD written into pose channels — same
   purpose, not a Blender IK constraint. Stated explicitly in the report and README.
@@ -73,7 +72,7 @@ Use [the timed bilingual guide](defense_guide.md). On slide 10 switch to [contac
 - **Did you run the proposal's jumping, turning or waving?** No. The controlled
   study uses walk, run and three stationary clips available on the Xbot rig;
   those actions were not quantified. The VRoid showcase clips (AvatarSample
-  A/B/C) are illustrative only and excluded from E1–E8.
+  A/B/C) are illustrative only and excluded from E1–E9.
 - **Does E8 remove mesh intersections?** No; it reports capsule depth. A follow-up
   triangle-intersection check on selected forearm, hand and torso surfaces (249
   frames) found intersections in 114 frames before and 81 after at weight > 0.5
@@ -92,8 +91,7 @@ Use [the timed bilingual guide](defense_guide.md). On slide 10 switch to [contac
 - **Why is `run` NaN in some cells?** `run` is 17 frames at 24 fps; at the default
   thresholds the chibi stance mask is 0L/4R (2/3 on long-leg) with no consecutive
   stance pair, so m2 is undefined for 6 E1 cells and excluded from the means —
-  undefined, not zero. Fix: sub-frame sampling or a longer crop; loosening the
-  threshold is exactly what E4 shows corrupts the metric (0.016/0.05 → 0.0679).
+  undefined. Longer clips and finer sampling deserve a separate test. E4 varied thresholds on walking only.
 - **Why is m4 exactly 0 through L0–L2?** The L1 constant root shift and the L2
   recovered travel are rigid translations of the same pose, so all offsets are
   preserved bit-for-bit. Only the lock (L3) bends the pose: m4 0.0028 =
@@ -113,9 +111,12 @@ Use [the timed bilingual guide](defense_guide.md). On slide 10 switch to [contac
   `experiments/run_real_experiments.py all`, fixed frames and seed; 142 runs
   over 94 distinct configurations in about 85 s headless on CPU (`bpy 5.1.2`,
   Python 3.13). All CSVs and figure scripts are in the repo;
-  `docs/build_slides.py` rebuilds the E1–E4 base deck (needs `python-pptx` +
-  `Pillow`, both in requirements.txt) and `docs/build_report.py` rebuilds the PDF
-  (needs Chrome).
+  `docs/defense.mjs` builds the current deck using the environment in xx.md, stage 21. `docs/build_report.py` rebuilds the PDF with Chrome.
 - **What explains the E4 spike?** The loosest gate includes 22 pairs. The peak horizontal reach ratio is 1.0722. Both coverage and reach change. We lack independent labels to establish false locks.
 - **Is 0.210 H the walk score?** Standard Xbot has a five-clip mean of 0.210 H. Walking alone scores 0.786 H. The other two means cover four clips.
 - **Where does the window effect come from?** Both rules share 71 pairs (5.50 to 0.87 mm). The extra 94 source-only pairs get slightly worse (39.47 to 41.00 mm). Each case has equal weight.
+- **Does the E1 reduction survive identical timing?** Standard-walk timing gives L4 drift of 0.04, 19.35 and 32.45 mm per pair. All three masks share only two pairs. Neither choice resolves the lack of labels.
+- **What do 94.4% and 94.6% mean?** E9 transfers the source height on sustained gaps without support. We divided the mean transferred height by the mean original height on the same high frames. This cannot measure classification accuracy.
+- **Can the source cues disagree?** Yes. At Xbot walk frame 20 the foot is 7.56 mm above zero and the support detector fires. We retain both flags and suppress lift.
+- **What about tuning?** At limits of 25, 50 and 75 mm the mean drift was 2.204, 1.208 and 1.137 mm per pair. A temporal weight of 8 reduced knee RMS to 6.48 degrees per frame squared but raised end-effector error to 0.624% of height. These are in-sample checks.
+- **Is the film a live solver?** We prepared the comparison offline from Blender poses and deformed surfaces. The interactive lab replays results. The separate browser viewer changes avatar proportions and root height in real time.

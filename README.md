@@ -2,7 +2,9 @@
 
 ## December 18 defense
 
-Open the [12-slide deck](docs/CS440_Defense.pptx) with the [9 min 10 s presenter guide](docs/defense_guide.md); the one-page [rehearsal checklist](docs/rehearsal_checklist.md) covers packing, timing, projection checks and the 12/20 submission. On slide 10 play [contact.mp4](results/defense/contact.mp4) separately for 20 seconds. The [shoe close-up](results/defense/comparison.jpg) and [six walking cases](results/defense/findings.png) are backups.
+Use [CS440_Defense.pptx](docs/CS440_Defense.pptx) on this branch. The [slide PDF](docs/CS440_Slides.pdf) is a projection backup. The older E1–E4 file is historical. [Review status](docs/closeout.md) links each correction to its evidence and lists the checks that still need people or new data.
+
+Follow the [9 min 10 s presenter guide](docs/defense_guide.md). The [rehearsal checklist](docs/rehearsal_checklist.md) covers packing, timing, projection checks and the 12/20 submission. On slide 10 play [contact.mp4](results/defense/contact.mp4) separately for 20 seconds. The [shoe close-up](results/defense/comparison.jpg) and [six walking cases](results/defense/findings.png) are backups.
 
 For questions, download [CS440_Lab.html](results/defense/extension/CS440_Lab.html) and [showcase.mp4](results/defense/extension/showcase.mp4) to the same directory. Open the HTML offline and step between frames 5 and 6 of short-leg Soldier. The one-minute film shows the soles, knees, contact windows and arm clearance. The [report](docs/cs440_final_report.pdf) gives the full comparisons in Tables 4–7 on pages 6–7.
 
@@ -20,9 +22,11 @@ Asset sources, embedded metadata and local replacement notes: [docs/asset_proven
 | [E7 · change only the scoring windows](results/defense/extension/rescore.csv) | At 20 mm, the same fixed and rolling poses yielded 24.41 and 23.01 mm per pair, a 5.8% drop. | 55 standard-rig pairs reused across three proportions. Neither timing rule has independent contact labels. |
 | [E8 · separate arm experiment](results/defense/extension/arms.csv) | Mean skin depth inside a torso capsule fell from 3.34 to 1.26 mm across 12 cases. Maximum hand shift was 39.83 mm. | A capsule approximates the torso. It cannot establish a collision-free mesh or identify intentional contact. |
 
-[xx.md](xx.md) records methods, commands, checks and remaining tasks. Run `python scripts/defense/package.py CS440_Defense_v2.zip` in the defense environment for a portable copy. The [E5 pair data](results/defense/pairs.csv) and [five-level sweep](docs/xx-contact.md) support further inspection. The original 142 Xbot rows reproduce at 24 fps. The older 30 fps demo only corrects root height. Run `python scripts/serve_web.py` for the separate VRoid viewer.
+[xx.md](xx.md) records methods, commands, checks and remaining tasks. Run `python scripts/defense/package.py CS440_Defense_1217.zip` in the defense environment for a portable copy. The [E5 pair data](results/defense/pairs.csv) and [five-level sweep](docs/xx-contact.md) support further inspection. The original 142 Xbot rows reproduce at 24 fps. The older 30 fps demo only corrects root height. Run `python scripts/serve_web.py` for the separate VRoid viewer.
 
-Exploratory real-style flight check ([flight.csv](results/defense/extension/flight.csv), `scripts/defense/flight_probe.py`): on Xbot and Soldier run clips, per-frame grounding (L4) drove the 8 and 6 airborne frames (lowest foot vertex > 5 mm) to 0 mm, whereas raw and root-travel kept 100%; stance residuals were 0.9-2.1 mm raw/travel and 0 mm at L4; wrist positions relative to the hips changed by at most 0.0002 mm. No independent contact labels; not part of E1-E8 or the report.
+[Additional checks](docs/validation.md) cover timing, source height, parameter sensitivity and bounded arm movement. Rescoring L4 on the 22 standard Xbot walk pairs yields 0.04, 19.35 and 32.45 mm per pair on standard, short and long legs. Only two pairs qualify on all three. In E9, the optional source-height transfer retains 94.4% and 94.6% of the source mean on the 8 Xbot and 6 Soldier run frames above 5 mm. These ratios measure transfer fidelity. We have no independent contact labels.
+
+The 20-second comparison and 60-second walkthrough use Blender pose data and offline compositing. The live browser viewer uses separate exported animation tracks. The short below uses Cycles renders.
 
 Portfolio short ([portfolio_demo.mp4](results/portfolio/portfolio_demo.mp4), 19.8 s, 1920×1080, 30 fps): built by `scripts/portfolio/cinematic.py` (Blender 5.1.2 Cycles OptiX on the RTX 5070, 32 spp, lit Principled materials, cyan/magenta rim lights, DOF, tracking camera) and `scripts/portfolio/compose.py` (title cards, projected joint trails and foot-height contact rings from the same scene's bone tracks). It reuses the existing VRoid showcase scene: Cartwheel on AvatarSample_A, Salsa Dancing on AvatarSample_B, and a synchronized standard-vs-chibi Cartwheel (`--dual`: the chibi twin is duplicated from AvatarSample_A, scaled through pose-bone scale with legs ×0.5 and head ×1.9, and grounded per frame from its body skin). The closing mesh-check chapters come from `scripts/portfolio/collision_still.py`, which replays the guarded E8 arm adjustment and highlights intersecting forearm/hand and torso triangles with the same weight > 0.5 disjoint-triangle BVH test as `review/evidence/audit_surface.py`: an 8-frame short-leg Soldier walk sequence (arm faces per frame e.g. 309→145 down to 192→67; residual intersections remain in all 25 frames) plus the clean example short-leg Soldier run frame 5 (33→0 arm faces, 54→0 triangle pairs; [collision_clean_case.png](results/portfolio/collision_clean_case.png)) and frame 6 ([collision_highlight.png](results/portfolio/collision_highlight.png)); `collision_plate.py` builds the still plates. Posters: [poster_cartwheel.png](results/portfolio/poster_cartwheel.png), [poster_salsa.png](results/portfolio/poster_salsa.png), [poster_dual.png](results/portfolio/poster_dual.png). It is presentation only, not an E1-E8 result; asset terms remain those in [docs/asset_provenance.md](docs/asset_provenance.md). The offline ZIP now carries the short, posters and both collision plates.
 
@@ -35,7 +39,7 @@ The proposal, controlled Xbot study, contact extension and VRoid showcase have d
 The original workstation paths below are historical. The current isolated environment and replay instructions are in xx.md.
 
 **Original E1–E4 deliverables** (Dec 2026): `docs/cs440_final_slides.pptx` (12 slides,
-speaker notes on every slide), `docs/cs440_final_report.pdf` (now 8 A4 pages with E5–E8, HTML
+speaker notes on every slide), `docs/cs440_final_report.pdf` (now 8 A4 pages with E5–E9, HTML
 source in `docs/cs440_final_report.html`), `docs/build_slides.py` regenerates the
 deck (reads the CSVs / metrics.json / GLBs directly; needs `python-pptx` and
 `Pillow`, both in `requirements.txt`), `docs/build_report.py` regenerates the PDF
@@ -172,8 +176,8 @@ scrubbed / orbited in real time in two ways.
   progress bar), bright studio gradient floor + contact shadow. A live
   proportion panel (标准 / Q版 / 长腿 presets plus 腿 / 臂 / 躯干 / 头 sliders,
   0.5–1.9×) scales the 22 posed bones in the browser with per-bone compensation
-  and a root-height shift; it is a real-time display demo, not the offline
-  solver used for E1–E8.
+  and uses the lowest skinned point excluding loose hair to recover source clearance.
+  Negative source heights are clamped to zero. The real-time viewer runs separately from E1–E9.
 * Animation data: `scripts/export_anime_web.py` bakes every (avatar × clip)
   with the Blender `bpy` pipeline and writes `assets/web/data/anim_<Avatar>.json`
   — per-frame local quaternions for the 22 mapped bones + hips local translation,
