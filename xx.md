@@ -2,6 +2,8 @@
 
 2026-12-16，UTC+8。基线 [5c2db16](https://github.com/Wilson960213/cs440-motion-retargeting/commit/5c2db16e8deedcde7ebfd24bf964a2ca694266c9)。分支 `codex/defense-motion-lab`。只开一个草稿 PR，保留 main。按 [课程说明](docs/course_requirements.md) 先准备 12/18 展示，再交 12/20 报告。
 
+**答辩入口**　[草稿 PR #9](https://github.com/Wilson960213/cs440-motion-retargeting/pull/9) · [新版 12 页 PPT](docs/CS440_Defense.pptx) · [手卡](docs/defense_guide.md) · [第 10 页配套 20 秒视频](results/defense/contact.mp4) · [8 页报告](docs/cs440_final_report.pdf)。最新打包与待办在阶段 10。早期记录保留当时版本。
+
 ## 阶段 0 · 环境与复核 ✅
 
 - [x] 检查提案、8 个 issue、代码、PDF、12 页幻灯片及备注、实时播放数据、既有视频联系表。#8 的 Pillow 与合成回归已有更新，真实资产仍需独立复跑。
@@ -124,7 +126,7 @@ node docs/defense.mjs "$home440\tmp\preview.pptx"
 git log --oneline --first-parent -8
 ```
 
-### 现场前与后续研究 TODO
+### 阶段 4 当时的后续计划（进度见阶段 5–10）
 
 - [ ] 两位组员在演示电脑彩排一次，确认本地 MP4、投影与实际限时。课程平台提交由组员完成。
 - [ ] 继续研究时优先采集新动作，独立标注脚跟和脚尖接触，扫描 12 mm 带宽与 50 mm 限幅，检查膝部加速度和腾空动作。
@@ -200,3 +202,32 @@ $f2="$home440\film2"
 - [x] [成片提交 f8a48c9](https://github.com/Wilson960213/cs440-motion-retargeting/commit/f8a48c9)。下载 [CS440_Lab.html](results/defense/extension/CS440_Lab.html)，与 showcase.mp4 放在同一目录。双击 HTML 可断网使用。它重播实测数据，不会在浏览器里重跑 Blender。两个角色、三种比例，E6 只测试步行，E7 和 E8 可切换跑步。E6 切换支撑解除方法、左右腿与逐帧进度，E7 看三条触地时间线，E8 看手臂轨迹及单帧手移。
 - [x] 在临时 Chrome 配置测试 144 种组合、3213 个帧状态，检查空值、控件、首尾、播放切换与默认布局。未连接教室投影进行人工验收。
 - [x] 重建命令为仓库根目录运行 `& $py scripts/defense/lab.py`，输入为 results/defense/extension 下的 CSV。原 VRoid 展示和 5 档滚动演示分开保留。
+
+## 阶段 10 · 12 月 18 日现场版与报告复核
+
+- [x] 以[交互实验室 5c77b94](https://github.com/Wilson960213/cs440-motion-retargeting/commit/5c77b94) 为基础更新 PPT 全部 12 页及备注、[问答](docs/cs440_qa_prep.md)与手卡。主讲按 9 分 10 秒彩排。第 10 页单独播放 contact.mp4，再解释两种接触窗口。第 11 页看膝部与姿态偏差。第 12 页总结，并说明跑步和手臂结论的范围。追问时才用 60 秒成片与交互页。
+- [x] 报告现为 8 页 A4，表 4 在第 6 页，表 5–7 在第 7 页，讨论、致谢及 13 条参考文献在第 8 页。docs/extension_report.py 按 CSV 生成 E6–E8 表格。缩短第 7 页的图注排版，避免表格跨页。正式 PPT 已做版面及文件结构检查，仓库保留可直接展示的终版。生成预览需阶段 4 所述运行环境，导出文件的内部格式可能不同。
+- [x] 重跑合成测试、E5–E8 数据与求解检查、Blender BVH 30 帧回写和 45 段网页播放检查。打包时复算六组步行均值、覆盖数、膝角与姿态代价、12 组手臂结果，对照 PPT、PDF 和手卡。FFmpeg 解码 480 + 1440 帧。检查压缩包校验码，原始帧、缓存、可编辑的 .blend 和隔离环境均留在本机。
+
+~~~powershell
+# 先按阶段 0 设置变量。在仓库根目录运行。GitHub 的轻量检查不运行 Blender。
+& $py tests/smoke_test.py
+& $py tests/defense_evidence.py
+& $py tests/stance_fit_test.py
+& $py tests/contact_windows.py
+& $py tests/arm_guard.py
+& $py tests/bvh_roundtrip.py
+node tests/playback.mjs
+# 已有 PDF 可跳过下一行。重建报告需安装 Chrome。
+& $py docs/build_report.py
+& $py scripts/defense/package.py "$home440\CS440_Defense_v2.zip"
+git log --oneline --first-parent -16
+~~~
+
+解压完整目录并先看 START_HERE.txt。演示不依赖网络。报告和数据可以离线查阅，复现实验需克隆上述分支。交互页与 showcase.mp4 保持同一目录。第 10 页的 20 秒视频没有嵌入幻灯片。两组结果的差异说明评分对窗口敏感，不能由此判定哪一组接近真实接触。
+
+### 当前 TODO
+
+- [ ] 12 月 18 日前，两位组员在演示机试播第 10 页，确认投影、英文分工与单组实际限时。按 10 分钟预排，课程说明仅给场次。
+- [ ] 12 月 20 日 23:59 前，由组员复核作者分工、课程要求、素材来源和 AI 披露，再按课程渠道提交。
+- [ ] 新增独立标注的步行、跑步及腾空片段，检验覆盖率与检测误差。另扫 50 mm 补偿限幅和拟合权重，加入观感盲评，检验手臂真实网格碰撞与有意接触。

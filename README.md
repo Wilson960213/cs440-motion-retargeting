@@ -2,13 +2,22 @@
 
 ## December 18 defense
 
-1. Open [the reviewed deck](docs/CS440_Defense.pptx) and [the 9:10 presenter guide](docs/defense_guide.md).
-2. On slide 10 play [the offline 20-second film](results/defense/contact.mp4) in a separate player. [Comparison](results/defense/comparison.jpg) and [six walking cases](results/defense/findings.png) work as stills.
-3. See [report p. 6](docs/cs440_final_report.pdf), [E5 summary](results/defense/surface.csv), [per-pair observations](results/defense/pairs.csv) and [xx.md](xx.md) for methods, command history, replication and limitations. Use `python scripts/serve_web.py` for the separate VRoid viewer.
+Open the [12-slide deck](docs/CS440_Defense.pptx) with the [9 min 10 s presenter guide](docs/defense_guide.md). On slide 10 play [contact.mp4](results/defense/contact.mp4) separately for 20 seconds. The [shoe close-up](results/defense/comparison.jpg) and [six walking cases](results/defense/findings.png) are backups.
 
-**What changed.** Across Xbot and Soldier at three proportions, mean sole displacement fell from 7.87 to 1.21 mm per detected support pair when a rolling anchor replaced a fixed ankle. These are equally weighted means of six walking cases (80 pairs). Ankle motion increased. Running had five eligible pairs, too few for a general claim. E5 uses the world floor and guards against singular foot scales. The 142 original Xbot rows remain reproducible at 24 fps. The older 30 fps video only corrects root height.
+For questions, download [CS440_Lab.html](results/defense/extension/CS440_Lab.html) and [showcase.mp4](results/defense/extension/showcase.mp4) to the same directory. Open the HTML offline and step between frames 5 and 6 of short-leg Soldier. The one-minute film shows the soles, knees, contact windows and arm clearance. The [report](docs/cs440_final_report.pdf) gives the full comparisons in Tables 4–7 on pages 6–7.
 
-![Measured chibi walk](results/defense/comparison.jpg)
+![Short-leg Soldier, frame six. Left knee flexion is 31.1 degrees at hard release and 56.2 degrees with temporal fitting.](results/defense/extension/knee.jpg)
+
+### What the walking results show
+
+| Comparison | Finding | Limitation |
+|---|---|---|
+| [E5 · fixed ankle vs rolling anchor](results/defense/surface.csv) | Mean sole drift fell from 7.87 to 1.21 mm per pair, down 84.6% across six equally weighted walking cases. | 80 target-detected support pairs. Ankle motion increased. Only five running pairs qualified. |
+| [E6 · hard release vs temporal fit](results/defense/extension/release.csv) | Knee flexion second-difference RMS fell from 7.69 to 6.83 °/frame². | Pose error rose from 0.319% to 0.435% of height. Standard Soldier had slightly higher knee RMS and drift. |
+| [E7 · change only the scoring windows](results/defense/extension/rescore.csv) | At 20 mm, the same fixed and rolling poses yielded 24.41 and 23.01 mm per pair, a 5.8% drop. | 55 standard-rig pairs reused across three proportions. Neither timing rule has independent contact labels. |
+| [E8 · separate arm experiment](results/defense/extension/arms.csv) | Mean skin depth inside a torso capsule fell from 3.34 to 1.26 mm across 12 cases. Maximum hand shift was 39.83 mm. | A capsule approximates the torso. It cannot establish a collision-free mesh or identify intentional contact. |
+
+[xx.md](xx.md) records methods, commands, checks and remaining tasks. Run `python scripts/defense/package.py CS440_Defense_v2.zip` in the defense environment for a portable copy. The [E5 pair data](results/defense/pairs.csv) and [five-level sweep](docs/xx-contact.md) support further inspection. The original 142 Xbot rows reproduce at 24 fps. The older 30 fps demo only corrects root height. Run `python scripts/serve_web.py` for the separate VRoid viewer.
 
 ## Original framework and baseline
 
@@ -19,7 +28,7 @@ The proposal, controlled Xbot study, contact extension and VRoid showcase have d
 The original workstation paths below are historical. The current isolated environment and replay instructions are in xx.md.
 
 **Original E1–E4 deliverables** (Dec 2026): `docs/cs440_final_slides.pptx` (12 slides,
-speaker notes on every slide), `docs/cs440_final_report.pdf` (A4, 7 pages; HTML
+speaker notes on every slide), `docs/cs440_final_report.pdf` (now 8 A4 pages with E5–E8, HTML
 source in `docs/cs440_final_report.html`), `docs/build_slides.py` regenerates the
 deck (reads the CSVs / metrics.json / GLBs directly; needs `python-pptx` and
 `Pillow`, both in `requirements.txt`), `docs/build_report.py` regenerates the PDF

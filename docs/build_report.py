@@ -12,6 +12,7 @@ import shutil
 from pathlib import Path
 import tempfile
 from e5_report import update
+from extension_report import update_extension
 import subprocess
 import sys
 
@@ -35,6 +36,7 @@ if not chrome:
     sys.exit("Chrome/Chromium not found; set CHROME=/path/to/chrome")
 
 update(Path(HTML))
+update_extension(Path(HTML))
 cmd = [
     chrome,
     "--headless=new",
@@ -48,8 +50,8 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as profile:
     subprocess.run(cmd, check=True, timeout=90)
 print("wrote", PDF, os.path.getsize(PDF), "bytes")
 try:
-    import fitz
-    d = fitz.open(PDF)
+    import pymupdf
+    d = pymupdf.open(PDF)
     print("pages:", d.page_count)
 except Exception:
     pass

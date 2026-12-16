@@ -237,7 +237,7 @@ project. All arXiv IDs verified 2026-12-16.
 
 ## 7. Related Work additions — incorporated in the report (2026-12-16)
 
-Now cited in `docs/cs440_final_report.html` (refs [6]–[11], rebuilt PDF stays 7 pages):
+Now cited in `docs/cs440_final_report.html` (refs [6]–[11] in the updated eight-page report):
 
 1. **Kovar 2002** [6] — anchor the foot-lock / foot-skate-cleanup family.
 2. **Ikemoto 2006** [7] — stance detection from velocity/height thresholds.

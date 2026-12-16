@@ -18,8 +18,8 @@
 | 8 | 0:45 | Recovered travel accounts for a reduction of about 69% in ankle drift relative to baseline. Locking the ankle removes most of the remainder at a small pose cost. |
 | 9 | 0:40 | We varied a constant strength. The response is nearly linear by design. A loose contact threshold can hold a swinging foot. We therefore kept the original threshold for running. |
 | 10 | 1:30 | Use the sequence below, including the video. |
-| 11 | 0:50 | The support detector defines the evaluation window. Nearby vertices share skin weights. Only five running pairs qualify across both rigs. We need independent contact annotations and longer clips before generalizing. |
-| 12 | 0:25 | The choice of what to hold still matters. Allowing the ankle to move as the foot rolls reduced measured sole motion in each of the six walking cases. Thank you. |
+| 11 | 0:50 | Watch frame six. When we release the left foot immediately, the knee snaps back. We fitted one shift for each support period and allowed two nearby swing frames on either side to adjust. The average second difference of knee angles fell from 7.69 to 6.83 degrees per frame squared. We paid for it with more pose error. Standard Soldier got slightly worse. |
+| 12 | 0:25 | Contact timing changed the size of the benefit. Only five running pairs qualified in E5. In a separate test we reduced arm overlap with a torso capsule while keeping hand displacement under four centimetres. Our next step is independent contact labels. Thank you. |
 
 ## 第 10 页 · 90 秒现场演示
 
@@ -29,11 +29,19 @@
 
 **35–65 秒，回到 PPT。** “We keep the same stance windows and estimate how the sole rolls with one set of vertices. The ankle target moves in the opposite direction. We then measure displacement using a separate set of vertices. The left image is one Xbot example. The right numbers average the six walking cases equally.”
 
-**65–90 秒，解释取舍。** “Across 80 support pairs we see a drop from 7.87 to 1.21 millimetres per pair. That is a reduction of 84.6% in the mean of six case means. The original ankle score gets worse. We accept that trade-off when the goal is a steadier sole.”
+**65–90 秒，解释窗口。** “The drop is 84.6 percent on the 80 pairs selected by our ankle detector. We kept the same poses and changed which frames we scored. With the standard rigs’ timing, we measured a 5.8 percent reduction over 165 pairs. Neither detector gives us ground truth.”
+
+## 追问时打开离线实验室
+
+打开 CS440_Lab.html，默认是短腿 Soldier 左腿第 6 帧。点 −1、+1 来回看第 5、6 帧。绿色曲线显示调整后的膝角保持了更长时间。点 E7 看三行时间窗。点 E8 对照手位上限。换电脑时将所有文件一同解压。60 秒 showcase.mp4 可代替页面，18 秒开始讲膝盖，41 秒开始讲接触时机，51 秒开始讲手臂。
+
+- **84.6% 和 5.8% 矛盾吗？** 同一批求解结果，前者用目标踝判定的 80 对，后者用标准比例角色的脚跟或前掌距估计地面 20 mm 内的 55 个源帧对映射三种比例，共 165 对。这些帧可能包括摆动期。两种结果都按六组等权。不要把 5.8% 说成最终真实改善。
+- **E6 为什么有用？** 每段支撑只允许整段目标共同平移，保留目标在段内的逐帧增量。与 E5 滚动方案比，整段双膝屈曲角二阶差分 RMS 均值下降约 11.2%，末端位置误差从身高的 0.319% 增至 0.435%。只有短腿 Soldier 的单帧绝对峰值下降。
+- **E8 解决了穿模吗？** 只说明前臂和手部顶点相对同一躯干胶囊的平均内陷深度从 3.34 降至 1.26 mm。动作接触意图及真实网格交叉仍需检查。
 
 ## 追问准备
 
-- **为什么选择 12 mm 和 50 mm？** 12 mm 界定每只脚近底部的顶点带，50 mm 限制锚点累计偏移。两者都是本轮固定的工程参数，没有完成专门的敏感性实验。
+- **为什么选择 12 mm 和 50 mm？** 12 mm 界定每只脚近底部的顶点带，50 mm 限制锚点累计偏移。估计参数固定。只改变评分带宽，6/12/24 mm 的降幅为 85.4%/84.6%/79.7%。尚未独立扫描 50 mm 限幅。
 - **为什么要分奇偶顶点？** 分开估计和评分使用的顶点编号，降低直接重测求解目标的影响。相邻点共用蒙皮，仍有相关性。80 个帧对也不等于 80 个独立受试者。
 - **是否所有方法都改善？** Soldier 标准比例行走只做根运动时是 1.64 mm，固定踝后反而是 3.54 mm，滚动后是 0.48 mm。这个反例正好解释为何需要观察鞋底。
 - **是否证明了 VRoid 的效果？** E5 使用 Xbot 与 Soldier 的比例变体。VRoid 网页展示跨骨架动作迁移，采用独立的接触插值，用于展示，未计入 E5。
@@ -43,4 +51,4 @@
 
 ## 现场备选
 
-投影失败时打开 comparison.jpg 与 findings.png。时间只剩一分钟时直接讲第 10 页，再交代跑步样本不足。原始证据在报告第 6 页表 4 与两份 CSV。pairs.csv 的 frame_index 从 0 开始，值 7 对应画面第 7 至第 8 帧。
+投影失败时打开 comparison.jpg 与 findings.png。时间只剩一分钟时直接讲第 10 页，再交代跑步样本不足。原始证据在报告第 6 页表 4、第 7 页表 5–7 与数据表。pairs.csv 的 frame_index 从 0 开始，值 7 对应画面第 7 至第 8 帧。

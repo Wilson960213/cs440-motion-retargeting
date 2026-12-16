@@ -1,6 +1,6 @@
 # E5 补充复测 · 鞋底更稳，膝盖也更平顺吗？
 
-2026-12-16，基于 [PR #9 的 7aaed94](https://github.com/Wilson960213/cs440-motion-retargeting/commit/7aaed945e386393c73cdd36a1a1a3a3d7acacc55)。这是现有步行数据的探索性复测，未改仓库、演示稿或报告。按下方步骤在本地核对。[交互页面](../results/defense/probe/CS440_Contact_Lab.html)请下载后使用浏览器打开。
+2026-12-16，基于 [PR #9 的 7aaed94](https://github.com/Wilson960213/cs440-motion-retargeting/commit/7aaed945e386393c73cdd36a1a1a3a3d7acacc55)。这是现有步行数据的探索性复测。后续 E6–E8 已更新至[主记录](../xx.md)、演示稿和报告。按下方步骤在本地核对。[交互页面](../results/defense/probe/CS440_Contact_Lab.html)请下载后使用浏览器打开。
 
 ## 现场用 25 秒说清楚
 
@@ -38,20 +38,18 @@
 
 ## 下一步与参考资料
 
-- [ ] 测试在接触开始和结束附近给非支撑帧加入 1–3 帧的渐变，与硬切换使用同一接触窗口，记录鞋底位移、膝角变化、脚尖离地高度和原始姿态偏差。先检查短腿 Soldier，再把所有组都列出。参考 [Kovar 等的足滑清理示例](https://research.cs.wisc.edu/graphics/Gallery/kovar.vol/Cleanup/)。
-- [ ] 用新片段独立标注脚跟、前掌接触与腾空，同步报告接触检测精确率、召回率和有效覆盖。参考 [UnderPressure](https://arxiv.org/abs/2208.04598) 和 [PadFoot](https://jiyewise.github.io/projects/PadFoot/)。仓库资料表中的 PadFoot 年份应按作者页面核对为 SIGGRAPH Asia 2026。
-- [ ] 对手臂穿模另做局部对照，记录穿透深度和有意接触是否丢失。参考 [MeshRet 官方实现](https://github.com/abcyzj/MeshRet) 与[自适应锚点论文](https://arxiv.org/abs/2605.19355)。本轮没有复现或跑分这些外部模型。
+- [x] [E6](../results/defense/extension/release.csv) 已比较解除支撑后 1–3 帧渐变、硬切和时序拟合，列出六组步行的鞋底位移、膝角变化、摆动期离地高度和姿态偏差。参考 [Kovar 等的足滑清理示例](https://research.cs.wisc.edu/graphics/Gallery/kovar.vol/Cleanup/)。
+- [ ] 用新片段独立标注脚跟、前掌接触与腾空，同步报告接触检测精确率、召回率和有效覆盖。参考 [UnderPressure](https://arxiv.org/abs/2208.04598) 和 [PadFoot](https://jiyewise.github.io/projects/PadFoot/)。仓库资料表中的 PadFoot 年份已按作者页面核对为 SIGGRAPH Asia 2026。
+- [ ] [E8](../results/defense/extension/arms.csv) 已对照胶囊内深度和手位偏移，仍需验证真实网格交叉和有意接触是否丢失。参考 [MeshRet 官方实现](https://github.com/abcyzj/MeshRet) 与[自适应锚点论文](https://arxiv.org/abs/2605.19355)。本轮没有复现或跑分这些外部模型。
 
 ## 复现
 
-从仓库复现时先进入 scripts/defense，从离线包复现时在解压目录打开 PowerShell。沿用 [xx.md](https://github.com/Wilson960213/cs440-motion-retargeting/blob/7aaed945e386393c73cdd36a1a1a3a3d7acacc55/xx.md) 中的隔离 Python、bpy 5.1.2、NumPy 和仓库真实资产。脚本只读仓库，在当前目录新建 replay，重跑前确保使用 7aaed94 的代码和相同输入。
+以下命令从当前仓库根目录运行。先按 [xx.md](../xx.md) 准备隔离 Python、bpy 5.1.2、NumPy 和仓库资产。输出目录可更换。答辩压缩包可离线查阅结果，重跑需要完整仓库。
 
 ~~~powershell
-$repo='D:\CS440\repo'
 $py='D:\CS440\venv\Scripts\python.exe'
-$env:PYTHONDONTWRITEBYTECODE='1'
-& $py .\ground_probe.py $repo .\replay
-& $py .\build_probe.py .\replay
+& $py scripts/defense/ground_probe.py . D:\CS440\replay
+& $py scripts/defense/build_probe.py D:\CS440\replay
 ~~~
 
 probe_cases.csv 为组均值，probe_pairs.csv 为逐帧对，probe_knees.csv 为双膝角度及接触状态，probe_leg.csv 为示例左腿三维骨点，单位米。图表完全离线。打开重建的 CS440_Contact_Lab.html 可交互，在地址末尾加 #slide 可只显示英文答辩图。

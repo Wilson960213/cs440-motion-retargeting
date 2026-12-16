@@ -17,12 +17,19 @@
 | 8 | E2 ablation | 0:45 |
 | 9 | E3 + E4 | 0:40 |
 | 10 | E5 sole drift, including the 20 s film | 1:30 |
-| 11 | Limitations | 0:50 |
-| 12 | Conclusion | 0:25 |
+| 11 | Temporal fitting and pose cost | 0:50 |
+| 12 | Timing sensitivity and arm clearance | 0:25 |
 
 Speaker notes are embedded in `docs/CS440_Defense.pptx` (View → Notes / presenter view).
 
 Use [the timed bilingual guide](defense_guide.md). On slide 10 switch to [contact.mp4](../results/defense/contact.mp4), then return to the slide. The older root-height clips mentioned below use a milder cartoon shape at 30 fps.
+
+## Follow-up experiments
+
+- Why two percentages? We score the same fixed and rolling poses on two sets of walking windows. The ankle detector gives 84.6% over 80 pairs. Reusing the standard rigs' 20 mm windows gives 5.8% over 165 pairs. Both estimates depend on inferred timing.
+- Why keep the fit optional? Knee RMS falls in five of six cases, but mean end-effector error rises. Peak knee change drops in just one case.
+- Can the arm adjustment preserve a hug? Only an explicitly protected contact can be skipped. The capsule test alone cannot infer intent.
+- [Frame inspector](../results/defense/extension/CS440_Lab.html) and [extended film](../results/defense/extension/showcase.mp4) are for Q&A. The first 18 seconds of the extended film repeat the main demonstration.
 
 ## Likely questions — short answers
 

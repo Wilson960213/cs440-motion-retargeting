@@ -40,11 +40,14 @@ the source; the team is Group 23 (2 members, instructor-approved — see proposa
 | Deliverable | Path |
 |---|---|
 | Final slides (12 slides, speaker notes on every slide) | `docs/CS440_Defense.pptx` |
-| Final report (A4, 7 pages) + HTML source | `docs/cs440_final_report.pdf`, `docs/cs440_final_report.html` |
+| Final report (A4, 8 pages) + HTML source | `docs/cs440_final_report.pdf`, `docs/cs440_final_report.html` |
 | Report / slide builders | `docs/build_report.py`, `docs/defense.mjs` |
-| Presentation runbook and Q&A prep | `docs/cs440_qa_prep.md` |
+| Presentation runbook and Q&A prep | [Timed guide](defense_guide.md), [Q&A](cs440_qa_prep.md) |
+| Live demo on slide 10 | [20-second film](../results/defense/contact.mp4), played separately |
+| Optional follow-up | [60-second film](../results/defense/extension/showcase.mp4) and [offline lab](../results/defense/extension/CS440_Lab.html) in the same folder |
+| Reproduction and verification | [Stage log](../xx.md), [offline packaging](../scripts/defense/package.py) |
 | Submitted proposal (checkpoint 1) | `docs/cs440_project_proposal.pdf`, `docs/cs440_project_proposal.md` |
-| Demo videos | `results/defense/contact.mp4`, `results/blender_anime/anime_demo.mp4`, `results/blender_real/xbot/real_demo.mp4`, `results/blender_real/soldier/real_demo.mp4` |
+| Earlier demo videos | `results/blender_anime/anime_demo.mp4`, `results/blender_real/xbot/real_demo.mp4`, `results/blender_real/soldier/real_demo.mp4` |
 | Code | `src/`, `experiments/`, `scripts/`, `config/`, `tests/` |
 | Results (CSVs, figures) | `results/csv/`, `results/figures/` |
 | Framework overview (proposal → module map, environment, running, results layout) | `README.md` |
