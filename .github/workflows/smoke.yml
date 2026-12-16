@@ -21,3 +21,4 @@ jobs:
         run: |
           python tests/defense_evidence.py
           python tests/stance_fit_test.py
+          python tests/contact_windows.py

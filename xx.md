@@ -155,3 +155,15 @@ git log --oneline --first-parent -8
 & $py tests/defense_evidence.py
 & $py tests/smoke_test.py
 ~~~
+
+## 阶段 6 · E7 分区接触与换窗口复测
+
+- [x] [E6 4a9c1ef](https://github.com/Wilson960213/cs440-motion-retargeting/commit/4a9c1ef) 后在原始动作上按绑定姿态的踝至脚趾方向投影。各脚后 35% 和前 35% 顶点定义后跟与前掌候选，按每帧四个区域最低点的时间第 10 百分位估计地面。比较 10/20/30 mm。输出[逐帧状态](results/defense/extension/phases.csv)与[窗口计数](results/defense/extension/phase_counts.csv)。四帧人为抬高 15 cm 只作单元自检，不代表真实腾空验证。free 仅代表未检测到支撑。
+- [x] 中间阈值下跑步原踝判定 5 对，分区判定 31 对。未知正确率。步行 80 对和 88 对仅 57 对重合，短腿 Soldier 甚至没有重合。未用这些信号替换 E5 求解或强行推广到跳跃。
+- [x] 换用同动作的标准比例分区窗口评分，原求解、目标角色顶点及 12 mm 鞋底测量保持不变。20 mm 时 55 对源观察映射到三种比例，共 165 对。六组等权平均固定踝 24.41、滚动 23.01、时序拟合 21.21 mm。固定踝到滚动降幅仅 5.8%，原 84.6% 仅适用于 E5 判定窗口。标准 Xbot 的 fit 比 roll 更差。10/20/30 mm 三档详情见[复测表](results/defense/extension/rescore.csv)。这是敏感性分析，同源动作不独立，未获得真实接触标签。
+- [ ] 在有独立标注的新片段测后跟、前掌和腾空识别的精确率与召回率。确认后再决定是否让支撑判定控制腾空时的贴地。
+
+~~~powershell
+& $py scripts/defense/patches.py
+& $py tests/contact_windows.py
+~~~
