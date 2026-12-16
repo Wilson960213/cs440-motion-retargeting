@@ -157,6 +157,32 @@ proportions need dedicated body models; useful context for "anime-proportioned".
 | vrm-mixamo-retarget | npm package `vrm-mixamo-retarget` | Mixamo→VRM retarget utility (browser-side; cf. §1c path) |
 | AI4Animation | https://github.com/sebastianstarke/AI4Animation | neural character animation reference |
 
+## 6b. Industry context — miHoYo / HoYoverse AI (press & demos, not peer-reviewed)
+
+Earlier CS440 topic research (2026-11-26) looked at miHoYo's AI line. One-line
+summary: miHoYo does **not** publish an "AI modelling foundation model"; its AI
+work is about **making characters come alive** — performance, interaction,
+production efficiency. Use these in the talk as industry motivation only, not as
+technical citations.
+
+| Item | Who | What it is | Relevance |
+|---|---|---|---|
+| **逆熵 AI 工作室 / 数字人鹿鸣 (Lumi)** | miHoYo (逆熵 founded 2018–2020) | 大模型 Glossa + 3D 数字人鹿鸣: 模型生成、动作捕捉、基于 AI 的半自动服装解算、AI 配音; UE real-time render | The closest thing to "miHoYo AI modelling": a production pipeline, not an open model. No paper, closed. |
+| **LPM 1.0 (Large Performance Model)** | **Anuttacon** (蔡浩宇's own company, founded 2024 — not miHoYo) | 17B Diffusion Transformer for single-person full-duplex audio-visual character performance; identity-consistent, real-time streaming; arXiv:2604.07823 (Apr 2026); https://large-performance-model.github.io/ | Video generation, **not** 3D modelling; strongest "character performance" demo in the industry. |
+| **《崩坏：星穹铁道》 AI in production** | miHoYo (producer 蒋大卫, 2023) | AI tools used for 角色行为管理、**3D 建模调优**、NPC 台词; aiming at "对话永不重复的智能 NPC" | The only public mention of AI in miHoYo's 3D modelling loop — no details, no numbers. |
+| **EchoX internal agent platform / AI 三视图** | miHoYo (云栖大会 2026 report) | internal agent platform (code agents + tooling); auto-extract object 三视图 + colour variants from scene 原画 | production-efficiency context for art pipelines. |
+| **Toon shading (原神)** | miHoYo | Ramp shading + SDF face shadow + MatCap + fake SSS, per-character hand-tuned (from the Nov-26 NPR/toon survey) | industry evidence that anime-style rendering is hand-tuned craft. |
+
+Sources (press): wallstreetcn.com/articles/3688218; 36kr m.36kr.com/p/3440820674861193;
+dfcfw PDF `游戏新势力系列——从米哈游学到了什么？`; wallstreetcn.com/articles/3687714;
+hub.baai.ac.cn/view/58298; arXiv:2604.07823.
+
+**Takeaway for this project**: miHoYo's "AI modelling" is a closed, hand-tuned
+production line (逆熵/鹿鸣) plus an adjacent video-performance model (LPM 1.0,
+Anuttacon). What this project offers that they do not publish is the opposite:
+an open, reproducible, *measured* retargeting pipeline for anime-proportioned
+rigs (4 metrics on the deformed mesh, 142 cells, honest caveats) + a VRoid showcase.
+
 ## 7. Suggested Related Work additions (5 refs, no number changes)
 
 1. **Kovar 2002** — anchor the foot-lock / foot-skate-cleanup family.
