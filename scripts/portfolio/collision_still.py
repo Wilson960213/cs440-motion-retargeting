@@ -10,6 +10,7 @@ Run with the full Blender binary for Cycles OptiX:
       --out D:\\CS440\\tmp\\portfolio --samples 32
 """
 import argparse
+import csv
 import json
 import sys
 from pathlib import Path
@@ -29,11 +30,23 @@ def parse():
     argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
     p = argparse.ArgumentParser()
     p.add_argument('--out', required=True)
+    p.add_argument('--rig', default='Soldier')
+    p.add_argument('--motion', default='walk')
+    p.add_argument('--prop', default='chibi')
     p.add_argument('--frame', type=int, default=6)
+    p.add_argument('--start', type=int, default=0)
+    p.add_argument('--end', type=int, default=0)
     p.add_argument('--samples', type=int, default=32)
     p.add_argument('--width', type=int, default=960)
     p.add_argument('--height', type=int, default=1080)
-    return p.parse_args(argv)
+    p.add_argument('--cam', default='0.85,-2.6,0.28')
+    args = p.parse_args(argv)
+    if not args.start and not args.end:
+        args.start = args.end = args.frame
+    else:
+        args.start = args.start or args.frame
+        args.end = args.end or args.start
+    return args
 
 
 def masks_for(ob, cutoff=0.5):
@@ -163,14 +176,19 @@ def main():
     args = parse()
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
+    expected = {}
+    with (ROOT / 'review/evidence/surface_check.csv').open(encoding='utf8') as f:
+        for r in csv.DictReader(f):
+            if r['weight_gt'] == '0.5':
+                expected[(r['rig'], r['motion'], r['proportion'], int(r['frame']))] = (
+                    int(r['arm_faces_hit_before']), int(r['arm_faces_hit_after']))
     c.e5.clear_scene()
-    ch = c.Character('Soldier.glb', 'walk', c.e5.PROPS['chibi']['bone_scale'])
+    ch = c.Character(args.rig + '.glb', args.motion, e5.PROPS[args.prop]['bone_scale'])
     ch.set_frame(ch.fs)
     ob = max(ch.meshes, key=lambda o: len(o.data.vertices))
     parts, poly = masks_for(ob, 0.5)
     rad = ch.torso_radius()
     sides = [c.vertices(ch, [s]) for s in e5.SIDES]
-    base_index = [p.material_index for p in ob.data.polygons]
     base_mat = highlight_material('BODY_BASE', (0.035, 0.042, 0.060), (0.0, 0.0, 0.0), 0.0)
     arm_mat = highlight_material('HIT_ARM', (1.0, 0.06, 0.04), (1.0, 0.10, 0.04), 8.0)
     torso_mat = highlight_material('HIT_TORSO', (1.0, 0.72, 0.10), (1.0, 0.55, 0.08), 3.0)
@@ -200,33 +218,42 @@ def main():
     scene.view_settings.look = 'AgX - Medium High Contrast'
     scene.view_settings.exposure = 0.1
 
+    mid = (args.start + args.end) // 2
+    ch.set_frame(ch.fs + mid - 1)
     target_bone = ch.head_world('Spine2')
     target = (target_bone.x, target_bone.y, target_bone.z - 0.02)
     studio(target, 1.0)
-    camera(target, (0.85, -2.6, 0.28), 2.0)
+    camera(target, tuple(float(v) for v in args.cam.split(',')), 2.0)
 
-    info = dict(frame=args.frame)
-    prev = None
-    for n in range(1, args.frame + 1):
+    sequence = args.start != args.end
+    rows = []
+    for n in range(1, args.end + 1):
         ch.set_frame(ch.fs + n - 1)
-        if n == args.frame:
+        render_this = args.start <= n <= args.end
+        info = dict(rig=args.rig, motion=args.motion, proportion=args.prop, frame=n)
+        if render_this:
             before = hits_at(ob, parts, poly)
             apply_highlight(ob, before, arm_slot, torso_slot, base_index)
-            scene.render.filepath = str(out / 'collision_before.png')
+            name = f'before_{n:02d}.png' if sequence else 'collision_before.png'
+            scene.render.filepath = str(out / name)
             bpy.ops.render.render(write_still=True)
             info.update(before_pairs=before['pairs'], before_arm_faces=before['arm_faces'])
         protect = [c.surface_depth(ch, part, rad) < 0.01 for part in sides]
         turns = [c.adjust(ch, s, rad, flag, 40.0) for s, flag in zip(e5.SIDES, protect)]
-        prev = turns
-        if n == args.frame:
+        if render_this:
             after = hits_at(ob, parts, poly)
             apply_highlight(ob, after, arm_slot, torso_slot, base_index)
-            scene.render.filepath = str(out / 'collision_after.png')
+            name = f'after_{n:02d}.png' if sequence else 'collision_after.png'
+            scene.render.filepath = str(out / name)
             bpy.ops.render.render(write_still=True)
             info.update(turns=turns, after_pairs=after['pairs'], after_arm_faces=after['arm_faces'])
-    assert info['before_arm_faces'] == 199 and info['after_arm_faces'] == 95, info
-    (out / 'collision.json').write_text(json.dumps(info, indent=1), encoding='utf8')
-    print('COLLISION', info)
+            assert (before['arm_faces'], after['arm_faces']) == expected[(args.rig, args.motion, args.prop, n)], info
+            rows.append(info)
+            print('COLLISION', info)
+    if sequence:
+        (out / 'collision_sequence.json').write_text(json.dumps(rows, indent=1), encoding='utf8')
+    else:
+        (out / 'collision.json').write_text(json.dumps(rows[0], indent=1), encoding='utf8')
 
 
 if __name__ == '__main__':

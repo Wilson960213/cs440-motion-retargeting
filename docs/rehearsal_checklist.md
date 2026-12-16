@@ -32,7 +32,7 @@
 - [ ] 投影/PPT 失败：打开 `comparison.jpg`、`findings.png` 口述第 10 页。
 - [ ] 时间只剩 1 分钟：直接讲第 10 页，再说明跑步样本不足。
 - [ ] 追问交互：PPT 最小化后 `CS440_Lab.html`（默认短腿 Soldier 腿第 6 帧；E7/E8 标签切换），或播 `showcase.mp4`（18 s 膝盖，41 s 窗口，51 s 手臂）。
-- [ ] 展示类追问：`portfolio_demo.mp4`（二次元角色、标准 vs Q 版同步、E8 网格相交高亮）与 `collision_highlight.png`；网页实时比例面板需按 README §1d 启动本地服务，不能直接双击。
+- [ ] 展示类追问：`portfolio_demo.mp4`（19.8 秒：二次元角色、标准 vs Q 版同步、穿模多帧序列与干净案例）、`collision_highlight.png` 与 `collision_clean_case.png`；网页实时比例面板需按 README §1d 启动本地服务，不能直接双击。
 - [ ] 数据与限制口径见 `docs/asset_provenance.md`：不承诺全部资产可自由再分发；VRoid 展示不计入 E1–E8。
 
 ## 答辩后（12 月 20 日 23:59 UTC+8 前）

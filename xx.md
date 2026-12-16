@@ -284,3 +284,8 @@ git log --oneline --first-parent -16
 ## 阶段 16 · 答辩现场核对清单
 
 - [x] 新增 `docs/rehearsal_checklist.md`（README 顶部链接）：出发前离线包与文件清单、设备/投影检查、9:10 计时分段与三句关键口径、第 10 页视频操作、应急备选与 12/20 提交复核项；全部为人工核对项，未代填。
+
+## 阶段 17 · 穿模多帧序列与干净案例
+
+- [x] 扩展 `scripts/portfolio/collision_still.py`：支持 `--rig/--motion/--prop/--start/--end`，逐帧与 `review/evidence/surface_check.csv`（权重 >0.5）断言手臂相交面计数。渲出短腿 Soldier 行走第 1–8 帧前后对比序列（如第 1 帧 309→145 面/828→411 对，第 8 帧 192→67 面/520→152 对，全部 25 帧仍有相交）；另渲出短腿 Soldier 跑步第 5 帧干净案例（33→0 面、54→0 对，左右臂 +12°，皮肤深度 3.64→0.71 mm）。
+- [x] `collision_plate.py` 改为读 `collision.json` 与 `arm_frames.csv` 动态生成对比图，新增 `results/portfolio/collision_clean_case.png`；`compose.py` 将片尾穿模章节换为 8 帧序列（每帧 16 个视频帧缓入截出）加 3 秒干净案例缓推，短片现为 19.8 s、593 帧、完整解码通过。`package.py` 纳入干净案例图并验证 593 帧，重出离线包 39 文件。
