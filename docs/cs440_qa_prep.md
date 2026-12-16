@@ -38,6 +38,19 @@ Use [the timed bilingual guide](defense_guide.md). On slide 10 switch to [contac
   m3 (0.0360 m) and m4 (0.0028); at L4, m3 is zero by construction too (the root
   is set from the lowest foot vertex), so L4 is judged by m4 and by the
   definitional grounding correction. E3 is about lock strength, not m3.
+- **How exactly is m2 defined?** For each foot, horizontal ankle (Foot bone head)
+  displacement is summed over consecutive detected support-frame pairs, divided
+  by character height H, then averaged over clips with at least one such pair.
+  A clip with no consecutive stance pair has no defined value. It is not an
+  average displacement per stance frame.
+- **How many independent experiments is "142"?** 142 runs over 94 distinct
+  configurations: E1's 45 are contained in E2's 75, E3 adds 8, E4 adds 11.
+  The runs are deterministic and share clips, so they are not 142 independent
+  samples.
+- **What about E4 coverage?** The strictest gate (0.002, 0.02) has just 1 pair
+  with m2 = 0, but on the 8 fixed pairs selected by the default gate the same
+  result averages 11.074 mm of ankle motion per pair (0.032 mm at the default
+  gate). Coverage must be reported with m2 (`review/evidence/e4_frozen.csv`).
 - **Why does E2 call L1 "normalized" if it's a root shift?** In the real pipeline
   the target proportions are applied when `Character(...)` is built, for every
   level (`height_m` is identical across L0/L1/L4 within a clip and proportion).
@@ -50,12 +63,22 @@ Use [the timed bilingual guide](defense_guide.md). On slide 10 switch to [contac
   m1 is flat across L0/L1/L4 on purpose. Leg–leg and mesh–mesh collision are
   future work.
 - **The proposal promised Blender built-in two-bone IK constraints.** Our solver
-  is a hand-written analytic two-bone CCD written into pose channels — same
+  is a hand-written iterative two-bone CCD written into pose channels — same
   purpose, not a Blender IK constraint. Stated explicitly in the report and README.
 - **What is new compared with Gleicher 1998 / Popović & Witkin 1999?** Not a new
   IK solver. Contribution: a reproducible real-asset pipeline (bpy), a four-metric
-  protocol on the deformed skinned mesh, a 142-cell E1–E4 study with a cumulative
-  ablation, and an honest map of what the metrics cannot see.
+  protocol on the deformed skinned mesh, a 142-run (94 distinct configurations)
+  E1–E4 study with a cumulative ablation, and an honest map of what the metrics
+  cannot see.
+- **Did you run the proposal's jumping, turning or waving?** No. The controlled
+  study uses walk, run and three stationary clips available on the Xbot rig;
+  those actions were not quantified. The VRoid showcase clips (AvatarSample
+  A/B/C) are illustrative only and excluded from E1–E8.
+- **Does E8 remove mesh intersections?** No; it reports capsule depth. A follow-up
+  triangle-intersection check on selected forearm, hand and torso surfaces (249
+  frames) found intersections in 114 frames before and 81 after at weight > 0.5
+  (111 -> 73 at > 0.7); short-leg Soldier walking still intersected in all 25
+  frames (`review/evidence/surface_check.csv`).
 - **Why does the older grounding demo say 0.37 m while E1 says 0.438 m?** Different chibi sets:
   E1 uses `config/proportions.json` (legs ×0.5, torso ×0.55, head ×1.9); the demo
   uses the milder measured world factors (legs ×0.55, arms ×0.74, head ×1.38).
@@ -87,11 +110,12 @@ Use [the timed bilingual guide](defense_guide.md). On slide 10 switch to [contac
   0/9/20: coordinates are rounded to 5 decimals before the difference, and the
   result is agreement within 1e-5 m on both Xbot and Soldier (it prints 0.000000).
 - **Reproducibility / cost.** Configs in `config/`, driver
-  `experiments/run_real_experiments.py all`, fixed frames and seed; 142 cells in
-  about 85 s headless on CPU (`bpy 5.1.2`, Python 3.13). All CSVs and figure
-  scripts are in the repo; `docs/build_slides.py` rebuilds the E1–E4 base deck (needs
-  `python-pptx` + `Pillow`, both in requirements.txt) and `docs/build_report.py`
-  rebuilds the PDF (needs Chrome).
+  `experiments/run_real_experiments.py all`, fixed frames and seed; 142 runs
+  over 94 distinct configurations in about 85 s headless on CPU (`bpy 5.1.2`,
+  Python 3.13). All CSVs and figure scripts are in the repo;
+  `docs/build_slides.py` rebuilds the E1–E4 base deck (needs `python-pptx` +
+  `Pillow`, both in requirements.txt) and `docs/build_report.py` rebuilds the PDF
+  (needs Chrome).
 - **Threshold cliff in E4?** With v=0.016, h=0.05 the velocity gate admits swing
   frames (stance mask grows to 16/13 of 48), the lock pins an airborne foot and
   m2 jumps to 0.0679 — two orders of magnitude. Default 0.008/0.035 sits just

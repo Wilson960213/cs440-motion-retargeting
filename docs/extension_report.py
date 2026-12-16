@@ -64,7 +64,7 @@ def section():
 <h3>5.8 E8. How far should we move the hands?</h3>
 <p>We test 249 frames from two rigs, two clips and three proportions. We score each outward upper-arm turn by peak arm-chain depth in the torso capsule plus 0.15 mm per degree. The wide search tries 0° to 12° in 3° steps. The guarded search tries 0°, 1°, 2°, 3°, 5°, 8° and 12°. It skips sides with mean skin depth below 0.01 mm and rejects hand shifts over 40 mm.</p>
 {z}
-<div class="tablecap"><b>Table 7.</b> Distances in mm. Bone depth uses the worst sample in each frame. Skin depth averages forearm and hand vertices with skin weight above 0.5, counting outside points as zero. Means weight 12 cases equally. Both measures use the same capsule, so a reduction cannot establish collision-free meshes or preserved gestures.</div>
+<div class="tablecap"><b>Table 7.</b> Distances in mm. Bone depth uses the worst sample in each frame. Skin depth averages forearm and hand vertices with skin weight above 0.5, counting outside points as zero. Means weight 12 cases equally. Both measures use the same capsule, so a reduction cannot establish collision-free meshes or preserved gestures. A follow-up triangle-intersection check on selected forearm, hand and torso surfaces found intersecting frames in 114/249 before and 81/249 after at weight > 0.5 (111 to 73 at > 0.7); short-leg Soldier walking still intersected in all 25 frames.</div>
 </div>
 """
 

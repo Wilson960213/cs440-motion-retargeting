@@ -2,7 +2,7 @@
 
 2026-12-16，UTC+8。基线 [5c2db16](https://github.com/Wilson960213/cs440-motion-retargeting/commit/5c2db16e8deedcde7ebfd24bf964a2ca694266c9)。分支 `codex/defense-motion-lab`。只开一个草稿 PR，保留 main。按 [课程说明](docs/course_requirements.md) 先准备 12/18 展示，再交 12/20 报告。
 
-**答辩入口**　[草稿 PR #9](https://github.com/Wilson960213/cs440-motion-retargeting/pull/9) · [新版 12 页 PPT](docs/CS440_Defense.pptx) · [手卡](docs/defense_guide.md) · [第 10 页配套 20 秒视频](results/defense/contact.mp4) · [8 页报告](docs/cs440_final_report.pdf)。最新打包与待办在阶段 10。早期记录保留当时版本。
+**答辩入口**　[草稿 PR #9](https://github.com/Wilson960213/cs440-motion-retargeting/pull/9) · [新版 12 页 PPT](docs/CS440_Defense.pptx) · [手卡](docs/defense_guide.md) · [第 10 页配套 20 秒视频](results/defense/contact.mp4) · [8 页报告](docs/cs440_final_report.pdf) · [独立复核](review/CS440_Review.md) · [复核证据](review/CS440_Review_Evidence.zip)。最新打包与待办在阶段 10，复核修订见阶段 11。早期记录保留当时版本。
 
 ## 阶段 0 · 环境与复核 ✅
 
@@ -231,3 +231,11 @@ git log --oneline --first-parent -16
 - [ ] 12 月 18 日前，两位组员在演示机试播第 10 页，确认投影、英文分工与单组实际限时。按 10 分钟预排，课程说明仅给场次。
 - [ ] 12 月 20 日 23:59 前，由组员复核作者分工、课程要求、素材来源和 AI 披露，再按课程渠道提交。
 - [ ] 新增独立标注的步行、跑步及腾空片段，检验覆盖率与检测误差。另扫 50 mm 补偿限幅和拟合权重，加入观感盲评，检验手臂真实网格碰撞与有意接触。
+
+## 阶段 11 · 独立复核修订
+
+自[复核提交 08f4767](https://github.com/Wilson960213/cs440-motion-retargeting/commit/08f4767) 继续。`review/` 已入仓，复核对象为 ef4a181 与 main 的 fef27a8。只改表述与材料，实验数值、CSV 与影片未变。
+
+- [x] 报告 HTML/PDF：按复核统一 m2 为每只脚连续支撑帧对的水平踝位移之和除以身高，再对有定义片段等权平均；142 条运行对应 94 种去重配置（E1 45 含于 E2 75，E3 新增 8，E4 新增 11）；E1 的 m2 有效片段为 5/4/4（标准/短腿/长腿）；m1 改为每段 7 点、6 个间隔，自 15% 起；3.1 分开真实 GLB 简名匹配与合成路径 `joint_map.json`，3.2 改为相对较低脚高度差与逐帧竖直变化且双脚可同时达标，3.5 说明 `build_slides.py` 生成 E1–E4 底稿、`defense.mjs` 派生答辩版；E4 补充覆盖差异（最严 1 对 m2=0，默认 8 对固定窗口仍为 11.074 mm，默认门限下 0.032 mm，`review/evidence/e4_frozen.csv`）；E8 补充选定表面三角面相交（>0.5 为 114→81/249，>0.7 为 111→73，短腿 Soldier 行走 25/25 仍相交）；补充提案动作偏差、VRoid 仅展示不计入 E1–E8 与素材许可边界。收紧报告 CSS 后仍为 8 页 A4，表 4 在第 6 页、表 5–7 在第 7 页。
+- [x] 答辩材料：`docs/CS440_Defense.pptx` 同步第 1、2、4、5、6、9、12 页及备注（142 runs/94 configs、m2 求和定义、E4 覆盖、VRoid 展示独立、E8 表面相交；第 2 页备注与图注改为 30 fps 温和短腿的根高度演示）；`docs/build_slides.py`、`docs/defense.mjs`、`docs/defense_guide.md`、`docs/cs440_qa_prep.md` 同步新问答与 “iterative two-bone CCD”；README 顶部加入独立复核三链接并把两处旧机器路径改为仓库相对路径；`src/metrics/real_evaluate.py` 模块注释与实现一致。
+- [x] 验证：`docs/build_report.py` 输出 8 页；`scripts/defense/package.py` 通过 `12 slides with notes, 550 s, 8 A4 pages, E5-E8` 与 480/1440 帧解码；`tests/smoke_test.py`、`defense_evidence.py`、`stance_fit_test.py`、`contact_windows.py`、`arm_guard.py`、`bvh_roundtrip.py` 与 `node tests/playback.mjs` 全部通过。未重渲染影片，也未新增独立接触标注。

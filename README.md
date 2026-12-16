@@ -6,6 +6,8 @@ Open the [12-slide deck](docs/CS440_Defense.pptx) with the [9 min 10 s presenter
 
 For questions, download [CS440_Lab.html](results/defense/extension/CS440_Lab.html) and [showcase.mp4](results/defense/extension/showcase.mp4) to the same directory. Open the HTML offline and step between frames 5 and 6 of short-leg Soldier. The one-minute film shows the soles, knees, contact windows and arm clearance. The [report](docs/cs440_final_report.pdf) gives the full comparisons in Tables 4–7 on pages 6–7.
 
+Independent pre-defense review (commit 08f4767): [review/CS440_Review.md](review/CS440_Review.md), [review/CS440_Window_Check.html](review/CS440_Window_Check.html) and [review/CS440_Review_Evidence.zip](review/CS440_Review_Evidence.zip).
+
 ![Short-leg Soldier, frame six. Left knee flexion is 31.1 degrees at hard release and 56.2 degrees with temporal fitting.](results/defense/extension/knee.jpg)
 
 ### What the walking results show
@@ -194,12 +196,12 @@ an isolated Python 3.13 environment and contains `bpy 5.1.2`, `numpy`, `matplotl
 
 Python interpreter:
 ```
-D:\workbuddy-projects\2026-11-27-15-34-04\cg_project\framework\.venv\Scripts\python.exe
+.venv\Scripts\python.exe
 ```
 
 To recreate from scratch (if `.venv` is missing), keeping pip cache on D drive:
 ```
-set PIP_CACHE_DIR=D:\workbuddy-projects\2026-11-27-15-34-04\cg_project\framework\.pip-cache
+set PIP_CACHE_DIR=%CD%\.pip-cache
 python -m venv .venv          :: any Python 3.13 works (bpy 5.1.x needs cp313)
 .venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
@@ -289,7 +291,7 @@ Figures (black-on-white, for report/slides):
 .venv\Scripts\python.exe experiments\make_figures.py
 ```
 
-Real-asset experiment suite (E1–E4 on `Xbot.glb`, ~85 s for 142 cells):
+Real-asset experiment suite (E1–E4 on `Xbot.glb`, ~85 s for 142 runs over 94 configurations):
 ```
 .venv\Scripts\python.exe experiments\run_real_experiments.py one   :: sanity, 7 cells
 .venv\Scripts\python.exe experiments\run_real_experiments.py all   :: full sweep

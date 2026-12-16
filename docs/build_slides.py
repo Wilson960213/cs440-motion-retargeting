@@ -259,7 +259,7 @@ text(s, 0.62, 3.30, 12.08, 0.72, "Anime-Proportioned Characters", size=34.5, bol
 text(s, 0.62, 4.36, 12.08, 0.44,
      "Skeleton Mapping · Proportion Normalization · Foot Locking · Grounding", size=18.5)
 text(s, 0.62, 5.05, 12.08, 0.30,
-     f"Real rigged GLB assets · deformed-mesh metrics · {TOTAL_CELLS} experimental cells",
+     f"Real rigged GLB assets · deformed-mesh metrics · {TOTAL_CELLS} runs over 94 configurations",
      size=12.5, color=MUTED)
 rect(s, 0.62, 6.49, 12.08, 0.012, fill=RGBColor(0xCC, 0xCC, 0xCC))
 text(s, 0.62, 6.61, 12.08, 0.24,
@@ -306,8 +306,8 @@ text(s, 8.12, 4.60, 4.58, 0.26, "Xbot.glb · chibi (demo) · same clip, same fra
 notes(s, "Mixamo clips assume 7–8 heads and even limb ratios. Anime rigs break those assumptions. "
          "Copying rotations verbatim causes three visible artifacts: arm-into-torso penetration, "
          "stance-foot sliding, and floating or sinking. The right image is real: same rig, same clip, "
-         "left is naive — floating about 37 cm — right is our full pipeline. Note the callout "
-         "is the E1 five-clip mean on the chibi target (legs ×0.5): 0.438 m naive vs 0.000 m full.")
+         "left is naive — floating about 37 cm — right adds per-frame root grounding only (30 fps, milder demo chibi). Note the callout "
+         "is the E1 five-clip mean on the harsher chibi target (legs ×0.5): 0.438 m naive vs 0.000 m full.")
 
 # ===================================================================== 3 METHOD STAGES
 s = new_slide()
@@ -353,7 +353,7 @@ cols = [
       "Solves the local scale against the accumulated 3×3 parent transform; unlisted bones cancel inherited scale.",
       "Measured world factors (demo chibi, Xbot & Soldier): thigh 0.5500, shin 0.5500, upper arm 0.7400, forearm 0.7400, head 1.3800."]),
     ("2 · Stance + foot lock", "detect_stance → two-bone CCD",
-     [f"A foot supports when it is the lower foot, vertical speed < {STANCE_V:g}·H and height < {STANCE_H:g}·H.",
+     [f"A foot supports when its height above the lower foot is < {STANCE_H:g}·H and its per-frame vertical change is < {STANCE_V:g}·H; both feet can qualify in the same frame.",
       "CCD minimizes horizontal ankle error only — height floats; up to 20 iterations.",
       "Foot orientation restored after the solve; rotation written in bone basis (no matrix decompose)."]),
     ("3 · Per-frame grounding", "lowest foot vertex → controller z",
@@ -370,7 +370,7 @@ for i, (head, tag, items) in enumerate(cols):
     text(s, x, 2.02, 3.86, 3.65, paras, size=10.8, line_spacing=1.12)
 rect(s, 0.62, 5.86, 12.08, 0.62, fill=LIGHT)
 text(s, 0.84, 5.98, 11.7, 0.40,
-     f"Thresholds in config/params.json · proportions in config/proportions.json · {TOTAL_CELLS} cells · every number measured on the deformed skinned mesh.",
+     f"Thresholds in config/params.json · proportions in config/proportions.json · {TOTAL_CELLS} runs over 94 configurations · every number measured on the deformed skinned mesh.",
      size=11.5, color=INK)
 notes(s, "This is the implementation card. Proportions are done by pose-bone scale, not by editing rest "
          "bones — editing rest heads destroys rigid joint parts. The scale is axis-aware and "
@@ -402,8 +402,8 @@ text(s, 0.82, 5.13, 5.45, 0.58,
      size=10.2, line_spacing=1.05)
 text(s, 6.72, 1.20, 6.00, 0.26, "METRICS — FROM TRACKED POSES AND THE DEFORMED SKIN", size=10.5, bold=True, color=MUTED)
 metrics = [
-    ("m1", "Penetration", f"Arm chains (6 samples/segment) against a 3D torso capsule of radius {CAPSULE:.4f} m measured from spine-weighted skin; mean max overlap depth."),
-    ("m2", "Foot sliding", "Mean horizontal ankle drift during detected stance, divided by character height."),
+    ("m1", "Penetration", f"Arm chains (7 points/segment, 6 intervals from 15%) against a 3D torso capsule of radius {CAPSULE:.4f} m measured from spine-weighted skin; mean max overlap depth."),
+    ("m2", "Foot sliding", "Horizontal ankle displacement summed over consecutive detected stance pairs, divided by character height, averaged over clips where defined."),
     ("m3", "Grounding", "Mean |lowest foot skinned vertex − ground| in metres."),
     ("m4", "Fidelity", "Rotation error + normalized end-effector trajectory error against the naive baseline — no win by freezing the clip."),
 ]
@@ -414,7 +414,7 @@ for i, (k, nm, d) in enumerate(metrics):
     text(s, 7.20, y + 0.29, 5.50, 0.66, d, size=10.2, color=INK, line_spacing=1.08)
 text(s, 0.62, 6.18, 12.08, 0.50,
      f"Thresholds calibrated on walk by probe_stance.py: v = {STANCE_V:g}, h = {STANCE_H:g} (fractions of height). "
-     f"{TOTAL_CELLS} cells: E1 {len(E1)} · E2 {len(E2)} · E3 {len(E3)} · E4 {len(E4)}. run yields no consecutive stance pair on chibi/longleg — m2 is NaN, not zero.",
+     f"{TOTAL_CELLS} runs over 94 configs: E1 {len(E1)} · E2 {len(E2)} · E3 {len(E3)} · E4 {len(E4)}. run yields no consecutive stance pair on chibi/longleg — m2 is NaN, not zero. VRoid showcase is separate, not in E1–E8.",
      size=10.2, color=MUTED, line_spacing=1.08)
 notes(s, "We evaluate on real rigged GLB assets. Xbot has five real clips and carries E1–E4; Soldier is "
          "the textured demo asset; CesiumMan was surveyed but has its own bone names. All metrics are "
@@ -444,9 +444,9 @@ text(s, 8.25, 4.58, 4.45, 2.05, [
     {"t": f"•  L4 full removes >{int(SLIDE_CUT)}% on all three proportions (≤ {SLIDE_L4_MAX:.4f} H).", "s": 10.8, "space_after": 6},
 ], size=10.8, line_spacing=1.08)
 text(s, 0.62, 6.25, 7.30, 0.45,
-     "Xbot.glb · 5 real clips · mean over defined clips · m2 = horizontal ankle drift during stance / character height",
+     "Xbot.glb · 5 real clips · mean over defined clips · m2 = summed ankle displacement over consecutive stance pairs / height",
      size=9.8, color=MUTED, line_spacing=1.05)
-notes(s, f"E1 main comparison, five real clips averaged. The naive standard rig slides {E1_STAT['standard']['L0_naive']['m2']:.2f} of its "
+notes(s, f"E1 main comparison, five real clips on m1/m3; m2 averages over defined clips (4 for chibi and longleg, since run has no consecutive stance pair). The naive standard rig slides {E1_STAT['standard']['L0_naive']['m2']:.2f} of its "
          "height because the clip is in place; chibi and longleg differ only by how much ground "
          "their legs cover. L1 adds only a constant root-height shift on the already scaled rig and "
          "does nothing to sliding — the numbers are identical. The full pipeline brings every "
@@ -602,7 +602,7 @@ title(s, "Conclusion", 12)
 text(s, 0.62, 1.28, 7.40, 0.30, "WHAT WE BUILT", size=10.5, bold=True, color=MUTED)
 text(s, 0.62, 1.58, 7.40, 0.82,
      "A real-asset retargeting pipeline — mapping → proportions → root motion → foot lock → grounding — "
-     f"with four metrics measured on the deformed skinned mesh and a {TOTAL_CELLS}-cell E1–E4 experiment.",
+     f"with four metrics measured on the deformed skinned mesh and a {TOTAL_CELLS}-run E1–E4 experiment over 94 configurations.",
      size=12.6, line_spacing=1.05)
 # stats row
 stats = [(f">{int(SLIDE_CUT)}%", "stance-foot sliding cut"),
@@ -630,7 +630,7 @@ text(s, 8.66, 2.84, 3.80, 0.62, "github.com/Wilson960213/\ncs440-motion-retarget
 text(s, 8.66, 5.10, 3.80, 0.28, "Wang Ruifan · Luo Weicheng", size=12.5, bold=True)
 text(s, 8.66, 5.44, 3.80, 0.26, "Group 23 · CS440 · December 2026", size=10.5, color=MUTED)
 notes(s, f"To conclude: we built a real-asset pipeline, measured it with four deformed-mesh metrics "
-         f"over {TOTAL_CELLS} cells, and cut sliding by more than {int(SLIDE_CUT)}% with "
+         f"over {TOTAL_CELLS} runs, and cut sliding by more than {int(SLIDE_CUT)}% with "
          f"{max(E1_STAT[p]['L4_full']['m3'] for p in PROPS):.3f} m grounding error for a "
          f"{E2_STAT['L4_full']['m4']:.4f} fidelity cost. The ablation shows the stages are separable, "
          "the threshold sweep locates the cliff, and the limitations slide lists what the protocol "
