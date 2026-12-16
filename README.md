@@ -22,6 +22,8 @@ Asset sources, embedded metadata and local replacement notes: [docs/asset_proven
 
 [xx.md](xx.md) records methods, commands, checks and remaining tasks. Run `python scripts/defense/package.py CS440_Defense_v2.zip` in the defense environment for a portable copy. The [E5 pair data](results/defense/pairs.csv) and [five-level sweep](docs/xx-contact.md) support further inspection. The original 142 Xbot rows reproduce at 24 fps. The older 30 fps demo only corrects root height. Run `python scripts/serve_web.py` for the separate VRoid viewer.
 
+Exploratory real-style flight check ([flight.csv](results/defense/extension/flight.csv), `scripts/defense/flight_probe.py`): on Xbot and Soldier run clips, per-frame grounding (L4) drove the 8 and 6 airborne frames (lowest foot vertex > 5 mm) to 0 mm, whereas raw and root-travel kept 100%; stance residuals were 0.9-2.1 mm raw/travel and 0 mm at L4; wrist positions relative to the hips changed by at most 0.0002 mm. No independent contact labels; not part of E1-E8 or the report.
+
 ## Original framework and baseline
 
 

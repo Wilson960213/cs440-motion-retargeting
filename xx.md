@@ -245,3 +245,12 @@ git log --oneline --first-parent -16
 - [x] Issue #8 残留：删除 13 张历史 `results/blender*/frames/*.png`（`.gitignore` 增加 `results/**/frames/`）、未被引用的 `src/io/glb_loader.py` 与 16 个一次性 `diag_* / probe_* / test_* / bench_real / inspect_glb` 脚本；保留报告与 README 引用的 `probe_ik.py`、`probe_footlock.py`、`probe_stance.py`。
 - [x] 新增 `docs/asset_provenance.md`：逐项记录 18 个 Mixamo GLB、3 个 VRoid 样本、Xbot/Soldier/CesiumMan 与 vendor 库的本地元数据、已知来源、未核实项与本地替换步骤；README 顶部与 §7 加链接。授权核查本身仍需组员确认。
 - [x] 验证：`tests/smoke_test.py`、`defense_evidence.py`、`stance_fit_test.py`、`contact_windows.py`、`arm_guard.py`、`bvh_roundtrip.py` 与 `node tests/playback.mjs` 通过；`scripts/defense/package.py` 重出 `CS440_Defense.zip`（32 文件）。
+
+## 阶段 13 · 真实风格角色腾空探索
+
+- [x] 新增 `scripts/defense/flight_probe.py`，在现有 `Xbot.glb` 与 `Soldier.glb`（standard、walk/run）上对比 `L0_naive`、`L2_rootmotion`、`L4_full`，输出 `results/defense/extension/flight.csv`（12 行）。结果：Xbot run 8 帧、Soldier run 6 帧最低脚顶点离地 > 5 mm（最高 94.4 / 64.9 mm，均值 38.3 / 39.0 mm）；raw 与 travel 保留 100%，L4 逐帧贴地把这些帧全部压到 0 mm。支撑帧贴地残差均值 raw/travel 为 0.9–2.1 mm，L4 为 0（由贴地定义）。腕相对髋部的位移最大 0.0002 mm，说明腿部修正不动手臂。局限：无独立接触标注，腾空帧仅按未校正最低脚 > 5 mm 定义，现有资产许可仍未确认；只作探索，不进入 E1–E8 或正式报告。
+- [ ] 短腿 Soldier 残余网格相交的手位时间约束与有意接触保留尚未实现，需先有独立接触/有意接触标注。
+
+~~~powershell
+& $py scripts/defense/flight_probe.py
+~~~
