@@ -183,6 +183,58 @@ Anuttacon). What this project offers that they do not publish is the opposite:
 an open, reproducible, *measured* retargeting pipeline for anime-proportioned
 rigs (4 metrics on the deformed mesh, 142 cells, honest caveats) + a VRoid showcase.
 
+## 6c. Industry labs — other vendors (papers / technical reports; weights mostly closed)
+
+Same question as 6b, asked of other companies: which industry projects have a
+**paper you can read** even if the model is closed? Grouped by distance to this
+project. All arXiv IDs verified 2026-12-16.
+
+### 3D character / asset generation ("建模")
+
+| Org | Project | Paper | Why it matters here |
+|---|---|---|---|
+| Tencent Hunyuan | **Hunyuan3D 2.0 → 2.5 → Studio** | arXiv:2501.12202 (2.0), arXiv:2506.16504 (2.5, 10B LATTICE shape model), arXiv:2509.12815 (Studio: end-to-end game-ready pipeline) | open-source shape+texture; Studio explicitly aims at *game-ready* assets; the generation half of the pipeline we sit in the middle of |
+| ByteDance Seed | **Seed3D 1.0 / 2.0** | arXiv:2510.19944, arXiv:2605.13862 | *simulation-ready*: outputs URDF joints for Isaac Sim — generation is now judged by whether the asset can be animated/simulated |
+| ByteDance Intelligent Creation | **DreamCharacter-1** | arXiv:2607.07817 (2026-07) | product-ready character generation: geometry preference RL + texture post-training + **native animation compatibility** + inference speed |
+| VAST / Tripo + Tsinghua | **UniRig** | arXiv:2504.12451, SIGGRAPH 2025 | auto-rigging (already `[cited]`) — skeleton prediction the generation side needs |
+| Deemos / Meshy / Tripo (products) | Rodin, Meshy, Tripo | commercial, no peer-reviewed report | the "AI 3D 建模" commercial tier; closed |
+
+### Character animation / motion ("表演与动作")
+
+| Org | Project | Paper | Why it matters here |
+|---|---|---|---|
+| Kuaishou Kling | **Kling-MotionControl** | arXiv:2603.03160 (2026-03) | DiT framework for *holistic character animation*: motion dynamics from a driving video onto a reference image; evaluates fidelity, open-domain generalization, visual quality — human preference, not a kinematic metric |
+| Kuaishou Kling | Kling-Omni | arXiv:2512.16776 | generalist multimodal video-to-video reference |
+| ByteDance | **OmniHuman-1 / OmniHuman-1.5** | arXiv:2502.01061, arXiv:2508.19209 | single-image human animation from audio+pose; "any aspect ratio and **body proportion**" (portrait/half/full); 1.5 adds cognitive-simulation dialogue |
+| Alibaba Wan | **Wan-Animate / Wan-Animate-2** | arXiv:2509.14055, arXiv:2608.06009 | character animation + replacement using spatially-aligned **skeleton signals** (closest industrial analogue to skeleton-driven retargeting) |
+| NVIDIA | **Audio2Face-3D** | arXiv:2508.16401 (open-sourced 2025) | audio→facial animation; the paper documents **data, architecture, retargeting methodology, metrics, use cases** — a template for how to report retargeting work |
+| Meta | **Meta Motivo** | arXiv:2504.11054 (ICLR 2025) | whole-body humanoid *behavioral foundation model* (SMPL, AMASS, MuJoCo); the "motion foundation model" direction |
+| Ubisoft La Forge | **Learned Motion Matching** | SIGGRAPH 2020 (Holden & Kanoun) | production animation: motion matching + **IK to remove foot sliding** — industry confirmation that foot-lock/IK cleanup is standard practice |
+| NetEase Fuxi AI Lab | stylized-character facial animation, avatar crafting | arXiv:2503.01158; VR 2023 "Fully Automatic Blendshape Generation for Stylized Characters" | their "stylized character" line is face/blendshape, not body retargeting — adjacent, not overlapping |
+| **半图科技 SemiGraph** (founded 2024, ex-miHoYo 逆熵 AI head 邢骏) | "人类行为模型"; video→3D animation product | press only (36kr / 21jingji / QQ 2026) | claims it handles **脚滑 / 穿模 / 重心不稳** — the exact three artifacts our m1/m2/m3 measure; industry evidence for the problem statement |
+
+### What is worth borrowing (for this project's talk / future work)
+
+1. **Kling-MotionControl** — their framing ("motion dynamics from driving video →
+   reference character") and evaluation axes (fidelity / generalization / visual
+   quality / human preference). Our 4-metric protocol is the missing quantitative
+   side they do not publish.
+2. **OmniHuman-1** — explicitly targets "any body proportion". Same pain as
+   "anime-proportioned characters", different fix (data scale, 18.7k h). Good
+   contrast slide: scale vs. analytic geometry correction.
+3. **NVIDIA Audio2Face-3D** — a company paper that actually documents its
+   *retargeting methodology and metrics*. Use its evaluation structure as a model
+   for how to present ours.
+4. **Ubisoft Learned Motion Matching** — foot sliding is removed by IK at the end
+   of a production animation pipeline → our L3/L4 stage is the standard trick, not
+   an ad-hoc hack.
+5. **Seed3D / DreamCharacter-1 / Hunyuan3D Studio** — "simulation-ready",
+   "native animation compatibility", "game-ready" are now acceptance criteria for
+   3D generation; retargeting is the downstream half of that chain, which is
+   exactly what we measure.
+6. **半图科技** — independent industry statement that foot sliding, penetration
+   and balance are *the* open artifacts in 3D anime animation (our m1/m2/m3).
+
 ## 7. Suggested Related Work additions (5 refs, no number changes)
 
 1. **Kovar 2002** — anchor the foot-lock / foot-skate-cleanup family.
