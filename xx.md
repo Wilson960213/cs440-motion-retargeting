@@ -178,3 +178,19 @@ git log --oneline --first-parent -8
 & $py scripts/defense/clearance.py
 & $py tests/arm_guard.py
 ~~~
+
+## 阶段 8 · 60 秒离线演示
+
+[上阶段 89281a9](https://github.com/Wilson960213/cs440-motion-retargeting/commit/89281a9)。在 E5 原始输出基础上增加 E6–E8 [60 秒成片](results/defense/extension/showcase.mp4)。0–18 秒看 Xbot 鞋底，18–34 秒看 Soldier 左膝慢放，34–41 秒看六组均值，41–51 秒看不同接触窗口，51–60 秒看手臂胶囊示意。影片使用 24 fps，与实测骨架采样一致。E8 图是正面投影，候选距离在三维中计算。
+
+- [x] 两张小样分别检查第 6、19 帧，随后用 RTX 5070 OptiX、48 采样输出 25 帧 2560×1440。按真实相机投影标出骨点。第 6 帧短腿 Soldier 左膝从硬切的 31.1° 变成拟合后的 56.2°。这是逐帧角度。RMS 比较用整段双膝。
+- [x] 重新打开 release.blend 检查全部 25 帧，两网格最大坐标差 5.96e-8 m。系统缩略图写入失败，不影响已核对的场景与帧。H.264 无声成片为 1080p，完整解码 1440 帧。缓存和可逐帧查看的形态键工程留本机。
+
+~~~powershell
+# 先按阶段 2 重建 $home440\film 的 E5 渲染，并按阶段 5B 建立缓存
+$f2="$home440\film2"
+& $bl -b --factory-startup --python-exit-code 1 -P scripts/defense/studio.py -- "$f2\mesh" $f2 preview release
+& $bl -b --factory-startup --python-exit-code 1 -P scripts/defense/studio.py -- "$f2\mesh" $f2 full release
+& $py scripts/defense/verify_scene.py "$f2\mesh" "$f2\release.blend"
+& $py scripts/defense/showcase.py "$home440\film" $f2
+~~~
