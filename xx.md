@@ -42,12 +42,12 @@ uv pip install --python $mpy mcp-for-blender==2.6.7
 3. **工程风险。** src/io/bpy_loader.py 原 131 行调用缺一个参数，Euler 与旋转向量混用。旧 travel_m 是估计量，L0 也有 12 行非零。旧 demo 的 height_m 记录最高点，Xbot 1.878 m 减 0.368 m 才是当前高度。报告 HTML 硬编码，QA 分配合计 675 s。CI 只覆盖合成路径。
 4. **发布边界。** 新研究数据另存。原始帧、中间网格、环境和来源未确认的新资产不进 Git。VRM 元数据标记 Other，公开发布前需逐项核对使用条件。保留课程归属，组员复核陈述和 AI 使用披露。
 
-## 待办
+## 答辩版本任务清单
 
-- [ ] 同源动作研究、独立测量、实测故障与新测试
-- [ ] 显卡小样、画面检查、可离线播放的对照短片和 Blender 场景
-- [ ] 修复播放与可复现性问题，检查答辩内容、时长、数据一致性
-- [ ] 最终复查、草稿 PR 与可下载文件
+- [x] 同源动作研究、独立测量、实测故障与新测试
+- [x] 显卡小样、画面检查、可离线播放的对照短片和 Blender 场景
+- [x] 修复播放与可复现性问题，检查答辩内容、时长、数据一致性
+- [x] 最终复查、草稿 PR 与可下载文件
 
 ## 阶段 1 · 鞋底滚动修正与跨角色实验 ✅
 
@@ -106,3 +106,26 @@ node tests/playback.mjs
 & $py scripts/serve_web.py
 # 在浏览器打开 http://127.0.0.1:8137/ 后用 Ctrl+C 停止服务
 ```
+
+## 阶段 4 · 现场材料与协作同步 ✅
+
+- [x] 阶段 3 提交 [b7683bc](https://github.com/Wilson960213/cs440-motion-retargeting/commit/b7683bc)。[9e2fdae](https://github.com/Wilson960213/cs440-motion-retargeting/commit/9e2fdae) 更新演示稿与报告。期间 main 新增 4 次提交，已在 [ab26c49](https://github.com/Wilson960213/cs440-motion-retargeting/commit/ab26c49) 将上游 fef27a8 合入本分支，解决 PDF 与 HTML 冲突。沿用协作者的第 6 条 Kovar 引文，保留 13 条文献和相关工作。没有把答辩分支合入 main。
+- [x] 首选 [CS440_Defense.pptx](docs/CS440_Defense.pptx)，12 页均有备注。旧 cs440_final_slides.pptx 保留为构建底稿，旧版第 11 页采样率不适用于答辩。新版第 10 页配合独立的 contact.mp4。已渲染检查页面和第 10 页数据，未在教室 PowerPoint 和投影仪上实测。9 分 10 秒安排包含视频，另有 50 秒缓冲。详见 [答辩手卡](docs/defense_guide.md)。
+- [x] Chrome 临时配置导出 [7 页 A4 报告](docs/cs440_final_report.pdf)，检查版面与表 4。E5 段由 docs/e5_report.py 读 CSV 构建，原 E1–E4 正文保留手写内容。报告致谢已写明 Codex 辅助。需组员按课程规定复核实际分工与披露。
+- [x] 包装检查会读取 PPT 备注、报告页型、均值和降幅、手卡时长，FFmpeg 完整解码确认 480 帧，验证 ZIP 校验码。按相同输入重建时，视频压缩与 GPU 浮点结果可能有细微差异。
+
+```powershell
+# 在仓库根目录，先用阶段 0 的环境变量
+& $py docs/build_report.py
+# 可选，用带 @oai/artifact-tool 的 Codex Node 环境从底稿生成预览，普通电脑直接打开成品即可。
+# RUNTIME_NODE_MODULES 指向该运行时的 node_modules。预览使用纯文本备注，终版另做了格式与布局校验。
+node docs/defense.mjs "$home440\tmp\preview.pptx"
+& $py scripts/defense/package.py "$home440\CS440_Defense.zip"
+git log --oneline --first-parent -8
+```
+
+### 现场前与后续研究 TODO
+
+- [ ] 两位组员在演示电脑彩排一次，确认本地 MP4、投影与实际限时。课程平台提交由组员完成。
+- [ ] 继续研究时优先采集新动作，独立标注脚跟和脚尖接触，扫描 12 mm 带宽与 50 mm 限幅，检查膝部加速度和腾空动作。
+- [ ] 将未覆盖的 VRoid 角色、匹配的第三方蒙皮 FBX 纳入定量评估，单独核对再分发条件。

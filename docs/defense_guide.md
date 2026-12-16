@@ -15,7 +15,7 @@
 | 5 | 0:45 | The original 142 trials use five Xbot clips. We measure penetration, ankle drift, ground distance and pose change. Our new test also uses Soldier and measures points on the sole. |
 | 6 | 0:45 | The ankle score falls sharply because we target the ankle directly. Watch what happens when we change the point we measure. |
 | 7 | 0:40 | A root correction fixes floor height. It leaves the arms alone, so penetration stays nearly unchanged. Zero ground error follows from how we set the height. |
-| 8 | 0:45 | Recovered travel accounts for about 69 percent of the initial reduction in ankle drift relative to baseline. Locking the ankle removes most of the remainder at a small pose cost. |
+| 8 | 0:45 | Recovered travel accounts for a reduction of about 69% in ankle drift relative to baseline. Locking the ankle removes most of the remainder at a small pose cost. |
 | 9 | 0:40 | We varied a constant strength. The response is nearly linear by design. A loose contact threshold can hold a swinging foot. We therefore kept the original threshold for running. |
 | 10 | 1:30 | Use the sequence below, including the video. |
 | 11 | 0:50 | The support detector defines the evaluation window. Nearby vertices share skin weights. Only five running pairs qualify across both rigs. We need independent contact annotations and longer clips before generalizing. |
@@ -29,7 +29,7 @@
 
 **35–65 秒，回到 PPT。** “We keep the same stance windows and estimate how the sole rolls with one set of vertices. The ankle target moves in the opposite direction. We then measure displacement using a separate set of vertices. The left image is one Xbot example. The right numbers average the six walking cases equally.”
 
-**65–90 秒，解释取舍。** “Across 80 support pairs we see a drop from 7.87 to 1.21 millimetres per pair. That is a reduction of 84.6 percent in the mean of six case means. The original ankle score gets worse. We accept that trade-off when the goal is a steadier sole.”
+**65–90 秒，解释取舍。** “Across 80 support pairs we see a drop from 7.87 to 1.21 millimetres per pair. That is a reduction of 84.6% in the mean of six case means. The original ankle score gets worse. We accept that trade-off when the goal is a steadier sole.”
 
 ## 追问准备
 
