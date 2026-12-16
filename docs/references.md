@@ -235,15 +235,30 @@ project. All arXiv IDs verified 2026-12-16.
 6. **半图科技** — independent industry statement that foot sliding, penetration
    and balance are *the* open artifacts in 3D anime animation (our m1/m2/m3).
 
-## 7. Suggested Related Work additions (5 refs, no number changes)
+## 7. Related Work additions — incorporated in the report (2026-12-16)
 
-1. **Kovar 2002** — anchor the foot-lock / foot-skate-cleanup family.
-2. **Ikemoto 2006** — stance detection from velocity/height thresholds.
-3. **SAME 2023** — learned skeleton-agnostic retargeting (contrast with ours).
-4. **MeshRet 2024** — geometry-aware retargeting; anchors the m1 limitation.
-5. **Yamane 2010** — non-humanoid / different-proportion motion transfer.
+Now cited in `docs/cs440_final_report.html` (refs [6]–[11], rebuilt PDF stays 7 pages):
 
-Optional context: UniRig 2025 + Anime-Ready 2026 for the anime-proportion angle.
+1. **Kovar 2002** [6] — anchor the foot-lock / foot-skate-cleanup family.
+2. **Ikemoto 2006** [7] — stance detection from velocity/height thresholds.
+3. **SAME 2023** [10] — learned skeleton-agnostic retargeting (contrast with ours).
+4. **MeshRet 2024** [11] — geometry-aware retargeting; anchors the m1 limitation.
+5. **Yamane 2010** [9] — non-humanoid / different-proportion motion transfer.
+
+Also added in the same edit: UnderPressure 2022 [8] (learned contact detection),
+and the industry contrast sentence cites Kling-MotionControl [12] and
+OmniHuman-1 [13]. Optional context not yet cited: UniRig 2025 [3, already cited] +
+Anime-Ready 2026 for the anime-proportion angle.
+
+**Formal citation forms for the §6c borrow list** (if needed in a later draft):
+- NVIDIA — C. Chung et al. *Audio2Face-3D: Audio-driven realistic facial animation
+  for digital avatars.* arXiv:2508.16401 (2025).
+- Kling Team. *Kling-MotionControl technical report.* arXiv:2603.03160 (2026).
+- G. Lin et al. *OmniHuman-1: Rethinking the scaling-up of one-stage conditioned
+  human animation models.* arXiv:2502.01061 (2025).
+- D. Holden, O. Kanoun. *Learned motion matching.* SIGGRAPH 2020.
+- ByteDance Seed. *Seed3D 2.0.* arXiv:2605.13862 (2026); *DreamCharacter-1*
+  arXiv:2607.07817 (2026); Tencent Hunyuan. *Hunyuan3D Studio* arXiv:2509.12815.
 
 ## 8. Citation notes (verified)
 
