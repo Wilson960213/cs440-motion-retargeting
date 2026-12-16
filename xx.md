@@ -167,3 +167,14 @@ git log --oneline --first-parent -8
 & $py scripts/defense/patches.py
 & $py tests/contact_windows.py
 ~~~
+
+## 阶段 7 · E8 手臂与躯干的近似碰撞
+
+- [x] 从 [E7 95db686](https://github.com/Wilson960213/cs440-motion-retargeting/commit/95db686) 继续。单独在原动作测两个骨架 × 两动作 × 三比例，共 249 帧。取首帧躯干蒙皮到脊椎距离第 90 百分位作为胶囊半径。每帧每侧围绕上臂根部向外尝试旋转，代价为该侧最深骨段重叠毫米数加每度 0.15 mm，保留原姿态候选。手动标为需保留接触的一侧可跳过，已测跳过路径，未实现语义识别。
+- [x] 第一轮 0/3/6/9/12 度，最大手位变化 140.80 mm，故另做保守版本。对前臂和手部权重 >0.5 的皮肤点先测平均胶囊内深度，低于 0.01 mm 跳过该侧。其余在 0/1/2/3/5/8/12 度中排除手位变化超过 40 mm 的解。
+- [x] [保守版](results/defense/extension/arms.csv) 仅修改 132/249 帧，12 组等权骨段深度 31.56 → 30.10 mm，皮肤点平均深度 3.34 → 1.26 mm，平均手移 12.95 mm，最大 39.83 mm。[宽松版](results/defense/extension/arms_wide.csv) 皮肤点平均深度降至 0.89 mm，但平均手移 61.20 mm。两种测量共用同一胶囊，均不能证明网格无穿模。此诊断未并入步行默认流程，仍需评估手臂时序平滑和有意接触。
+
+~~~powershell
+& $py scripts/defense/clearance.py
+& $py tests/arm_guard.py
+~~~
