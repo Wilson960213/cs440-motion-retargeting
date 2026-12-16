@@ -7,6 +7,7 @@ Open the [12-slide deck](docs/CS440_Defense.pptx) with the [9 min 10 s presenter
 For questions, download [CS440_Lab.html](results/defense/extension/CS440_Lab.html) and [showcase.mp4](results/defense/extension/showcase.mp4) to the same directory. Open the HTML offline and step between frames 5 and 6 of short-leg Soldier. The one-minute film shows the soles, knees, contact windows and arm clearance. The [report](docs/cs440_final_report.pdf) gives the full comparisons in Tables 4–7 on pages 6–7.
 
 Independent pre-defense review (commit 08f4767): [review/CS440_Review.md](review/CS440_Review.md), [review/CS440_Window_Check.html](review/CS440_Window_Check.html) and [review/CS440_Review_Evidence.zip](review/CS440_Review_Evidence.zip).
+Asset sources, embedded metadata and local replacement notes: [docs/asset_provenance.md](docs/asset_provenance.md).
 
 ![Short-leg Soldier, frame six. Left knee flexion is 31.1 degrees at hard release and 56.2 degrees with temporal fitting.](results/defense/extension/knee.jpg)
 
@@ -658,4 +659,6 @@ explicit user-perspective view instead of `view_center_camera`.
 
 ## 7. Attribution
 Borrowed assets/code acknowledged per course policy: Mixamo (Adobe), Blender
-Foundation bpy, BVH/FBX motion data, VRoid models. See proposal References [1]–[5].
+Foundation bpy, BVH/FBX motion data, VRoid models. See proposal References [1]–[5]
+and [docs/asset_provenance.md](docs/asset_provenance.md) for per-file metadata and
+what remains unverified.

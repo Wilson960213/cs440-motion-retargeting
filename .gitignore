@@ -24,6 +24,7 @@ results/**/_work/
 results/**/_work_blend/
 results/**/preview_*.png
 results/**/overview_*.png
+results/**/frames/
 
 # ---- Web viewer models ----
 # Copied from assets/rigs/anime/ on launch by start_web_demo.bat (same files).
