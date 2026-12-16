@@ -216,9 +216,10 @@ downloaded into `assets/rigs/real/` and used by the real-model demo.
 
 Xbot and Soldier are Mixamo-standard rigs, so `config/joint_map.json` and the
 retarget maths apply unchanged — the same pipeline that consumes a Mixamo BVH
-now consumes a real GLB directly. VRM (VRoid) files are not usable here: the
-`bpy` pip wheel ships no VRM importer, and VRM→GLB conversion is an extra
-external step, so the GLB route is what the deliverable uses.
+now consumes a real GLB directly. VRoid VRM files are not used for the E1–E4
+metrics path: the `bpy` pip wheel ships no VRM importer, and VRMs use the
+`J_Bip_*` skeleton rather than `mixamorig:*`. They appear only in the visual
+anime showcase (§1c), imported through a `.glb` copy of the VRM.
 
 Two scripts run the real-model comparison end to end:
 
@@ -422,8 +423,9 @@ to 0.0007.
 |---|---|---|---|---|---|
 | m2 sliding | 0.0642 | 0.0483 | 0.0322 | 0.0161 | 0.0002 |
 
-Linear in the requested strength, which is what makes a phase-adaptive strength
-(proposal E3) a meaningful knob rather than an on/off switch.
+Linear in the requested strength by construction — strength slerp-blends the
+correction towards the anchor — so the sweep shows the knob behaves as designed;
+a true phase-adaptive schedule (per-frame strength) is not yet tested.
 
 ### E4 - stance thresholds (walk / chibi)
 

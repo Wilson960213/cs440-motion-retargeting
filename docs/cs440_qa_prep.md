@@ -66,10 +66,13 @@ Speaker notes are embedded in `docs/cs440_final_slides.pptx` (View → Notes / p
   recovered travel are rigid translations of the same pose, so all offsets are
   preserved bit-for-bit. Only the lock (L3) bends the pose: m4 0.0028 =
   0.0008 rad rotation + 0.0020 normalized end-effector shift.
-- **Why VRM/VRoid wasn't used.** The bpy pip wheel ships no VRM importer and
-  VRM→GLB conversion is an external step; the Mixamo-standard GLBs (`Xbot.glb`,
-  `Soldier.glb`) exercise the same `mixamorig:*` skeleton and are real skinned
-  meshes. CesiumMan has its own bone names and was only surveyed.
+- **Why the E1–E4 pipeline uses Mixamo GLBs, not VRoid VRMs.** The bpy pip
+  wheel ships no VRM importer and VRoid VRMs use a different skeleton
+  (`J_Bip_*`), while the metrics pipeline is wired to `mixamorig:*`; the
+  Mixamo-standard GLBs (`Xbot.glb`, `Soldier.glb`) exercise the same
+  `mixamorig:*` skeleton and are real skinned meshes. CesiumMan has its own
+  bone names and was only surveyed. VRoid avatars do appear in the visual
+  anime showcase (§1c of the README), imported via a `.glb` copy of the VRM.
 - **How do you know two demo characters are the same clip?**
   `scripts/verify_pose_match.py` compares 12 bone world positions at frames
   0/9/20: coordinates are rounded to 5 decimals before the difference, and the
