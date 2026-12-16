@@ -1,8 +1,8 @@
 # Real-asset experiment summary (generated)
 
-Source: Xbot.glb - 49k tri, Mixamo rig, 5 real clips. Metrics measured on the deformed skinned mesh.
+Source: Xbot.glb - 49k tri, Mixamo rig, 5 real clips. Joint tracks, an arm capsule test and deformed foot vertices.
 
-## E1 main comparison (mean over 5 clips, 24-62 frames each; m2 over defined clips only)
+## E1 main comparison (17-62 frames per clip, m2 uses 5/4/4 valid clips)
 
 | proportion | method | m2 sliding | m3 grounding (m) | m1 penetration (m) |
 |---|---|---|---|---|
@@ -16,7 +16,7 @@ Source: Xbot.glb - 49k tri, Mixamo rig, 5 real clips. Metrics measured on the de
 | longleg | L1_normalized | 0.1706 | 0.0354 | 0.0257 |
 | longleg | L4_full | 0.0007 | 0.0000 | 0.0257 |
 
-## E2 cumulative ablation (mean over 5 clips x 3 proportions; m2 over defined cells)
+## E2 cumulative ablation (mean over 5 clips x 3 proportions; m2 over 13 defined cells per stage)
 
 | stage | m2 sliding | m3 grounding (m) | m4 fidelity |
 |---|---|---|---|

@@ -300,7 +300,7 @@ text(s, 0.62, 5.55, 7.25, 0.75,
      size=10.5, color=MUTED, line_spacing=1.12)
 picture(s, os.path.join(BR, "preview.png"), 8.12, 1.28, 4.58, 2.90)
 text(s, 8.12, 4.26, 2.2, 0.24, f"naive — floats {DEMO['Xbot']['naive']:.2f} m", size=10.5, color=MUTED)
-text(s, 10.45, 4.26, 2.2, 0.24, "full — grounded", size=10.5, color=MUTED, align=PP_ALIGN.RIGHT)
+text(s, 10.45, 4.26, 2.2, 0.24, "root grounding only", size=10.5, color=MUTED, align=PP_ALIGN.RIGHT)
 text(s, 8.12, 4.60, 4.58, 0.26, "Xbot.glb · chibi (demo) · same clip, same frame",
      size=10, color=MUTED, align=PP_ALIGN.CENTER)
 notes(s, "Mixamo clips assume 7–8 heads and even limb ratios. Anime rigs break those assumptions. "
@@ -370,7 +370,7 @@ for i, (head, tag, items) in enumerate(cols):
     text(s, x, 2.02, 3.86, 3.65, paras, size=10.8, line_spacing=1.12)
 rect(s, 0.62, 5.86, 12.08, 0.62, fill=LIGHT)
 text(s, 0.84, 5.98, 11.7, 0.40,
-     f"Thresholds in config/params.json · proportions in config/proportions.json · {TOTAL_CELLS} runs over 94 configurations · every number measured on the deformed skinned mesh.",
+     f"Thresholds in config/params.json · proportions in config/proportions.json · {TOTAL_CELLS} runs over 94 configurations · joint tracks, capsule overlap and skinned foot vertices.",
      size=11.5, color=INK)
 notes(s, "This is the implementation card. Proportions are done by pose-bone scale, not by editing rest "
          "bones — editing rest heads destroys rigid joint parts. The scale is axis-aware and "
@@ -418,7 +418,7 @@ text(s, 0.62, 6.18, 12.08, 0.50,
      size=10.2, color=MUTED, line_spacing=1.08)
 notes(s, "We evaluate on real rigged GLB assets. Xbot has five real clips and carries E1–E4; Soldier is "
          "the textured demo asset; CesiumMan was surveyed but has its own bone names. All metrics are "
-         "measured from tracked pose matrices and the deformed skin, not bone proxies. m1 is only "
+         "derived from tracked joints, a torso capsule and skinned foot vertices. m1 is only "
          "arm-into-torso, by design; m2 is ankle drift in stance; m3 is the lowest skinned foot vertex; "
          "m4 compares against the naive baseline so freezing cannot win. Six E1 cells are NaN — run has "
          "no consecutive stance pair on chibi/long-leg.")
@@ -439,16 +439,16 @@ for i, (p, a, b, c) in enumerate(rows):
          [{"runs": [{"t": b, "s": 20, "b": True, "c": ACCENT}, {"t": "   " + c, "s": 11.5, "b": True, "c": MUTED}],
            "space_after": 0}])
 text(s, 8.25, 4.58, 4.45, 2.05, [
-    {"t": f"•  Sliding is a property of the clip: the in-place walk drags the stance foot backwards (standard: {E1_STAT['standard']['L0_naive']['m2']:.2f} H).", "s": 10.8, "space_after": 6},
+    {"t": "Standard Xbot scores 0.210 H across five clips. Walk alone scores 0.786 H. The other two means use four clips each.", "s": 10.8, "space_after": 6},
     {"t": "•  L1 adds only a constant root-height shift on the already proportion-scaled rig — m2 is unchanged to the last digit.", "s": 10.8, "space_after": 6},
     {"t": f"•  L4 full removes >{int(SLIDE_CUT)}% on all three proportions (≤ {SLIDE_L4_MAX:.4f} H).", "s": 10.8, "space_after": 6},
 ], size=10.8, line_spacing=1.08)
 text(s, 0.62, 6.25, 7.30, 0.45,
      "Xbot.glb · 5 real clips · mean over defined clips · m2 = summed ankle displacement over consecutive stance pairs / height",
      size=9.8, color=MUTED, line_spacing=1.05)
-notes(s, f"E1 main comparison, five real clips on m1/m3; m2 averages over defined clips (4 for chibi and longleg, since run has no consecutive stance pair). The naive standard rig slides {E1_STAT['standard']['L0_naive']['m2']:.2f} of its "
-         "height because the clip is in place; chibi and longleg differ only by how much ground "
-         "their legs cover. L1 adds only a constant root-height shift on the already scaled rig and "
+notes(s, "Standard walk alone scores 0.786 H. The L0 means cover 5, 4 and 4 clips respectively. "
+         "Walking contributes 22, 8 and 13 support pairs respectively. "
+         "L1 shifts the root vertically and "
          "does nothing to sliding — the numbers are identical. The full pipeline brings every "
          f"proportion to below {SLIDE_L4_MAX:.4f} of height, over {int(SLIDE_CUT)}% reduction.")
 
@@ -513,18 +513,18 @@ text(s, 0.62, 4.76, 5.70, 0.62,
      size=10.8, line_spacing=1.05)
 wv, wh = float(e4_worst_row["velocity_threshold"]), float(e4_worst_row["height_threshold"])
 text(s, 6.60, 4.02, 6.10, 0.70,
-     f"E4 · walk/chibi: the default ({STANCE_V:g}, {STANCE_H:g}) sits just before the cliff — at ({wv:g}, {wh:g}) the gate admits swing frames and m2 jumps to {e4_worst:.4f}.",
+     f"E4 on short-leg Xbot walking. At ({wv:g}, {wh:g}) m2 reaches {e4_worst:.4f} on 22 pairs. The strictest gate scores zero on one pair.",
      size=10.8, line_spacing=1.05)
 rect(s, 0.62, 5.62, 12.08, 0.86, fill=LIGHT)
 text(s, 0.84, 5.74, 11.7, 0.62,
-     f"The threshold is not loosened to “fix” the {CLIP_FRAMES['run']}-frame run clip: E4 shows that loosening the velocity gate pins a foot that is genuinely in the air, raising m2 by two orders of magnitude.",
+     "The peak horizontal reach ratio is 1.0722. Coverage and reach change together. Independent labels are needed to identify false locks.",
      size=11.2, line_spacing=1.06)
 notes(s, "E3 is the lock-strength sweep: sliding falls roughly linearly with the requested strength "
          "because the aim point is ankle.lerp(anchor, strength) — a fraction s of the drift is "
          "corrected by construction; it is a probe, not a claimed algorithm, and a true "
          "phase-adaptive schedule is not yet tested. E4 sweeps stance thresholds: the default sits "
-         "just before a cliff. Up to v=0.008 everything is stable; at 0.016/0.05 the mask admits "
-         "swing frames and the lock pins an airborne foot, m2 jumps to 0.068. That is also why we "
+         "on the chosen grid. At 0.016/0.05 the mask covers 22 pairs and "
+         "m2 rises to 0.068. The strictest gate measures 11.074 mm on the default eight pairs. We "
          "do not loosen the threshold to make the short run clip measurable.")
 
 # ===================================================================== 10 DEMO
@@ -602,7 +602,7 @@ title(s, "Conclusion", 12)
 text(s, 0.62, 1.28, 7.40, 0.30, "WHAT WE BUILT", size=10.5, bold=True, color=MUTED)
 text(s, 0.62, 1.58, 7.40, 0.82,
      "A real-asset retargeting pipeline — mapping → proportions → root motion → foot lock → grounding — "
-     f"with four metrics measured on the deformed skinned mesh and a {TOTAL_CELLS}-run E1–E4 experiment over 94 configurations.",
+     f"with four metrics from joint tracks, a torso capsule and foot vertices and a {TOTAL_CELLS}-run E1–E4 experiment over 94 configurations.",
      size=12.6, line_spacing=1.05)
 # stats row
 stats = [(f">{int(SLIDE_CUT)}%", "stance-foot sliding cut"),

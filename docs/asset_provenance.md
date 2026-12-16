@@ -31,7 +31,7 @@ This inventory lists every third-party asset and vendored library committed to t
 | `CesiumMan.glb` | `generator: COLLADA2GLTF v2.0`, no `copyright` field | Khronos glTF sample assets | see [Khronos model licence](https://github.com/KhronosGroup/glTF-Sample-Assets/blob/main/Models/CesiumMan/LICENSE.md) (CC-BY 4.0); record attribution and modification |
 
 - Do not summarise three.js's code licence as the licence of every bundled model.
-- Used by: `Xbot.glb` is the source for E1–E8 (five clips: walk, run, idle, agree, headShake); the 30 fps grounding demo also uses `Soldier.glb`; `CesiumMan.glb` was inspected only.
+- Used by: `Xbot.glb` is the source for E1–E8 (five clips: walk, run, idle, agree, headShake); E5–E8 and the 30 fps grounding demo also use `Soldier.glb`; `CesiumMan.glb` was inspected only.
 
 ## 4. Vendored web libraries — `assets/web/vendor/`
 
@@ -46,8 +46,8 @@ These are served locally; the viewer needs no CDN at runtime.
 
 For a public copy, replace the restricted files and re-run the checks; nothing else in the pipeline needs to change:
 
-1. **E1–E8 rig.** Replace `assets/rigs/real/Xbot.glb` with a rigged GLB whose skeleton uses the standard `mixamorig:*` names and contains clips named `walk`, `run`, `idle`, `agree`, `headShake`. `src/io/real_asset.py` matches bones by short name; `config/joint_map.json` is only used by the synthetic fallback. Then run `experiments/run_real_experiments.py all` and the tests in `xx.md` stage 0.
-2. **Showcase motion.** Replace `assets/motions/mixamo_glb/*.glb` with animation-only clips you may redistribute, keeping the file names referenced by `scripts/build_anime_demo.py` and `scripts/export_anime_web.py`, or edit those lists. Re-run `python tests/playback.mjs` and `python scripts/export_anime_web.py`.
+1. **E1–E8 rigs.** E5–E8 also need Soldier with walk and run. Reproduce the archived numbers with the original inputs. Replacing either rig requires a new study and regenerated outputs. Replace `assets/rigs/real/Xbot.glb` with a rigged GLB whose skeleton uses the standard `mixamorig:*` names and contains clips named `walk`, `run`, `idle`, `agree`, `headShake`. `src/io/real_asset.py` matches bones by short name; `config/joint_map.json` is only used by the synthetic fallback. Then run `experiments/run_real_experiments.py all` and the tests in `xx.md` stage 0.
+2. **Showcase motion.** Replace `assets/motions/mixamo_glb/*.glb` with animation-only clips you may redistribute, keeping the file names referenced by `scripts/build_anime_demo.py` and `scripts/export_anime_web.py`, or edit those lists. Re-run `python scripts/export_anime_web.py` and then `node tests/playback.mjs`.
 3. **Showcase avatars.** Replace `assets/rigs/anime/AvatarSample_{A,B,C}.vrm` with VRM 0.x models that carry clear terms, keeping the `J_Bip_*` humanoid bone names. Re-run `scripts/build_anime_blend.py`, `scripts/build_anime_demo.py` and the web export.
 4. **Sanity path.** `python tests/smoke_test.py` runs without any external asset, so the baseline can be checked before assets are in place.
 5. Removing files from the latest commit does not erase earlier git history; plan any history rewrite separately and only after the team has decided it is necessary.

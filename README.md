@@ -67,7 +67,7 @@ Related work and the reference library (papers, code, tools, gap map):
 | 4 m4 Motion fidelity (rotation + trajectory) | `src/metrics/evaluate.py::motion_fidelity` | implemented |
 | 4 E1 main comparison (5 motions x 3 proportions x 3 methods) | `experiments/run_experiments.py::run_e1` | implemented |
 | 4 E2 ablation (cumulative stages) | `experiments/run_experiments.py::run_e2` | implemented |
-| 4 E3 exploratory probe (adaptive foot-lock strength) | `experiments/run_experiments.py::run_e3` | implemented |
+| 4 E3 exploratory probe (fixed foot-lock strength per run) | `experiments/run_experiments.py::run_e3` | implemented |
 | 4 E4 sensitivity (stance threshold sweep) | `experiments/run_experiments.py::run_e4` | implemented |
 | 4 Output (per-cell bars, ablation curves, comparison demo) | `experiments/make_figures.py`, `experiments/make_real_figures.py`, `results/` | implemented |
 | 6 go/no-go fallback (procedural stylized rigs) | `src/io/synthetic.py` | implemented |
@@ -75,7 +75,7 @@ Related work and the reference library (papers, code, tools, gap map):
 ### 1b. Real-asset path (rigged GLB, deformed-mesh metrics)
 
 The same proposal sections, re-implemented against a real imported rig instead of
-the synthetic skeleton, so every number is measured on actual skinned geometry:
+the synthetic skeleton, combining joint tracks, arm capsule overlap and deformed vertices:
 
 | Proposal section | Real-asset module |
 |---|---|
@@ -90,7 +90,7 @@ the synthetic skeleton, so every number is measured on actual skinned geometry:
 
 Two rig/motion paths are supported, exactly as the proposal requires:
 * **Real-asset path** — Mixamo-standard rigged GLB (`Xbot.glb`) with five baked
-  clips, imported through `bpy`, retargeted and measured on the deformed mesh.
+  clips, imported through `bpy`, retargeted and measured with joint and mesh data.
   This is now the path that E1–E4 run on.
 * **Fallback path (`--mode synthetic`)** — procedurally generated rigs with varied
   head-body ratios, used if real assets are unavailable (proposal section 6
@@ -248,13 +248,11 @@ downloaded into `assets/rigs/real/` and used by the real-model demo.
 
 | File | Content | Skeleton | Clips | Tris | Licence |
 |---|---|---|---|---|---|
-| `Xbot.glb` | Beta base mesh (mannequin joints) | `mixamorig:*`, 67 bones | 7 incl. `walk`, `run` | 49,112 | MIT (three.js r160 examples) |
-| `Soldier.glb` | Armoured sci-fi soldier, textured | `mixamorig:*`, 49 bones (main skin) | 4 incl. `Walk`, `Run` | 11,186 main body (+190 visor) | MIT (three.js r160 examples) |
+| `Xbot.glb` | Beta base mesh (mannequin joints) | `mixamorig:*`, 67 bones | 7 incl. `walk`, `run` | 49,112 | three.js r160 examples, model licence unconfirmed |
+| `Soldier.glb` | Armoured sci-fi soldier, textured | `mixamorig:*`, 49 bones (main skin) | 4 incl. `Walk`, `Run` | 11,186 main body (+190 visor) | three.js r160 examples, model licence unconfirmed |
 | `CesiumMan.glb` | Khronos sample character | own names, 19 bones | 1 walk | 4,672 | CC-BY 4.0 (Khronos) |
 
-Xbot and Soldier are Mixamo-standard rigs, so `config/joint_map.json` and the
-retarget maths apply unchanged — the same pipeline that consumes a Mixamo BVH
-now consumes a real GLB directly. VRoid VRM files are not used for the E1–E4
+Xbot and Soldier use short Mixamo bone names in the GLB pipeline. The synthetic path uses `config/joint_map.json`. VRoid VRM files are not used for the E1–E4
 metrics path: the `bpy` pip wheel ships no VRM importer, and VRMs use the
 `J_Bip_*` skeleton rather than `mixamorig:*`. They appear only in the visual
 anime showcase (§1c), imported through a `.glb` copy of the VRM.
@@ -378,7 +376,7 @@ results/
   blender_real/soldier/          Soldier run: same layout (textured character)
 ```
 
-## 5.1 Real-asset E1-E4 results (measured on the deformed mesh)
+## 5.1 Real-asset E1-E4 results (measured with joint and mesh data)
 
 Source: `Xbot.glb`, 49,112 tris, Mixamo-standard rig, five real clips
 (`walk` 24f, `run` 17f, `idle` 61f, `agree` 45f, `headShake` 62f). All metrics are
@@ -413,13 +411,10 @@ L0→L1 ablation.
 
 Three things the table actually says:
 
-1. **Sliding is a property of the clip, not of the proportions.** The standard rig
-   slides 0.21 of its height because the Mixamo clip is recorded in place — the
-   support foot runs backwards under the body. Chibi slides 0.084 and long-leg
-   0.171 only because their legs cover a different amount of ground per frame; L1,
-   which adds only a constant root-height shift on the already proportion-scaled
-   target, leaves m2 untouched to the last digit. Nothing here is caused by the
-   target body, which is why root-motion recovery has to come before any foot lock.
+1. **Ankle drift depends on coverage.** The standard L0 mean is 0.2100 H over five clips.
+   Walk alone scores 0.7860 H. The short-leg and long-leg means use four valid clips.
+   The walk masks contain 22, 8 and 13 pairs. Height, mask duration and displacement
+   all vary. L1 only shifts height, so horizontal m2 stays unchanged.
 2. **Grounding is a property of the proportions.** Chibi floats 0.438 m, long-leg
    sinks 0.470 m, standard is already clean at 0.004 m. A single constant root shift
    (L1) gets chibi to 0.068 m and long-leg to 0.035 m. That shift is anthropometric,
@@ -477,9 +472,9 @@ as designed; a true phase-adaptive schedule (per-frame strength) is not yet test
 | m2 sliding at h=0.035 | 0.0000 | 0.0001 | 0.0002 | 0.0003 |
 | m2 sliding at h=0.05 | 0.0000 | 0.0001 | 0.0004 | **0.0679** |
 
-The last cell is the useful one: once the velocity gate is loose enough to admit
-swing frames, the lock pins a foot that is genuinely in the air and m2 rises by two
-orders of magnitude. The default (0.008 / 0.035) sits just before that cliff.
+The loosest gate admits 22 pairs. Its horizontal reach ratio reaches 1.0722.
+The strictest gate scores zero on one pair yet averages 11.074 mm on the default
+eight pairs. Independent contact labels are needed to diagnose any false locks.
 
 ### What is *not* measurable on this asset
 
@@ -488,9 +483,7 @@ stance mask is 0 left / 4 right frames on the chibi target and 2 / 3 on long-leg
 and neither mask contains a consecutive pair, so m2 is undefined for those cells:
 `nan` in `real_e{1,2}.csv`, excluded from the means above, and the per-clip figure
 draws no bar rather than a fake zero. m3 and m1 still report there and show the
-same proportion mismatch as every other clip. Fixing it properly needs sub-frame
-sampling or a longer crop, not a looser threshold — and loosening the threshold is
-exactly what E4 shows would corrupt the metric.
+same proportion mismatch as every other clip. Use longer clips and independently labelled contacts to study this failure.
 
 
 ## 5.2 Real-model demo results (measured, not asserted)

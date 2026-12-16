@@ -67,7 +67,7 @@ Use [the timed bilingual guide](defense_guide.md). On slide 10 switch to [contac
   purpose, not a Blender IK constraint. Stated explicitly in the report and README.
 - **What is new compared with Gleicher 1998 / Popović & Witkin 1999?** Not a new
   IK solver. Contribution: a reproducible real-asset pipeline (bpy), a four-metric
-  protocol on the deformed skinned mesh, a 142-run (94 distinct configurations)
+  protocol using joint tracks, a torso capsule and foot vertices, a 142-run (94 distinct configurations)
   E1–E4 study with a cumulative ablation, and an honest map of what the metrics
   cannot see.
 - **Did you run the proposal's jumping, turning or waving?** No. The controlled
@@ -116,7 +116,6 @@ Use [the timed bilingual guide](defense_guide.md). On slide 10 switch to [contac
   `docs/build_slides.py` rebuilds the E1–E4 base deck (needs `python-pptx` +
   `Pillow`, both in requirements.txt) and `docs/build_report.py` rebuilds the PDF
   (needs Chrome).
-- **Threshold cliff in E4?** With v=0.016, h=0.05 the velocity gate admits swing
-  frames (stance mask grows to 16/13 of 48), the lock pins an airborne foot and
-  m2 jumps to 0.0679 — two orders of magnitude. Default 0.008/0.035 sits just
-  before the cliff. That is why the threshold was not loosened for `run`.
+- **What explains the E4 spike?** The loosest gate includes 22 pairs. The peak horizontal reach ratio is 1.0722. Both coverage and reach change. We lack independent labels to establish false locks.
+- **Is 0.210 H the walk score?** Standard Xbot has a five-clip mean of 0.210 H. Walking alone scores 0.786 H. The other two means cover four clips.
+- **Where does the window effect come from?** Both rules share 71 pairs (5.50 to 0.87 mm). The extra 94 source-only pairs get slightly worse (39.47 to 41.00 mm). Each case has equal weight.

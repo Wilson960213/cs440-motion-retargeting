@@ -1,3 +1,4 @@
+import { prepareSkin } from './clearance.mjs';
 import { duration, sample } from './playback.mjs';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -225,6 +226,7 @@ function bindSkeleton(rec, anim) {
   if (missing.length) console.warn('bones missing in VRM:', missing.join(', '));
   rec.hips = rec.bones['J_Bip_C_Hips'];
   rec.boneNames = anim.bones.slice();
+  rec.minimumY = prepareSkin(rec.vrm.scene, THREE);
   rec.bound = true;
 }
 
@@ -270,17 +272,21 @@ function applyProportions(rec) {
     shoulder: p.arms, upperArm: p.arms, lowerArm: p.arms, hand: 1,
     upperLeg: p.legs, lowerLeg: p.legs, foot: 1, toe: 1,
   };
-  for (const [name, key, parentKey] of PROP_SPEC) {
-    const node = rec.bones[name];
-    if (!node) continue;
-    const base = rec.restScale[name];
-    if (base) node.scale.copy(base); else node.scale.set(1, 1, 1);
-    node.scale.multiplyScalar(T[key] / T[parentKey]);
+  const scene = rec.vrm.scene;
+  scene.position.y = rec.restSceneY ?? 0;
+  for (const [name] of PROP_SPEC) {
+    if (rec.bones[name]) rec.bones[name].scale.copy(rec.restScale[name]);
   }
-  // Lower the root when legs are shortened so the feet stay near the floor.
-  if (rec.vrm && rec.vrm.scene) {
-    const legLen = Math.max(0.25, (rec.restHipsY || 0.93) - 0.09);
-    rec.vrm.scene.position.y = (rec.restSceneY || 0) - (1 - p.legs) * legLen;
+  // The reference may be airborne or inverted. Use skinned surfaces excluding loose hair.
+  if (Object.values(p).every(v=>v===1)) return;
+  const source = rec.minimumY();
+  for (const [name,key,parentKey] of PROP_SPEC) {
+    if (rec.bones[name]) rec.bones[name].scale.multiplyScalar(T[key] / T[parentKey]);
+  }
+  const target = rec.minimumY();
+  if (Number.isFinite(source) && Number.isFinite(target)) {
+    scene.position.y += Math.max(0,source)-target;
+    scene.updateMatrixWorld(true);
   }
 }
 
@@ -431,7 +437,7 @@ function updateClipHud() {
   $('titleEn').textContent = state.clip.en;
   $('titleCn').textContent = state.clip.cn;
   $('titleMeta').textContent =
-    `clip ${state.clipName} · Avatar ${av ? av.letter : ''} ${av ? av.name : ''} · ${state.clip.frames} frames · grounding ON ${state.loop ? "· 0.4s loop blend" : ""}` +
+    `clip ${state.clipName} · Avatar ${av ? av.letter : ''} ${av ? av.name : ''} · ${state.clip.frames} frames · source clearance ${state.loop ? "· 0.4s loop blend" : ""}` +
     (state.preset && state.preset !== 'standard' ? ` · 比例 ${state.preset}` : (state.preset ? '' : ' · 比例自定义'));
   $('tDur').textContent = clipDuration().toFixed(2);
 }
@@ -538,9 +544,7 @@ async function init() {
     await selectAvatar(cat.avatars[0].id);
     await selectClip(cat.clips[0].clip);
     updatePlayLabel();
-    // remember the rest hips height once the VRM is loaded for shadow lift maths
-    const rec = state.loaded[state.avatarId];
-    if (rec && rec.hips) rec.restHipsY = rec.hips.position.y;
+    // Preserve the bind-pose height captured by selectAvatar for every avatar.
     requestAnimationFrame(tick);
   } catch (err) {
     console.error(err);

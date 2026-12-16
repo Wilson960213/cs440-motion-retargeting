@@ -289,3 +289,10 @@ git log --oneline --first-parent -16
 
 - [x] 扩展 `scripts/portfolio/collision_still.py`：支持 `--rig/--motion/--prop/--start/--end`，逐帧与 `review/evidence/surface_check.csv`（权重 >0.5）断言手臂相交面计数。渲出短腿 Soldier 行走第 1–8 帧前后对比序列（如第 1 帧 309→145 面/828→411 对，第 8 帧 192→67 面/520→152 对，全部 25 帧仍有相交）；另渲出短腿 Soldier 跑步第 5 帧干净案例（33→0 面、54→0 对，左右臂 +12°，皮肤深度 3.64→0.71 mm）。
 - [x] `collision_plate.py` 改为读 `collision.json` 与 `arm_frames.csv` 动态生成对比图，新增 `results/portfolio/collision_clean_case.png`；`compose.py` 将片尾穿模章节换为 8 帧序列（每帧 16 个视频帧缓入截出）加 3 秒干净案例缓推，短片现为 19.8 s、593 帧、完整解码通过。`package.py` 纳入干净案例图并验证 593 帧，重出离线包 39 文件。
+
+## 阶段 18 · 12 月 17 日，先验收数据与实时接触
+
+- [x] 重算 E1，图 1 分组为 5/4/4，0.210 H 为五段均值，walk 为 0.786 H。重新生成 E1–E3 图、摘要和 8 页 A4 报告。E4 用 1、8、22 对及峰值可达比 1.0722 说明覆盖和几何限制。已将真实 GLB 匹配、模型来源和旧 demo 竖直跨度分开。
+- [x] 网页每次从原骨骼缩放出发，比较当前姿势缩放前后的蒙皮最低点，保留源高度。长发不作为支撑点。三角色敬礼与侧手翻、三预设和仅改腿长共 2,040 个姿势，误差门限 0.1 mm。Chrome 另测三角色敬礼和侧手翻第 52 帧的标准、Q 版、长腿、恢复标准。A 的侧手翻约 121.79 mm。该测试检查源高度一致性，无法证明所有动作的接触真实性。
+- 复现使用阶段 0 环境。按顺序执行 `python experiments/make_real_figures.py`、`python docs/build_report.py`、`node tests/playback.mjs`、`node tests/web_clearance.mjs`。最后一条可追加临时 CSV 路径。
+- [ ] 正式 PPT、时间线、E9、离线包与 PR 说明在后续阶段验收。旧审查保存历史原文。
