@@ -53,6 +53,22 @@
     <div id="clips" class="clips"></div>
   </section>
 
+  <section class="sec prop">
+    <div class="sec-h"><span>比例</span><em>PROPORTIONS · LIVE</em></div>
+    <div class="chips" id="propPresets">
+      <button class="chip on" data-p="standard">标准</button>
+      <button class="chip" data-p="chibi">Q 版</button>
+      <button class="chip" data-p="longleg">长腿</button>
+    </div>
+    <div class="sliders">
+      <label class="slider-row"><span>腿</span><input id="propLegs" type="range" min="0.5" max="1.5" step="0.01" value="1"><b id="valLegs">1.00</b></label>
+      <label class="slider-row"><span>臂</span><input id="propArms" type="range" min="0.6" max="1.3" step="0.01" value="1"><b id="valArms">1.00</b></label>
+      <label class="slider-row"><span>躯干</span><input id="propTorso" type="range" min="0.55" max="1.3" step="0.01" value="1"><b id="valTorso">1.00</b></label>
+      <label class="slider-row"><span>头</span><input id="propHead" type="range" min="0.72" max="1.9" step="0.01" value="1"><b id="valHead">1.00</b></label>
+    </div>
+    <div class="prop-note">浏览器内骨骼缩放演示（非离线求解）</div>
+  </section>
+
   <section class="player">
     <div class="transport">
       <button id="btnPrev" class="tbtn" title="上一个 (←)">‹</button>

@@ -20,7 +20,35 @@ const state = {
   speed: 1,
   loop: true,
   scrubbing: false,
+  proportions: { legs: 1, arms: 1, torso: 1, head: 1 },
+  preset: 'standard',
 };
+
+const PROP_PRESETS = {
+  standard: { legs: 1, arms: 1, torso: 1, head: 1 },
+  chibi: { legs: 0.5, arms: 0.6, torso: 0.55, head: 1.9 },
+  longleg: { legs: 1.5, arms: 1.28, torso: 0.85, head: 0.72 },
+};
+const PROP_SPEC = [
+  ['J_Bip_C_Hips', 'hips', 'hips'],
+  ['J_Bip_C_Spine', 'spine', 'hips'],
+  ['J_Bip_C_Chest', 'chest', 'spine'],
+  ['J_Bip_C_UpperChest', 'upperChest', 'chest'],
+  ['J_Bip_C_Neck', 'neck', 'upperChest'],
+  ['J_Bip_C_Head', 'head', 'neck'],
+];
+for (const side of ['L', 'R']) {
+  PROP_SPEC.push(
+    [`J_Bip_${side}_Shoulder`, 'shoulder', 'upperChest'],
+    [`J_Bip_${side}_UpperArm`, 'upperArm', 'shoulder'],
+    [`J_Bip_${side}_LowerArm`, 'lowerArm', 'upperArm'],
+    [`J_Bip_${side}_Hand`, 'hand', 'lowerArm'],
+    [`J_Bip_${side}_UpperLeg`, 'upperLeg', 'hips'],
+    [`J_Bip_${side}_LowerLeg`, 'lowerLeg', 'upperLeg'],
+    [`J_Bip_${side}_Foot`, 'foot', 'lowerLeg'],
+    [`J_Bip_${side}_ToeBase`, 'toe', 'foot'],
+  );
+}
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('view');
@@ -162,7 +190,7 @@ function ensureVrm(id) {
           vrm.scene.traverse((o) => { o.frustumCulled = false; });
           vrm.scene.visible = false;
           scene.add(vrm.scene);
-          const rec = { vrm, bones: {}, hips: null, raw: state.animData[id] };
+          const rec = { vrm, bones: {}, hips: null, raw: state.animData[id], restScale: {}, restSceneY: vrm.scene.position.y };
           resolve(rec);
         },
         (ev) => {
@@ -191,6 +219,7 @@ function bindSkeleton(rec, anim) {
     const node = rec.vrm.scene.getObjectByName(name);
     if (!node) missing.push(name);
     rec.bones[name] = node || null;
+    if (node) rec.restScale[name] = node.scale.clone();
   }
   rec.missing = missing;
   if (missing.length) console.warn('bones missing in VRM:', missing.join(', '));
@@ -229,6 +258,52 @@ function applyPose(rec, clip, tSec) {
       hips[h0 + 2] + (hips[h1 + 2] - hips[h0 + 2]) * frac
     );
   }
+}
+
+// ------------------------------------------------------------------ live proportions
+function applyProportions(rec) {
+  if (!rec || !rec.bones) return;
+  const p = state.proportions;
+  const T = {
+    hips: 1,
+    spine: p.torso, chest: p.torso, upperChest: p.torso, neck: p.torso, head: p.head,
+    shoulder: p.arms, upperArm: p.arms, lowerArm: p.arms, hand: 1,
+    upperLeg: p.legs, lowerLeg: p.legs, foot: 1, toe: 1,
+  };
+  for (const [name, key, parentKey] of PROP_SPEC) {
+    const node = rec.bones[name];
+    if (!node) continue;
+    const base = rec.restScale[name];
+    if (base) node.scale.copy(base); else node.scale.set(1, 1, 1);
+    node.scale.multiplyScalar(T[key] / T[parentKey]);
+  }
+  // Lower the root when legs are shortened so the feet stay near the floor.
+  if (rec.vrm && rec.vrm.scene) {
+    const legLen = Math.max(0.25, (rec.restHipsY || 0.93) - 0.09);
+    rec.vrm.scene.position.y = (rec.restSceneY || 0) - (1 - p.legs) * legLen;
+  }
+}
+
+function setProportions(next, preset) {
+  state.proportions = { ...state.proportions, ...next };
+  state.preset = preset || null;
+  syncPropUI();
+  applyProportions(state.loaded[state.avatarId]);
+  if (state.clip) updateClipHud();
+}
+
+function syncPropUI() {
+  const map = { legs: ['propLegs', 'valLegs'], arms: ['propArms', 'valArms'],
+                torso: ['propTorso', 'valTorso'], head: ['propHead', 'valHead'] };
+  for (const k in map) {
+    const [id, vid] = map[k];
+    const input = $(id);
+    const val = $(vid);
+    if (input) input.value = String(state.proportions[k]);
+    if (val) val.textContent = state.proportions[k].toFixed(2);
+  }
+  const box = $('propPresets');
+  if (box) for (const b of box.querySelectorAll('button')) b.classList.toggle('on', b.dataset.p === state.preset);
 }
 
 // ------------------------------------------------------------------ UI
@@ -270,6 +345,24 @@ function buildUI() {
   };
   addGroup('展示动作 · SHOWCASE', featured);
   addGroup('更多动作 · MORE', extra);
+
+  // proportions
+  const propMap = { legs: ['propLegs', 'valLegs'], arms: ['propArms', 'valArms'],
+                     torso: ['propTorso', 'valTorso'], head: ['propHead', 'valHead'] };
+  for (const k in propMap) {
+    const input = $(propMap[k][0]);
+    if (input) input.addEventListener('input', () => {
+      setProportions({ [k]: parseFloat(input.value) }, null);
+    });
+  }
+  const presets = $('propPresets');
+  if (presets) for (const b of presets.querySelectorAll('button')) {
+    b.addEventListener('click', () => {
+      const preset = PROP_PRESETS[b.dataset.p];
+      if (preset) setProportions({ ...preset }, b.dataset.p);
+    });
+  }
+  syncPropUI();
 
   // speed
   for (const b of $('speeds').querySelectorAll('button')) {
@@ -338,7 +431,8 @@ function updateClipHud() {
   $('titleEn').textContent = state.clip.en;
   $('titleCn').textContent = state.clip.cn;
   $('titleMeta').textContent =
-    `clip ${state.clipName} · Avatar ${av ? av.letter : ''} ${av ? av.name : ''} · ${state.clip.frames} frames · grounding ON ${state.loop ? "· 0.4s loop blend" : ""}`;
+    `clip ${state.clipName} · Avatar ${av ? av.letter : ''} ${av ? av.name : ''} · ${state.clip.frames} frames · grounding ON ${state.loop ? "· 0.4s loop blend" : ""}` +
+    (state.preset && state.preset !== 'standard' ? ` · 比例 ${state.preset}` : (state.preset ? '' : ' · 比例自定义'));
   $('tDur').textContent = clipDuration().toFixed(2);
 }
 
@@ -414,6 +508,7 @@ function tick(now) {
       }
     }
     applyPose(rec, state.clip, Math.min(state.time, dur));
+    applyProportions(rec);
     if (rec.vrm && rec.vrm.update) rec.vrm.update(dt);
     $('tCur').textContent = state.time.toFixed(2);
     if (!state.scrubbing) $('scrub').value = String(dur > 0 ? Math.round((state.time / dur) * 1000) : 0);
@@ -453,5 +548,5 @@ async function init() {
   }
 }
 
-window.__app = { state, selectAvatar, selectClip, applyPose, scene, camera, controls };
+window.__app = { state, selectAvatar, selectClip, applyPose, applyProportions, setProportions, scene, camera, controls };
 init();

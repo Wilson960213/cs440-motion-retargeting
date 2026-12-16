@@ -274,3 +274,9 @@ git log --oneline --first-parent -16
 & $py scripts/portfolio/collision_plate.py "$home440\tmp\portfolio"
 & $py scripts/portfolio/compose.py --source "$home440\tmp\portfolio"
 ~~~
+
+## 阶段 15 · 浏览器实时比例滑杆
+
+- [x] `assets/web/index.html` / `style.css` / `app.js` 新增比例面板：标准/Q版/长腿三个预设与腿、臂、躯干、头四个滑杆（0.5–1.9）；对 22 个映射骨按父级累积因子做局部分布缩放（如 Q版：spine 0.55、upperleg 0.5、head 3.4545，对应世界因子 0.55/0.5/1.9）并以 `(1−腿部因子)` 下移根高度保持脚部贴地；手动拖动即变为“比例自定义”。
+- [x] 浏览器实测（Playwright + `serve_web.py`）：默认标准 Salute 画面正常；点击 Q版/长腿/标准预设与手动拖动滑杆均即时生效，骨骼缩放因子与预期一致（head 1.9/0.55、hand 1/0.6、scene.y −0.424 等），无新增控制台错误（仅原有 favicon 404）。
+- [ ] 这是浏览器内骨骼缩放展示，不是浏览器内重跑求解；与离线轴感知 `apply_bone_scale` 在厚度上不同，不进入 E1–E8。

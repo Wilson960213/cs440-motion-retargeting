@@ -169,7 +169,11 @@ scrubbed / orbited in real time in two ways.
 * Features: 3 avatars × 15 clips (11 showcase + Boxing / Gangnam / Guitar /
   Chicken), live play/pause/scrub/speed 0.5–1.5×/loop, orbit + zoom, keyboard
   shortcuts (Space, ←/→), HUD mirroring the film (pill, counter, EN/CN title,
-  progress bar), bright studio gradient floor + contact shadow.
+  progress bar), bright studio gradient floor + contact shadow. A live
+  proportion panel (标准 / Q版 / 长腿 presets plus 腿 / 臂 / 躯干 / 头 sliders,
+  0.5–1.9×) scales the 22 posed bones in the browser with per-bone compensation
+  and a root-height shift; it is a real-time display demo, not the offline
+  solver used for E1–E8.
 * Animation data: `scripts/export_anime_web.py` bakes every (avatar × clip)
   with the Blender `bpy` pipeline and writes `assets/web/data/anim_<Avatar>.json`
   — per-frame local quaternions for the 22 mapped bones + hips local translation,
