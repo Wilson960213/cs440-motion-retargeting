@@ -1,7 +1,8 @@
 # CS440 Final Project — course requirements and how this repo maps to them
 
-Source: `final_project_grade_policy_CG-(EX1)_261017.pdf` (CS440 Moodle, 2026-10-17)
-and the Moodle announcement "Schedule for the final project presentation" (2026-12-10).
+Source: `final_project_grade_policy_CG-(EX1)_261017.pdf` (CS440 Moodle, 2026-10-17),
+the Moodle announcement "Final report submission" (2026-12-14) and "Schedule for the
+final project presentation" (2026-12-10).
 The original policy PDF is course material and is not redistributed here; this file is
 a working summary for the repo.
 
@@ -34,6 +35,25 @@ in the submitted proposal (`docs/cs440_project_proposal.pdf`).
 
 Policy notes: open-source code is allowed in all options with proper acknowledgement of
 the source; the team is Group 23 (2 members, instructor-approved — see proposal).
+
+**Submission channel (final report, from the 2026-12-14 announcement):**
+Dropbox request link https://www.dropbox.com/request/v0dlruxkx093770hkc6o —
+slides + A4-page document (+ optional demo video), **one single set of files per
+group**, uploaded by a group member after the presentation (the upload page asks
+for name + email).
+
+## Presentation (Evaluation 2)
+
+- **When/where:** last two sessions, Dec 17–18. Our slot is **Day 2 (Dec 18)
+  15:30–18:20, room N319, Group 23, order 19** — 7th of 10 groups on Day 2.
+- **Length:** not stated in the policy or announcements. Day 2 has 10 groups in
+  170 min → about **17 min per group on average** (incl. Q&A). Our own rehearsal
+  target: 10 min talk + Q&A (`docs/cs440_qa_prep.md`).
+- **Content:** the report must have introduction, related work, methods, results
+  and discussion; the 12-slide deck follows that order and has speaker notes on
+  every slide.
+- Evaluated per team (Presentation = 10 % of the course, inside the 40 % final
+  project).
 
 ## Deliverables in this repo
 
