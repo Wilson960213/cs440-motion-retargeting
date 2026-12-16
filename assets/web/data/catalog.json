@@ -1,0 +1,118 @@
+{
+  "avatars": [
+    {
+      "id": "AvatarSample_A",
+      "name": "Runa",
+      "cn": "白衣运动少女",
+      "letter": "A",
+      "vrm": "models/AvatarSample_A.vrm"
+    },
+    {
+      "id": "AvatarSample_B",
+      "name": "Mio",
+      "cn": "紫发少女",
+      "letter": "B",
+      "vrm": "models/AvatarSample_B.vrm"
+    },
+    {
+      "id": "AvatarSample_C",
+      "name": "Kai",
+      "cn": "黑夹克少年",
+      "letter": "C",
+      "vrm": "models/AvatarSample_C.vrm"
+    }
+  ],
+  "clips": [
+    {
+      "clip": "Salute",
+      "en": "SALUTE",
+      "cn": "敬礼",
+      "featured": true
+    },
+    {
+      "clip": "Cartwheel",
+      "en": "CARTWHEEL",
+      "cn": "侧手翻",
+      "featured": true
+    },
+    {
+      "clip": "Combo_Punch",
+      "en": "COMBO PUNCH",
+      "cn": "连击拳",
+      "featured": true
+    },
+    {
+      "clip": "Backflip",
+      "en": "BACKFLIP",
+      "cn": "后空翻",
+      "featured": true
+    },
+    {
+      "clip": "Drop_Kick",
+      "en": "DROP KICK",
+      "cn": "腾空飞踢",
+      "featured": true
+    },
+    {
+      "clip": "Macarena_Dance",
+      "en": "MACARENA",
+      "cn": "玛卡瑞纳",
+      "featured": true
+    },
+    {
+      "clip": "Breakdance_Footwork_3",
+      "en": "FOOTWORK",
+      "cn": "地板步法",
+      "featured": true
+    },
+    {
+      "clip": "Salsa_Dancing",
+      "en": "SALSA",
+      "cn": "萨尔萨",
+      "featured": true
+    },
+    {
+      "clip": "Breakdance_Uprock",
+      "en": "BBOY UPROCK",
+      "cn": "街舞对决",
+      "featured": true
+    },
+    {
+      "clip": "Capoeira",
+      "en": "CAPOEIRA",
+      "cn": "卡波耶拉",
+      "featured": true
+    },
+    {
+      "clip": "Cheering",
+      "en": "CHEERING",
+      "cn": "应援",
+      "featured": true
+    },
+    {
+      "clip": "Boxing",
+      "en": "BOXING",
+      "cn": "拳击",
+      "featured": false
+    },
+    {
+      "clip": "Gangnam_Style",
+      "en": "GANGNAM STYLE",
+      "cn": "江南风格",
+      "featured": false
+    },
+    {
+      "clip": "Guitar_Playing",
+      "en": "GUITAR",
+      "cn": "弹吉他",
+      "featured": false
+    },
+    {
+      "clip": "Chicken_Dance",
+      "en": "CHICKEN DANCE",
+      "cn": "小鸡舞",
+      "featured": false
+    }
+  ],
+  "fps": 30.0
+}

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Anime Motion Retargeting · Mixamo → VRoid 实时演示</title>
+<link rel="stylesheet" href="./style.css" />
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three.module.min.js",
+    "three/addons/": "./vendor/",
+    "three-vrm": "./vendor/three-vrm.module.min.js"
+  }
+}
+</script>
+</head>
+<body>
+<canvas id="view"></canvas>
+
+<!-- overlay titles (like the rendered film) -->
+<div id="hud">
+  <div class="hud-top">
+    <div class="pill"><span class="dot"></span>CS440 · MOTION RETARGETING · MIXAMO → VROID</div>
+    <div class="counter"><b id="clipIdx">01</b><span> / <i id="clipTotal">11</i></span></div>
+  </div>
+  <div class="hud-title">
+    <div class="title-row">
+      <div class="title-en" id="titleEn">SALUTE</div>
+      <div class="title-cn" id="titleCn">敬礼</div>
+    </div>
+    <div class="title-rule"></div>
+    <div class="title-meta" id="titleMeta">clip Salute · Avatar C · 85 frames · contact-aware grounding ON</div>
+  </div>
+  <div class="hud-progress"><div id="progFill"></div></div>
+</div>
+
+<!-- right-side control panel -->
+<aside id="panel">
+  <header class="brand">
+    <div class="brand-kicker">CS440 · GROUP 23</div>
+    <div class="brand-title">Anime Motion Lab</div>
+    <div class="brand-sub">VRoid × Mixamo 实时动作重定向</div>
+  </header>
+
+  <section class="sec">
+    <div class="sec-h"><span>角色</span><em>AVATARS</em></div>
+    <div id="avatars" class="avatars"></div>
+  </section>
+
+  <section class="sec grow">
+    <div class="sec-h"><span>动作</span><em>CLIPS</em></div>
+    <div id="clips" class="clips"></div>
+  </section>
+
+  <section class="player">
+    <div class="transport">
+      <button id="btnPrev" class="tbtn" title="上一个 (←)">‹</button>
+      <button id="btnPlay" class="tbtn main" title="播放 / 暂停 (空格)">❚❚</button>
+      <button id="btnNext" class="tbtn" title="下一个 (→)">›</button>
+      <div class="time"><b id="tCur">0.00</b> / <span id="tDur">0.00</span></div>
+    </div>
+    <input id="scrub" type="range" min="0" max="1000" value="0" step="1" />
+    <div class="row2">
+      <div class="seg" id="speeds">
+        <button data-s="0.5">0.5×</button>
+        <button data-s="1" class="on">1×</button>
+        <button data-s="1.5">1.5×</button>
+      </div>
+      <button id="btnLoop" class="chip on" title="循环播放">↻ 循环</button>
+    </div>
+  </section>
+
+  <footer class="hint">拖拽旋转 · 滚轮缩放 · 空格 播放/暂停 · ←/→ 切换动作</footer>
+</aside>
+
+<!-- loading overlay -->
+<div id="loading">
+  <div class="load-card">
+    <div class="spinner"></div>
+    <div class="load-text" id="loadText">正在加载角色模型…</div>
+    <div class="load-bar"><div id="loadFill"></div></div>
+  </div>
+</div>
+
+<script type="module" src="./app.js"></script>
+</body>
+</html>

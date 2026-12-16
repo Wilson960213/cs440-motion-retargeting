@@ -19,6 +19,15 @@ tools/
 # the raw PNG frames they were built from are not.
 results/**/seq/
 results/**/seq_annot/
+results/**/_final_frames/
+results/**/_work/
+results/**/_work_blend/
+results/**/preview_*.png
+results/**/overview_*.png
+
+# ---- Web viewer models ----
+# Copied from assets/rigs/anime/ on launch by start_web_demo.bat (same files).
+assets/web/models/
 
 # ---- Scratch ----
 .cache/

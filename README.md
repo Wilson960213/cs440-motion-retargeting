@@ -62,6 +62,102 @@ Two rig/motion paths are supported, exactly as the proposal requires:
   head-body ratios, used if real assets are unavailable (proposal section 6
   go/no-go fallback). Kept as the smoke-test path.
 
+### 1c. Anime-avatar showcase (VRoid VRM 0.x + Mixamo animation-only GLB clips)
+
+`results/blender_anime/anime_demo.mp4` is the visual showcase: 11 Mixamo clips
+driven on three VRoid Studio sample avatars (AvatarSample_A/B/C, textured MToon
+materials) in a bright studio, 1280x720 @ 30 fps, ~35 s.
+
+| Stage | Module |
+|---|---|
+| read animation-only Mixamo GLB (no skin: 66 nodes, 22 mapped bones) | `src/io/mixamo_glb.py::MixamoClip` |
+| per-bone world-space rotation deltas (glTF Y-up -> Blender Z-up, 180° yaw) | `MixamoClip.frames` |
+| import VRoid `.vrm` (via a `.glb` copy), collect skinned meshes | `src/io/anime_rig.py::import_vroid` |
+| pose transfer onto `J_Bip_*` bones via local bases computed from world deltas | `src/io/anime_rig.py::AnimeRig.apply` |
+| hips travel scaled by leg-length ratio `leg_vrm / leg_clip` | `MixamoClip.leg_len`, `leg_length()` |
+| contact-aware grounding: `-foot_min_z` on contact frames, interpolated across airborne gaps | `src/io/anime_rig.py::contact_offsets` |
+| 1280x720 frames, per-clip framing from mesh bounds, animatable blob shadow | `scripts/build_anime_demo.py` |
+| title cards / labels / progress bar -> mp4 + contact sheet | `scripts/compose_anime_demo.py` |
+
+Run (single process — concurrent EEVEE instances fight over one GPU and get
+~9x slower in total):
+```
+.venv\Scripts\python.exe scripts\build_anime_demo.py      # 881 frames, ~1.5 s/frame
+.venv\Scripts\python.exe scripts\compose_anime_demo.py    # anime_demo.mp4 + anime_contact_sheet.png
+```
+Env: `ONLY=Backflip,Salute` renders a subset; `PREVIEW=1` renders 3 stills per clip.
+
+Asset notes (check before adding clips):
+* `assets/motions/mixamo_glb/` holds 18 curated animation-only GLBs from the
+  `deevid-mixamo-assets` collection (66 nodes, no mesh/skin — Blender's glTF
+  importer would only make loose Empties, hence the custom reader).
+* Upstream `Jumping_Jacks.glb` has broken FK (feet float 1.5 m, body ends lying
+  on the floor) and `Robot_Hip_Hop_Dance.glb` is byte-identical to `Boxing.glb`;
+  both were removed. `Roundhouse_Kick.glb` starts lying on the ground, dropped too.
+* VRoid VRM 0.x faces -Z in glTF (+Y in Blender), Mixamo faces +Z (-Y in
+  Blender), hence the 180° yaw conjugation in `MixamoClip`. Both rigs rest in a
+  T-pose, so world deltas transfer without per-bone roll fixups.
+* VRM materials import as MToon-converted emission/transparent nodes, so the
+  avatars are effectively unlit; floor is lit, backdrop is an emission gradient.
+
+### 1d. Real-time playback: interactive Blender scene + browser viewer
+
+The film above is rendered offline, but the same retargeted motion can be
+scrubbed / orbited in real time in two ways.
+
+**A. Blender scene** — `results/blender_anime/anime_showcase.blend` (21 MB, 881-frame timeline at 30 fps)
+* Built by `scripts/build_anime_blend.py` from the same pipeline as the film:
+  one baked Action per avatar armature (22 bone quats + hips location + root
+  location per frame), per-clip visibility via `hide_viewport` / `hide_render`
+  keyed with constant interpolation, per-clip camera cuts, and per-frame blob
+  shadow (location / scale / `BLOB_A` alpha).
+* Launch: double-click `open_anime_demo.bat` → bundled Blender GUI opens in
+  camera view with material preview, overlays off, playback loops automatically
+  (`scripts/anime_view.py`). Space = play/pause, drag timeline to scrub, numpad 0
+  toggles camera view. Opening the `.blend` directly also works (press Space).
+* Implementation traps (cost real debugging time):
+  * *two-phase build*: once an armature owns an Action, `view_layer.update()`
+    evaluates that Action and corrupts any manual pose measurement → measure all
+    clips first (no actions), write keyframes second.
+  * *hips pose-bone location must be keyed too*: keying only bone rotations and
+    object location drops the clip's pelvis bob/jump displacement (~9 cm off on
+    Salute, ground contact lost).
+  * *GENERATED blob texture* does not survive `.blend` reload → write it to
+    `results/blender_anime/_blob_tex.png`, load + `pack()`, re-link the node.
+  * *Blender 5.x layered Actions* have no `Action.fcurves`; iterate
+    `action.layers[*].strips[*].channelbags[*].fcurves` instead.
+
+**B. Browser (WebGL) viewer** — `assets/web/` (self-contained, served over localhost)
+* `start_web_demo.bat` starts a local static server on `http://127.0.0.1:8137/`
+  and opens the page. (`file://` will not work: ES modules + fetch need HTTP.)
+* Stack: three.js 0.170 (local copy in `assets/web/vendor/`) + `@pixiv/three-vrm`
+  3.6.1 (MToon materials, spring bones), plus OrbitControls. No CDN needed at runtime.
+* Features: 3 avatars × 15 clips (11 showcase + Boxing / Gangnam / Guitar /
+  Chicken), live play/pause/scrub/speed 0.5–1.5×/loop, orbit + zoom, keyboard
+  shortcuts (Space, ←/→), HUD mirroring the film (pill, counter, EN/CN title,
+  progress bar), bright studio gradient floor + contact shadow.
+* Animation data: `scripts/export_anime_web.py` bakes every (avatar × clip)
+  with the Blender `bpy` pipeline and writes `assets/web/data/anim_<Avatar>.json`
+  — per-frame local quaternions for the 22 mapped bones + hips local translation,
+  already in **glTF model space** (`float32` arrays, base64). Export converts
+  Blender armature-space pose deltas with `Rx(-90)`, derives posed globals from
+  the raw VRM rest globals and stores `parent^-1 * bone` local rotations.
+  In-place root + grounding z are baked in, so the character stays on its mark.
+* Browser traps:
+  * `vrm.update()` calls three-vrm's humanoid update which resets raw humanoid
+    bones to rest every frame (T-pose even though our quats are written) → set
+    `vrm.humanoid.autoUpdateHumanBones = false` before driving raw bones.
+  * In the Blender scene the hips pose-bone location carries the pelvis bob /
+    jump displacement; it has to be keyed alongside the 22 bone quaternions
+    (the glTF export instead reads the posed hips head position directly).
+  * `THREE.GLTFLoader` addons expect `../utils/BufferGeometryUtils.js`, so keep
+    `vendor/loaders/GLTFLoader.js`, `vendor/utils/BufferGeometryUtils.js`,
+    `vendor/controls/OrbitControls.js` in that relative layout; import map maps
+    `three`, `three/addons/` and `three-vrm`.
+
+`assets/web/models/*.vrm` are hard links to `assets/rigs/anime/*.vrm` (no extra
+disk space); `assets/web/data/` is ~1.9 MB total.
+
 ---
 
 ## 2. Environment (all on D drive)
