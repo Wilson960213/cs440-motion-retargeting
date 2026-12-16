@@ -1,0 +1,50 @@
+# CS440 Final Project — course requirements and how this repo maps to them
+
+Source: `final_project_grade_policy_CG-(EX1)_261017.pdf` (CS440 Moodle, 2026-10-17)
+and the Moodle announcement "Schedule for the final project presentation" (2026-12-10).
+The original policy PDF is course material and is not redistributed here; this file is
+a working summary for the repo.
+
+## Grading
+
+Final Project = **40 %** of the course, split as:
+
+| Component | Weight |
+|---|---|
+| Implementation | 15 % |
+| Writing | 15 % |
+| Presentation | 10 % |
+
+## Project options (policy)
+
+1. Implementation and experimental validation of an existing CG system / algorithm
+2. Novel application and implementation of an existing CG system / algorithm
+3. Creating a novel CG model / algorithm
+
+This project takes **option 2** (novel application + experimental validation), as stated
+in the submitted proposal (`docs/cs440_project_proposal.pdf`).
+
+## Checkpoints and deadlines
+
+| Item | Requirement | Deadline | Where it lives |
+|---|---|---|---|
+| Submission 1 — 1st checkpoint | Proposal: two-page brief report or 5-min video | 2026-11-30 23:59 UTC+8 | `docs/cs440_project_proposal.pdf` / `.md` |
+| Submission 2 — final report | Slides + A4-page document (+ optional demo video), sections: introduction, related work, methods, results, discussion | 2026-12-20 23:59 UTC+8 | `docs/cs440_final_slides.pptx`, `docs/cs440_final_report.pdf`, demo videos under `results/` |
+| Submission 2 — presentation | Final project presentation, last two sessions (Dec 17–18) | our slot: **Day 2 (Dec 18), 15:30–18:20, room N319, Group 23, order 19** | `docs/cs440_final_slides.pptx`, `docs/cs440_qa_prep.md` |
+
+Policy notes: open-source code is allowed in all options with proper acknowledgement of
+the source; the team is Group 23 (2 members, instructor-approved — see proposal).
+
+## Deliverables in this repo
+
+| Deliverable | Path |
+|---|---|
+| Final slides (12 slides, speaker notes on every slide) | `docs/cs440_final_slides.pptx` |
+| Final report (A4, 7 pages) + HTML source | `docs/cs440_final_report.pdf`, `docs/cs440_final_report.html` |
+| Report / slide builders | `docs/build_report.py`, `docs/build_slides.py` |
+| Presentation runbook and Q&A prep | `docs/cs440_qa_prep.md` |
+| Submitted proposal (checkpoint 1) | `docs/cs440_project_proposal.pdf`, `docs/cs440_project_proposal.md` |
+| Demo videos | `results/blender_anime/anime_demo.mp4`, `results/blender_real/xbot/real_demo.mp4`, `results/blender_real/soldier/real_demo.mp4` |
+| Code | `src/`, `experiments/`, `scripts/`, `config/`, `tests/` |
+| Results (CSVs, figures) | `results/csv/`, `results/figures/` |
+| Framework overview (proposal → module map, environment, running, results layout) | `README.md` |

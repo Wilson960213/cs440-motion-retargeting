@@ -15,6 +15,10 @@ deck (reads the CSVs / metrics.json / GLBs directly; needs `python-pptx` and
 (headless Chrome). Demo video: `results/blender_real/xbot/real_demo.mp4` and
 `results/blender_real/soldier/real_demo.mp4`.
 
+Course requirements (grading weights, deadlines, presentation slot) and the
+requirement-to-deliverable map: `docs/course_requirements.md`. The submitted
+checkpoint-1 proposal is in `docs/cs440_project_proposal.pdf` (source: `.md`).
+
 ---
 
 ## 1. Proposal → module map
