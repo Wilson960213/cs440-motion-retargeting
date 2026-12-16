@@ -186,7 +186,7 @@ def apply_foot_lock(ch: Character, targets: dict[str, tuple], strength: float = 
     ``strength`` is the fraction of the drift that is corrected: the aim point is
     the linear interpolation between the ankle where the clip put it and the anchor,
     so 0 leaves the pose untouched, 0.5 halves the drift and 1 pins it.  Expressing
-    the phase-adaptive strength this way (E3) keeps the response monotone, which a
+    the constant strength for each E3 run this way keeps the response monotone, which a
     rotation blend inside the solver does not.
 
     Rotating the shin also drags the foot with it, so the sole would tilt by exactly
@@ -306,6 +306,14 @@ def run_cell(glb: str, clip: str, prop_key: str, props: dict, level: str,
             for row, v in zip(anchor_offsets, fit_offsets(xy, mask, roll, **fit), strict=True):
                 row[side] = v
     last_lock = {}
+    lift = None
+    if "source_clearance" in params:
+        if level != "L4_full":
+            raise ValueError("Source clearance requires L4")
+        from .flight import envelope
+        lift = envelope(**params["source_clearance"])
+        if len(lift) != len(frames):
+            raise ValueError("Source and target must share a frame timeline")
 
     # ---------------- pass 2: corrected ----------------
     tracked = []
@@ -367,7 +375,9 @@ def run_cell(glb: str, clip: str, prop_key: str, props: dict, level: str,
             anchors = {"Left": None, "Right": None}
 
         if level == "L4_full":
-            ch.ctrl.location.z = -ch.stats()["foot_min_z"]
+            target_z = 0.0 if lift is None else float(lift[i])
+            trace_row["clearance_m"] = target_z
+            ch.ctrl.location.z = target_z - ch.stats()["foot_min_z"]
             bpy.context.view_layer.update()
 
         st = ch.stats()

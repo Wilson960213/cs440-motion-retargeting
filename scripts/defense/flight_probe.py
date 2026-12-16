@@ -3,14 +3,14 @@
 Runs the recorded pipeline on the two rigged characters already in the repository
 (Xbot.glb and Soldier.glb, standard proportions, walk and run) and compares
 L0_naive (raw), L2_rootmotion (root travel) and L4_full (contact/ground lock).
-Walk has support frames; the 17-frame run clips contain airborne frames where the
+Walk has support frames; the 17-frame run clips contain candidate high frames where the
 lowest foot vertex is above the ground in the uncorrected clip.
 
 Records per cell: grounding residual on detected stance frames, retained lowest-foot
-height on airborne frames of the raw clip, and wrist position relative to the hips
+height on candidate high frames of the raw clip, and wrist position relative to the hips
 against the raw pose (the leg pipeline should not move the arms).
 
-Limitations: no independent contact labels; run airborne frames are defined only as
+Limitations: no independent contact labels; run candidate high frames are defined only as
 raw lowest foot vertex > 5 mm; Soldier/Xbot licence metadata is not stated in the
 files (see docs/asset_provenance.md). Output is an exploratory probe, not part of
 E1-E8 or the formal report.

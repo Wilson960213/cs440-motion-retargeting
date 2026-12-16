@@ -202,10 +202,27 @@ def main():
     p.add_argument('--source', required=True)
     p.add_argument('--out', default=str(ROOT / 'results/portfolio/portfolio_demo.mp4'))
     p.add_argument('--poster-dir', default=str(ROOT / 'results/portfolio'))
-    p.add_argument('--collision', default=str(ROOT / 'results/portfolio/collision_highlight.png'))
     p.add_argument('--clean-plate', default=str(ROOT / 'results/portfolio/collision_clean_case.png'))
     args = p.parse_args()
     source = Path(args.source)
+    # Reject stale single-frame builds before starting FFmpeg.
+    seq_dir = source / 'collision_seq'
+    seq_json = seq_dir / 'collision_sequence.json'
+    clean = Path(args.clean_plate)
+    if not seq_json.is_file() or not clean.is_file():
+        raise FileNotFoundError('Need walk sequence and clean plate. Run scripts/portfolio/rebuild.ps1')
+    rows = json.loads(seq_json.read_text(encoding='utf8'))
+    if [(r['rig'],r['motion'],r['proportion'],r['frame']) for r in rows] != [
+        ('Soldier','walk','chibi',i) for i in range(1,9)]:
+        raise ValueError('Expected short-leg Soldier walk frames 1 through 8')
+    for idx in range(1,9):
+        for label in ('before','after'):
+            with Image.open(seq_dir/f'{label}_{idx:02d}.png') as still:
+                still.verify()
+    for meta,expected in zip(CLIPS,(85,121,85),strict=True):
+        poses=json.loads((source/(meta['key']+'.json')).read_text(encoding='utf8'))
+        if len(poses)!=expected or len(list((source/meta['key']/'frames').glob('f_*.png')))!=expected:
+            raise ValueError('Unexpected chapter length for '+meta['key'])
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     poster_dir = Path(args.poster_dir)
@@ -242,33 +259,14 @@ def main():
             emit(comp)
         print('clip', meta['key'], len(files), 'frames')
     # Short mesh-check chapters: 8-frame sequence, then the clean-frame example.
-    seq_dir = source / 'collision_seq'
-    seq_json = seq_dir / 'collision_sequence.json'
-    if seq_json.exists():
-        rows = json.loads(seq_json.read_text(encoding='utf8'))
-        hold = 16
-        for idx, row in enumerate(rows):
-            plate = collision_frame_plate(seq_dir, row, idx, len(rows))
-            for j in range(hold):
-                fade = min(1.0, (j + 1) / 4, (hold - j) / 4)
-                frame = Image.eval(plate, lambda v: int(v * fade)) if fade < 1 else plate
-                emit(frame)
-        print('clip collision_seq', len(rows) * hold, 'frames')
-    elif Path(args.collision).exists():
-        plate = Image.open(args.collision).convert('RGB')
-        total = 90
-        for i in range(total):
-            t = i / (total - 1)
-            zoom = 1.0 + 0.035 * t
-            w, h = int(W / zoom), int(H / zoom)
-            x0, y0 = (W - w) // 2, (H - h) // 2
-            frame = plate.crop((x0, y0, x0 + w, y0 + h)).resize((W, H), Image.LANCZOS)
-            fade = min(1.0, (i + 1) / 8, (total - i) / 8)
-            if fade < 1:
-                frame = Image.eval(frame, lambda v: int(v * fade))
-            emit(frame)
-        print('clip collision', total, 'frames')
-    clean = Path(args.clean_plate)
+    hold = 16
+    for idx, row in enumerate(rows):
+        plate = collision_frame_plate(seq_dir, row, idx, len(rows))
+        for j in range(hold):
+            k = hold*idx + j
+            fade = min(1.0, (k + 1) / 4, (len(rows)*hold - k) / 4)
+            emit(Image.eval(plate, lambda v: int(v*fade)) if fade < 1 else plate)
+    print('clip collision_seq', len(rows) * hold, 'frames')
     if clean.exists():
         plate = Image.open(clean).convert('RGB')
         total = 90
@@ -291,6 +289,7 @@ def main():
                         'CS440 · Group 23 · Wang Ruifan 1230027498 · Luo Weicheng 1230024266'))
     proc.stdin.close()
     assert proc.wait() == 0
+    assert frames_written == 593
     print('WROTE', out, frames_written, 'frames', out.stat().st_size, 'bytes')
 
 

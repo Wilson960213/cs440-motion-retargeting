@@ -60,7 +60,7 @@ def section():
 <h3>5.7 E7. How much does the choice of contact frames matter?</h3>
 <p>To test sensitivity to the contact heuristic [7, 8], we select the rear and front 35% of each foot along the bind-pose ankle-to-toe axis. The floor is the tenth percentile over time of the lowest point across these four regions. On the standard rig a foot qualifies when either region lies within the specified band above that floor. We transfer the resulting frame pairs to all three proportions of that rig. Only the scoring windows change. We reuse the target poses and 12 mm sole measure.</p>
 {y}
-<div class="tablecap"><b>Table 6.</b> Sole drift in mm per pair, six equal-weight walking cases. At 20 mm we reuse 55 source pairs across three proportions. The drop from fixed to rolling is 5.8% here versus 84.6% on the original detection windows. Neither timing rule supplies independent labels.</div>
+<div class="tablecap"><b>Table 6.</b> Sole drift in mm per pair, six equal-weight walking cases. At 20 mm we reuse 55 source pairs across three proportions. The drop from fixed to rolling is 5.8% here versus 84.6% on the original detection windows. The 71 shared pairs improved from 5.50 to 0.87 mm. The 94 source-only pairs worsened from 39.47 to 41.00 mm. Both timings are proxies.</div>
 <h3>5.8 E8. How far should we move the hands?</h3>
 <p>We test 249 frames from two rigs, two clips and three proportions. We score each outward upper-arm turn by peak arm-chain depth in the torso capsule plus 0.15 mm per degree. The wide search tries 0° to 12° in 3° steps. The guarded search tries 0°, 1°, 2°, 3°, 5°, 8° and 12°. It skips sides with mean skin depth below 0.01 mm and rejects hand shifts over 40 mm.</p>
 {z}

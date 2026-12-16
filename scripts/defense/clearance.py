@@ -45,7 +45,7 @@ def surface_depth(ch, subset, radius):
     return 1000*np.maximum(0.,radius-distance).mean()
 
 
-def adjust(ch, side, radius, protected=False, cap=None):
+def adjust(ch, side, radius, protected=False, cap=None, choices=None):
     """Search up to 12 degrees outward. Optional authored contacts bypass all edits."""
     if protected:
         return 0
@@ -62,7 +62,7 @@ def adjust(ch, side, radius, protected=False, cap=None):
         return 0
     axis=(ch.arm.matrix_world.to_3x3().inverted()@axis).normalized()
     best,angle,rotation=start,0,initial
-    for deg in ((3,6,9,12) if cap is None else (1,2,3,5,8,12)):
+    for deg in (choices if choices is not None else ((3,6,9,12) if cap is None else (1,2,3,5,8,12))):
         bone.rotation_quaternion=initial
         bpy.context.view_layer.update()
         _rotate_bone(bone,Quaternion(axis,np.deg2rad(deg)))

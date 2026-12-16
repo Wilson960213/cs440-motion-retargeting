@@ -74,7 +74,7 @@ class Capture:
                             points=np.vstack([vs[j][ids] for j,ids in self.indices[s]]))
                             for s in SIDES})
 
-def pairs(ref):
+def pairs(ref, band=BAND):
     """Freeze the support mask and patch selection in the uncorrected clip."""
     for i in range(1,len(ref.frames)):
         for s in SIDES:
@@ -85,13 +85,13 @@ def pairs(ref):
                 def patch(parity):
                     pool=ref.ids[s]%2==parity
                     assert pool.any()
-                    return pool & (z<=z[pool].min()+BAND)
+                    return pool & (z<=z[pool].min()+band)
                 yield i,s,patch(0),patch(1)
 
-def corrections(ref):
+def corrections(ref, band=BAND, limit=LIMIT):
     """Integrate change in patch-to-ankle offset, reset at each support onset."""
     out=[{s:np.zeros(2) for s in SIDES} for _ in ref.frames]
-    for i,s,fit,_ in pairs(ref):
+    for i,s,fit,_ in pairs(ref, band):
         a,b=ref.frames[i-1][s],ref.frames[i][s]
         drift=np.zeros(2)
         if fit.any():
@@ -99,7 +99,7 @@ def corrections(ref):
             db=b['points'][fit,:2]-b['ankle'][:2]
             drift=np.median(db-da,axis=0)
         v=out[i-1][s]-drift
-        out[i][s]=v*min(1.,LIMIT/max(float(np.linalg.norm(v)),1e-12))
+        out[i][s]=v*min(1.,limit/max(float(np.linalg.norm(v)),1e-12))
     return out
 
 def measure(ref,cap):
@@ -158,4 +158,7 @@ def run(out,cache=None):
         print(*list(row.values())[:4],row['valid'],row['sole_mm_per_pair'])
 
 if __name__=='__main__':
-    run(ROOT/'results/defense',Path(sys.argv[1]) if len(sys.argv)>1 else None)
+    import argparse
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("cache",type=Path,nargs="?",help="Optional folder for local mesh arrays")
+    run(ROOT/'results/defense',parser.parse_args().cache)

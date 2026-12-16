@@ -296,3 +296,23 @@ git log --oneline --first-parent -16
 - [x] 网页每次从原骨骼缩放出发，比较当前姿势缩放前后的蒙皮最低点，保留源高度。长发不作为支撑点。三角色敬礼与侧手翻、三预设和仅改腿长共 2,040 个姿势，误差门限 0.1 mm。Chrome 另测三角色敬礼和侧手翻第 52 帧的标准、Q 版、长腿、恢复标准。A 的侧手翻约 121.79 mm。该测试检查源高度一致性，无法证明所有动作的接触真实性。
 - 复现使用阶段 0 环境。按顺序执行 `python experiments/make_real_figures.py`、`python docs/build_report.py`、`node tests/playback.mjs`、`node tests/web_clearance.mjs`。最后一条可追加临时 CSV 路径。
 - [ ] 正式 PPT、时间线、E9、离线包与 PR 说明在后续阶段验收。旧审查保存历史原文。
+
+## 阶段 19 · 源高度、参数和手臂时间约束
+
+- [x] 结论与方法见 [验证记录](docs/validation.md)。在原 L4 的 IK 之后加入可选的源高度目标。标准源动作确定高度和窗口，三种比例共用。跑步源高度保留率为 94.4% 与 94.6%。Xbot 行走第 20 帧同时满足支撑和大于 5 mm，代码保留两个标志。该项只验证高度传递。
+- [x] 6 个步行案例分别扫描 8 组参数，统一 12 mm 评分区域。短腿 Soldier 手臂新搜索含 42 帧、2 档时间约束、单侧保护接口。步行角度调整的相邻变化 RMS 从 0.58° 降到 0.41°，相交帧仍有 25/25。报告第 7 页加入 71 与 94 对，第 8 页补充 E9、参数与代价。8 页 A4 保留 13 个引用。
+- [x] 重新运行 142 条基线，最大误差 3.18e-9。E5 四个本地网格缓存逐数组一致。249 帧蒙皮相交表与原表哈希一致。增加 CI 数值回归、网页回放、可手动运行的 Blender 任务。
+- [x] 作品集脚本补齐 8 帧行走序列与跑步第 5 帧的生成步骤，缺失序列时在创建输出前退出。去掉穿模镜头每 16 帧一次的亮度跳变。用已有原始帧重新合成，593 帧全解码。脚本记录了后续重建参数，未重新渲染全部历史帧。
+- [x] RTX 5070 OptiX 先 6 采样预览再 48 采样输出 6 张实测姿势图。正式 PPT 采用这些本地渲染，原始帧不上传。
+- [ ] 双人独立真值、盲评、未参与调参的新动作、逐项再分发授权和实地投影仍缺外部证据。
+
+~~~powershell
+& $py scripts/defense/validation.py
+& $py tests/defense_regression.py
+& $py review/evidence/audit_baseline_replay.py --out "$home440/recheck"
+& $py review/evidence/audit_surface.py --out "$home440/recheck"
+& $bl -b --factory-startup --python-exit-code 1 -P scripts/defense/plates.py -- "$home440/tmp/art" preview
+& $bl -b --factory-startup --python-exit-code 1 -P scripts/defense/plates.py -- "$home440/tmp/art"
+# 复用现有全部渲染帧。新目录完整生成时去掉 -ReuseFrames。
+& ./scripts/portfolio/rebuild.ps1 -Python $py -Blender $bl -Source "$home440/tmp/portfolio" -ReuseFrames
+~~~
