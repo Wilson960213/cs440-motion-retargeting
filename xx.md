@@ -91,3 +91,18 @@ $film="$home440\film"
 ```
 
 复现环境要求 OptiX GPU 及 Windows Arial 字体。无显卡的答辩电脑直接播放 MP4，或打开 [对照图](results/defense/comparison.jpg) 和 [数据图](results/defense/findings.png)。
+
+## 阶段 3 · 播放与输入修复 ✅
+
+阶段 2 提交 [8ebd6eb](https://github.com/Wilson960213/cs440-motion-retargeting/commit/8ebd6eb)。
+
+- [x] 网页关闭循环时保留末帧，循环时增加 0.4 秒平滑首尾预览过渡，不改变烘焙姿态或 E5。此段是显示插值，观察原动作时关循环。45 组逐帧与端点回归通过。双击 start_web_demo.bat 使用本机 Python 启动，服务只监听回环，直接映射三套模型，避免旧模型副本。页面、脚本和三套 VRM 本机 HTTP 读取成功。旧动画元数据已改相对路径，帧数量不符时停止合成。
+- [x] BVH 使用文件采样率和世界髋高，按静止骨骼基变换在 Blender 与 Y-up 旋转向量之间转换。修复离屏渲染参数数目与写姿态顺序。30 帧每根骨骼矩阵往返通过。另从测试骨架临时导出 FBX 并重导入，L0 输出 5 张流程测试帧。该样本没有角色蒙皮，不能代表任意第三方 FBX。此路径要求 Hips 为根且名称兼容 Mixamo，仍只携带根竖向位移。
+
+```powershell
+node tests/playback.mjs
+& $py tests/bvh_roundtrip.py
+& $py scripts/run_retarget.py --mode bvh --bvh assets/motions/mixamo/walk_test.bvh --prop chibi --out "$home440\tmp\bvh"
+& $py scripts/serve_web.py
+# 在浏览器打开 http://127.0.0.1:8137/ 后用 Ctrl+C 停止服务
+```

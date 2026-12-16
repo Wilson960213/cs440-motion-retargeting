@@ -1,3 +1,4 @@
+import { duration, sample } from './playback.mjs';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -204,13 +205,8 @@ const _qb = new THREE.Quaternion();
 
 function applyPose(rec, clip, tSec) {
   if (!rec || !clip) return;
-  const frames = clip.frames;
   const nb = rec.boneNames.length;
-  const ff = Math.max(0, tSec * clip.fps);
-  let i0 = Math.floor(ff);
-  if (i0 >= frames) i0 = frames - 1;
-  const frac = i0 === frames - 1 && ff >= frames ? 0 : ff - Math.floor(ff);
-  const i1 = (i0 + 1) % frames;
+  const [i0, i1, frac] = sample(clip, tSec, state.loop);
   const rot = clip._rot;
   const hips = clip._hips;
 
@@ -284,6 +280,8 @@ function buildUI() {
   }
   $('btnLoop').addEventListener('click', () => {
     state.loop = !state.loop;
+    state.time = Math.min(state.time, clipDuration());
+    updateClipHud();
     $('btnLoop').classList.toggle('on', state.loop);
   });
   $('btnPlay').addEventListener('click', togglePlay);
@@ -297,6 +295,7 @@ function buildUI() {
     updatePlayLabel();
   });
   scrub.addEventListener('pointerdown', () => { state.scrubbing = true; });
+  window.addEventListener('pointercancel', () => { state.scrubbing = false; });
   window.addEventListener('pointerup', () => { state.scrubbing = false; });
 
   document.addEventListener('keydown', (e) => {
@@ -308,7 +307,7 @@ function buildUI() {
 }
 
 function clipDuration() {
-  return state.clip ? state.clip.frames / state.clip.fps : 0;
+  return state.clip ? duration(state.clip, state.loop) : 0;
 }
 
 function togglePlay() {
@@ -339,7 +338,7 @@ function updateClipHud() {
   $('titleEn').textContent = state.clip.en;
   $('titleCn').textContent = state.clip.cn;
   $('titleMeta').textContent =
-    `clip ${state.clipName} · Avatar ${av ? av.letter : ''} ${av ? av.name : ''} · ${state.clip.frames} frames · contact-aware grounding ON`;
+    `clip ${state.clipName} · Avatar ${av ? av.letter : ''} ${av ? av.name : ''} · ${state.clip.frames} frames · grounding ON ${state.loop ? "· 0.4s loop blend" : ""}`;
   $('tDur').textContent = clipDuration().toFixed(2);
 }
 
