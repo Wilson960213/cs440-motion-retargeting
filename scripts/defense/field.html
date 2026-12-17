@@ -1,0 +1,170 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CS440 · 现场记录</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#07131f;color:#ebf5fa;font:16px/1.55 system-ui,"Microsoft YaHei",sans-serif;max-width:1170px;padding:24px}h1,h2,p{margin:10px 0}h1{font-size:31px}h2{font-size:23px}small,p{color:#a8bfd3}nav,.bar,header{display:flex;align-items:center;flex-wrap:wrap;gap:10px}header{justify-content:space-between}nav{margin:20px 0;border-bottom:1px solid #314758;padding-bottom:17px}button,input,select{font:inherit;color:inherit;background:#11293f;border:1px solid #36546e;border-radius:7px;padding:9px 14px}button{cursor:pointer}button:hover{border-color:#65f5d4}button:disabled{opacity:.48;cursor:default}.on,.hot{background:#68edd2;color:#0b2130;font-weight:700}input[type=text]{max-width:165px}input[type=range]{flex:1;min-width:130px;accent-color:#68edd2}label{display:inline-flex;gap:8px;align-items:center}section[hidden],video[hidden]{display:none}canvas{width:100%;display:block;background:#0c2032;border-radius:8px;margin:15px 0}.opt{display:flex;gap:7px;flex-wrap:wrap;margin:9px 0;align-items:center}.opt b{width:140px}.title{color:#68edd2;font-weight:bold}.stage{font-size:clamp(33px,7vw,76px);font-variant-numeric:tabular-nums;font-weight:bold}video{width:min(660px,100%);margin:15px 0}.proof label{display:flex;margin:12px 0}pre{white-space:pre-wrap;color:#68edd2;font:inherit}#notice{color:#ffbd82}footer{margin-top:24px;padding-top:15px;border-top:1px solid #314758}input[type=checkbox]{width:19px;height:19px;accent-color:#68edd2}a{color:#80d4ff}@media(max-width:630px){body{padding:14px}.opt b{width:100%}button{padding:7px 10px}}
+</style></head><body>
+<header><div><span class="title">CS440　/　GROUP 23</span><h1>答辩现场记录</h1></div><label>匿名编号 <input id="id" type="text" maxlength="24" autocomplete="off"></label></header>
+<nav id="tabs"></nav>
+<section id="observe">
+<div class="bar"><select id="clip" aria-label="源片"></select><b id="counter"></b><span id="done" class="title"></span></div>
+<p>两名观察者分开操作，不互看结果。左右脚分别放大，鞋尖朝右。观察轮廓相对地面的接触位置，可回看相邻帧。看不清时选“不确定”。</p>
+<canvas width="1080" height="312" id="view"></canvas>
+<div class="bar"><button id="prev">上一帧</button><input type="range" id="seek" min="0" value="0" aria-label="帧号"><button id="next">下一帧</button><button id="todo">下一处未标注</button></div>
+<div id="choices"></div>
+<small>24 fps 源动作的足部侧面投影。横向居中，整段最低点为参考地面。两脚同一高度标尺。图中不含自动判定，不能据此推断手部支撑或临床意义上的真实受力。</small>
+</section>
+<section hidden id="blind">
+<div class="bar"><h2 id="case"></h2><button id="pause">暂停</button><select id="speed" aria-label="速度"><option value=".25">四分之一速</option><option value="1">原速</option></select></div>
+<p>观察同一动作的两版脚步。比较落脚后脚底相对竖线的移动和脚步是否自然。方法名已隐藏，左右顺序随机。可以选择相当或无法判断。</p>
+<canvas width="1080" height="276" id="ab"></canvas><div id="votes"></div>
+<div class="bar"><button id="back">上一组</button><button id="forth">下一组</button><span id="voted" class="title"></span></div>
+</section>
+<section hidden id="clock">
+<h2 id="who">准备开始</h2><div id="elapsed" class="stage">0:00</div><p id="cue">Wang 负责 1–5 页，Luo 负责 6–12 页。视频包含在总时长内。单击下方按钮记录每次翻页。</p>
+<div class="bar"><button class="hot" id="advance">开始计时</button><button id="again" disabled>新一轮</button><span id="budget"></span></div>
+<video controls hidden id="film" playsinline preload="none"></video><pre id="splits"></pre>
+<p>第 2 页和第 10 页提供本地视频入口，使用时需将两个 MP4 与本页放在同一文件夹。翻页不自动暂停计时。550 秒为目标，600 秒为含缓冲的排练预算。</p>
+</section>
+<section hidden id="site">
+<h2>现场投影检查</h2><label>地点<input id="room" type="text" placeholder="填写实际教室"></label><p>现场操作后再勾选。未勾选表示未验收。此记录为人工确认。</p><div class="proof" id="checks"></div><label>问题与处理<input id="note" type="text" maxlength="150"></label>
+</section>
+<section hidden id="check">
+<h2>汇总独立记录</h2><p>由组织者一次选择两份标注，或选择多位观众的盲评文件。每位参与者使用不同编号。未完成的记录仅计入覆盖率，盲评只统计完成六组的问卷。先保存原文件再看结果。</p>
+<input type="file" id="load" accept=".json" multiple><pre id="summary"></pre>
+</section>
+<footer><div class="bar"><button id="save" class="hot">导出当前记录</button><button id="resume">恢复个人记录</button><input id="open" type="file" accept=".json" hidden><span id="notice" role="status"></span></div>
+<p>数据仅保存在本页内存。关闭前请导出 JSON。新参与者请重新打开本页。请勿填写姓名或学号。</p></footer>
+<script>
+const dataset=__PROFILES__;
+const $=id=>document.getElementById(id), keys=Object.keys(dataset.obs), groups=Object.keys(dataset.comp);
+const rnd=()=>crypto.getRandomValues(new Uint32Array(1))[0];
+const rand=()=>rnd().toString(36).padStart(7,'0');
+const views=['observe','blind','clock','site','check'];
+const desc=['足部标注','观众盲评','双人计时','现场检查','汇总验收'];
+let mode=0, idx=0, group=0, frozen=false, started=0, times=[], stamp='';
+$('id').value=rand();
+const answers=Object.fromEntries(keys.map(k=>[k,dataset.obs[k].map(()=>[null,null])]));
+const order=groups.slice();
+for(let n=order.length-1;n;n--){const j=rnd()%(n+1); [order[n],order[j]]=[order[j],order[n]]}
+const ballot=order.map(k=>({key:k,swap:rnd()%2,choice:[null,null]}));
+const labels=['离地','后跟','前掌','全掌','不确定'],voteNames=['A','B','相当','无法判断'];
+const version='cs440-sole-v1';
+function button(t,cb){const el=document.createElement('button');el.textContent=t;el.onclick=cb;return el}
+function tab(i){mode=i;views.forEach((v,n)=>{$(v).hidden=n!==i;$('tabs').children[n].classList.toggle('on',n===i)});$('save').hidden=i===4;$('resume').hidden=i>1;$('notice').textContent='';if(i!==2)$('film').pause();if(i===0)draw();if(i===1)vote();if(i===2)tick()}
+desc.forEach((t,i)=>$('tabs').append(button(t,()=>tab(i))));
+function options(el,name,values,current,cb){
+ const row=document.createElement('div');row.className='opt'; const key=document.createElement('b');key.textContent=name;row.append(key);
+ values.forEach((t,i)=>{const btn=button(t,()=>cb(i));btn.classList.toggle('on',current===i);btn.setAttribute('aria-pressed',current===i);row.append(btn)});$(el).append(row)
+}
+function panel(c,left,tag,feet,scale,center,ground){
+ c.save();c.beginPath();c.rect(left,0,538,ground+38);c.clip();
+ c.fillStyle='#10263b'; c.fillRect(left,0,538,ground+38);
+ c.strokeStyle='#254159';c.lineWidth=1;
+ for(let x=left+20;x<left+538;x+=50*scale){c.beginPath();c.moveTo(x,53);c.lineTo(x,ground);c.stroke()}
+ c.fillStyle='#e9f6ff';c.font='bold 22px system-ui';c.fillText(tag,left+20,34);
+ c.strokeStyle='#7adecc';c.lineWidth=2;c.beginPath();c.moveTo(left,ground);c.lineTo(left+538,ground);c.stroke();
+ for(const foot of feet){
+  const points=foot.map(p=>[p[0],p[1]]).concat([...foot].reverse().map(p=>[p[0],p[2]]));
+  c.beginPath();points.forEach(([x,z])=>c.lineTo(left+269+scale*(x-center),ground-scale*z));c.closePath();
+  c.fillStyle='rgba(137,202,255,.48)';c.fill();c.lineWidth=2;c.strokeStyle='#c7eaff';c.stroke();
+ }
+ c.restore()
+}
+keys.forEach(k=>$('clip').add(new Option(k,k)));const which=()=>$('clip').value;
+function draw(){
+ const a=dataset.obs[which()],row=a[idx],c=$('view').getContext('2d');$('seek').max=a.length-1;$('seek').value=idx;
+ $('counter').textContent='第 '+(idx+1)+' / '+a.length+' 帧';$('prev').disabled=!idx;$('next').disabled=idx===a.length-1;
+ $('done').textContent=Object.values(answers).flat(2).filter(n=>n!==null).length+' / 170 只脚已标注';
+ $('choices').replaceChildren();
+ const s=Math.min(1.8,210/Math.max(...row.flat().map(p=>p[2])),...row.map(f=>460/(f.at(-1)[0]-f[0][0])));
+ row.forEach((foot,j)=>{const side=j?'右脚':'左脚';panel(c,j*542,side,[foot],s,(foot[0][0]+foot.at(-1)[0])/2,272);
+  options('choices',side,labels,answers[which()][idx][j],n=>{answers[which()][idx][j]=n;draw()})})
+}
+$('prev').onclick=()=>{if(idx>0)idx--;draw()};$('next').onclick=()=>{if(idx<dataset.obs[which()].length-1)idx++;draw()};
+$('clip').onchange=()=>{idx=0;draw()};$('seek').oninput=()=>{idx=+$('seek').value;draw()};
+$('todo').onclick=()=>{for(const k of keys){const n=answers[k].findIndex(r=>r.includes(null));if(n>=0){$('clip').value=k;idx=n;draw();return}}$('notice').textContent='标注完成，可导出。'};
+function vote(){
+ $('case').textContent='第 '+(group+1)+' / 6 组';$('votes').replaceChildren();
+ ['哪边滑得少','哪边脚步更自然'].forEach((t,j)=>options('votes',t,voteNames,ballot[group].choice[j],n=>{ballot[group].choice[j]=n;vote()}));
+ $('back').disabled=!group;$('forth').disabled=group===5;
+ $('voted').textContent=ballot.filter(g=>!g.choice.includes(null)).length+' / 6 组已完成'
+}
+$('back').onclick=()=>{group--;vote()};$('forth').onclick=()=>{group++;vote()};
+$('pause').onclick=()=>{frozen=!frozen;$('pause').textContent=frozen?'继续':'暂停'};
+const ranges=Object.fromEntries(groups.map(k=>{
+ const a=dataset.comp[k].flat(3),x=a.map(p=>p[0]),l=Math.min(...x),r=Math.max(...x);
+ return [k,[Math.min(495/(r-l),175/Math.max(...a.map(p=>p[2]))),(r+l)/2]]
+}));
+let phase=0,prev=performance.now();
+setInterval(()=>{const t=performance.now();if(mode===1){
+ const item=ballot[group],a=dataset.comp[item.key],c=$('ab').getContext('2d');
+ if(!frozen)phase+=(t-prev)*.024*Number($('speed').value);
+ const f=Math.floor(phase)%a[0].length;for(let j=0;j<2;j++)panel(c,j*542,j?'B':'A',a[j^item.swap][f],...ranges[item.key],236);
+}prev=t},33);
+const budgets=[25,45,60,40,45,45,40,45,40,90,50,25];
+const topics=['同一支舞，三种造型','播放 15 秒迁移演示','比例变化与鞋底间隙','固定脚踝为什么仍会滑','实验范围，接着交给 Luo','不同接触时机','手腕位移与相交','跑步腾空','透明服装导致悬浮','播放 20 秒鞋底演示','膝关节与姿态代价','回答开头的问题，致谢'];
+function fmt(t){return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')}
+function tick(){
+ if(!started)return;
+ const i=times.length,total=i===12?times[11]:(performance.now()-started)/1000;
+ $('elapsed').textContent=fmt(total);$('elapsed').style.color=total>600?'#ff8c77':total>550?'#ffc889':'#68edd2';
+ $('who').textContent=i===12?'结束':(i<5?'Wang':'Luo')+'　'+(i+1)+' / 12';
+ $('cue').textContent=i===12?'Wang '+fmt(times[4])+'　Luo '+fmt(times[11]-times[4])+'　总时长 '+fmt(total):topics[i];
+ $('budget').textContent=i===12?(total<=550?'在目标内':total<=600?'已用缓冲':'超出 10 分钟'):'本页 '+fmt(total-(times[i-1]||0))+' / '+fmt(budgets[i])+'　目标结束 '+fmt(budgets.slice(0,i+1).reduce((s,x)=>s+x,0));
+}
+setInterval(tick,200);
+$('advance').onclick=()=>{
+ if(!started){stamp=new Date().toISOString();started=performance.now()}else times.push((performance.now()-started)/1000);
+ const i=times.length;$('advance').textContent=i===11?'结束计时':i===4?'交给 Luo':'下一页';$('advance').disabled=i===12;
+ $('film').pause();$('film').hidden=![1,9].includes(i);if(!$('film').hidden)$('film').src=i===1?'portfolio_demo.mp4':'contact.mp4';
+ $('splits').textContent=times.map((v,j)=>'P'+(j+1)+'  '+fmt(v-(times[j-1]||0))).join('　');tick()
+};
+$('again').onclick=()=>{started=0;times=[];stamp='';$('again').disabled=true;$('advance').disabled=false;$('advance').click()};
+const checks=['N319 实际投影为 16∶9，四边和底部脚注完整','后排能看清第 6、7、12 页表格与第 9 页鞋底间隙','第 2 页的 15 秒舞蹈离线播放完整并切回','第 10 页的 20 秒鞋底对照离线播放完整并切回','投影备用 PDF、提问用 HTML 与 60 秒备片均可打开','两位讲者已实测翻页、计时和交接'];
+checks.forEach(t=>{let l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';l.append(c,t);$('checks').append(l)});
+const okay=a=>Array.isArray(a)&&a.length===2&&a.every(v=>v===null||Number.isInteger(v)&&v>=0&&v<=4);
+function valid(v){
+ if(!v||v.version!==version||typeof v.id!=='string'||!/^[\w-]{2,24}$/.test(v.id))throw Error('版本或编号不符');
+ const a=v.data;
+ if(v.type==='observe'&&keys.every(k=>Array.isArray(a[k])&&a[k].length===dataset.obs[k].length&&a[k].every(okay)))return v;
+ if(v.type==='blind'&&Array.isArray(a)&&a.length===6&&new Set(a.map(t=>t.key)).size===6&&a.every(t=>groups.includes(t.key)&&[0,1].includes(t.swap)&&okay(t.choice)&&!t.choice.includes(4)))return v;
+ throw Error('只接受本版本的足部标注或盲评数据')
+}
+$('save').onclick=()=>{
+ const id=$('id').value.trim();if(!/^[\w-]{2,24}$/.test(id))return $('notice').textContent='请用 2–24 位字母、数字、下划线或短横线。';
+ const site={room:$('room').value,note:$('note').value,items:checks.map((item,j)=>({item,confirmed:$('checks').querySelectorAll('input')[j].checked}))};
+ if(mode===3&&!site.room.trim())return $('notice').textContent='请填实际地点。';
+ if(mode===2&&!started)return $('notice').textContent='请先开始彩排。';
+ const out={version,id,type:views[mode],saved:new Date().toISOString(),data:[answers,ballot,{stamp,seconds:times,complete:times.length===12},site][mode]};
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,2)],{type:'application/json'}));a.download=out.type+'-'+id+'-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+ $('notice').textContent='已请求下载，请检查文件。';if(mode===2&&times.length===12)$('again').disabled=false;
+};
+$('resume').onclick=()=>$('open').click();
+$('open').onchange=async e=>{try{const v=valid(JSON.parse(await e.target.files[0].text()));if(!confirm('用该文件恢复个人进度？本页同类未导出的选择会被替换。'))return;
+ $('id').value=v.id;if(v.type==='observe'){keys.forEach(k=>answers[k]=v.data[k]);tab(0)}else{ballot.splice(0,6,...v.data);tab(1)}
+}catch(err){$('notice').textContent=err.message}finally{e.target.value=''}};
+function summarize(files){
+ if(!files.length||new Set(files.map(f=>f.id)).size!==files.length)throw Error('需要不同编号，每人一份。');
+ if(new Set(files.map(f=>f.type)).size!==1)throw Error('请分开汇总两种任务。');
+ if(files[0].type==='blind'){
+  const complete=files.filter(f=>f.data.every(t=>!t.choice.includes(null)));
+  const out=['完整问卷 '+complete.length+' / '+files.length+'　每行依次为固定踝、滚动锚点、相当、无法判断'];
+  for(const k of groups){
+   const bins=[[0,0,0,0],[0,0,0,0]];
+   for(const f of complete){const t=f.data.find(a=>a.key===k);t.choice.forEach((n,j)=>bins[j][n<2?n^t.swap:n]++)}
+   out.push(k+'　少滑 '+bins[0].join(' / ')+'　自然 '+bins[1].join(' / '))
+  }return out.join('\n')
+ }
+ if(files.length!==2)throw Error('标注需恰好两份不同编号的文件。');
+ return [...keys,'合计'].map(k=>{
+  const raw=files.map(f=>(k==='合计'?keys:[k]).flatMap(name=>f.data[name].flat()));
+  const pairs=raw[0].map((v,i)=>[v,raw[1][i]]).filter(r=>!r.includes(null)&&!r.includes(4)),n=pairs.length;
+  if(!n)return k+'　有效 0 / '+raw[0].length+'　无可比数据';
+  const po=pairs.filter(([a,b])=>a===b).length/n;
+  let pe=0;for(let j=0;j<4;j++)pe+=pairs.filter(r=>r[0]===j).length*pairs.filter(r=>r[1]===j).length/(n*n);
+  return k+'　有效 '+n+' / '+raw[0].length+'　一致率 '+(po*100).toFixed(1)+'%　κ '+(pe>=1?'未定义':((po-pe)/(1-pe)).toFixed(3))
+ }).join('\n')+'\n每只脚每帧计一次，缺失与不确定项不进入四类一致率。'
+}
+$('load').onchange=async e=>{try{$('summary').textContent=summarize(await Promise.all([...e.target.files].map(async f=>valid(JSON.parse(await f.text())))))}catch(err){$('summary').textContent=err.message}finally{e.target.value=''}};
+tab(0)
+</script></body></html>

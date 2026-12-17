@@ -1,4 +1,5 @@
-"""Cross-check the defense against E1–E9 and build a portable offline ZIP."""
+"""Cross-check the defense against E1–E12 and build a portable offline ZIP."""
+import base64
 import csv
 import hashlib
 import json
@@ -127,15 +128,35 @@ def verify():
     assert FILM.name in LAB.read_text(encoding="utf8")
     require(['11.074','0.032','6.058','1.0722'],notes[8],body,guide)
     require(['3,807'],slides[1],body,guide)
+    field=(STUDY/'CS440_Field.html').read_text(encoding='utf8')
+    template=(ROOT/'scripts/defense/field.html').read_text(encoding='utf8')
+    payload=re.search(r'const dataset=(\{.*\});\n',field)[1]
+    assert template.replace('__PROFILES__',payload)==field
+    profiles=json.loads(payload)
+    assert list(map(len,profiles['obs'].values()))==[24,13,48]
+    assert len(profiles['comp'])==6 and all(len(a)==len(b) for a,b in profiles['comp'].values())
+    assert sum(len(a) for a,b in profiles['comp'].values())==147
     decode(MOVIE, 480)
     decode(FILM, 1440)
     decode(PORTFOLIO / "portfolio_demo.mp4", 450, "30 fps")
     print("PASS 12 slides with notes, 550 s, 8 A4 pages, E1-E12")
 
 
+def stage():
+    def embed(mime,raw):
+        return 'data:'+mime+';base64,'+base64.b64encode(raw).decode('ascii')
+    with pymupdf.open(DOC/'CS440_Slides.pdf') as pdf:
+        assert len(pdf)==12
+        slides=[embed('image/jpeg',page.get_pixmap(matrix=pymupdf.Matrix(2,2)).tobytes('jpg',jpg_quality=94)) for page in pdf]
+    films={n:embed('video/mp4',p.read_bytes()) for n,p in [(2,PORTFOLIO/'portfolio_demo.mp4'),(10,MOVIE)]}
+    src=Path(__file__).with_name('stage.html').read_text(encoding='utf8')
+    assert src.count('__SLIDES__')==src.count('__FILMS__')==1
+    return src.replace('__SLIDES__',json.dumps(slides)).replace('__FILMS__',json.dumps(films)).encode('utf8')
+
+
 def package(target):
     # Keep the two files referenced by the live demo together at the root.
-    files = [GUIDE, PPT, DOC/"CS440_Slides.pdf", PDF, MOVIE, FILM, LAB, STUDY / "comparison.jpg",
+    files = [STUDY/"CS440_Field.html", GUIDE, PPT, DOC/"CS440_Slides.pdf", PDF, MOVIE, FILM, LAB, STUDY / "comparison.jpg",
              STUDY / "findings.png", EXT / "knee.jpg", EXT / "windows.png",
              STUDY / "probe/CS440_Contact_Lab.html", STUDY / "probe/CS440_Knee.png",
              PORTFOLIO / "portfolio_demo.mp4", PORTFOLIO / "source_target.jpg",
@@ -155,7 +176,8 @@ def package(target):
         for p in sorted(folder.glob("*.csv")):
             entries[f"data/{folder.name}/{p.name}"] = p
     start = """CS440 · Group 23 · 12 月 18 日答辩
-请先解压整个目录。现场无需网络，也无需安装 Blender。
+请先解压整个目录。直接打开 CS440_Stage.html 即可断网一键放映。第 2、10 页按空格播放，结束后停在原页，再按空格翻页。按 V 重播。
+也可以采用以下 PowerPoint 方案。
 1. 先读 defense_guide.md。打开 CS440_Defense.pptx，另开 portfolio_demo.mp4 和 contact.mp4 并暂停在开头。
 2. 第 2 页先播 portfolio_demo.mp4 15 秒，回到 PPT。第 10 页切到 contact.mp4，全屏播放 20 秒，然后回到 PPT。视频未嵌入。
 3. 追问时打开 CS440_Lab.html 或播放 60 秒 showcase.mp4，请保持这两个文件同目录。
@@ -165,7 +187,8 @@ def package(target):
 7. 开场短片展示同一个 Mixamo 舞步如何驱动 VRoid 原版及两种改型。静帧见 source_target.jpg 和 avatar_trio.jpg。
 8. 审查状态见 closeout.md。按 rehearsal_checklist.md 核对投影与提交。数据来源见 asset_provenance.md。
 9. 打开 CS440_Window_Check.html 复核两套时间窗。data/checks 包含统一帧对、源高度、参数和手臂路径。validation.md 说明适用范围。
-10. manifest.json 给出总文件数和除清单自身外每项的 SHA-256。避免混用其他版本的课件、录像或报告。
+10. CS440_Field.html 可离线进行独立标注、观众盲评、双人计时和现场核对。每人单独打开，记得导出个人 JSON。
+11. manifest.json 给出总文件数和除清单自身外每项的 SHA-256。避免混用其他版本的课件、录像或报告。
 本包包含离线演示和数据，复现完整流程需另取仓库。文档中的 GitHub 链接需联网。
 """
     docs = [ROOT / "xx.md", DOC / "xx-contact.md", DOC / "cs440_qa_prep.md", DOC / "validation.md"]
@@ -173,7 +196,7 @@ def package(target):
     lookup = {p.resolve(): name for name, p in entries.items()}
     assert len(lookup) == len(entries)
     assert all(p.is_file() for p in entries.values())
-    payload = {"START_HERE.txt": start.encode("utf-8-sig")}
+    payload = {"START_HERE.txt": start.encode("utf-8-sig"), "CS440_Stage.html": stage()}
     for name, p in entries.items():
         if p.suffix == '.md':
             def link(match):

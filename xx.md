@@ -371,3 +371,10 @@ node docs/defense.mjs "$dir" "$dir/source.pptx" review
 - [x] 用 A 做三种静态造型。对网格、表情键、关节原点做一致的分区形变，保留贴图、蒙皮权重与骨轴，动态缩放为一。静态鞋底至头顶约 1.56、1.31、1.08 m。没有新下载、手工重拓扑或声称三套独立角色。先预览，再用 RTX 5070 OptiX 渲染。隐藏服装层和裁切问题在小样时暴露，最终单独渲染原版，未裁切三人画面拼出单人。
 - [x] 复现 `scripts/portfolio/rebuild.ps1 -Python $py -Blender $bl -Source $frames`，需本地原场景、模型与动作。`avatar_variants.py` 经 `--preview --pick 30 62 92` 小样后分别出三人、单人、第二舞段、封面和鞋图。`transfer.py` 合成 120 帧源骨架与 A 同步、120 帧三造型、90 帧 B、120 帧三造型第二段，共 450 帧。现场解说版无音轨。影片不含旧双人缩放与发光相交镜头。`film.py` 和 `showcase.py` 分别重出 480 帧与 1440 帧，后者仅展示膝盖区域和测量示意。
 - [x] 沿阶段 21 的课件流程，新增工作区 `art/hero.png` 与 `art/shoePair.png`，另外两张带说明的图取自 results/portfolio。PPT 重建和实际 PowerPoint 导出通过，检查 12 页、备注、四张可编辑表、550 秒预算、8 页 A4。第 2 页 15 秒视频和第 10 页 20 秒均计入预算，Wang 在 3:35 交棒。E4 留在第 9 页备注与问答。第 9 页主讲 A 的 Salsa，比较旧落地与鞋面法。`python docs/build_report.py`、`python tests/defense_deck.py`、`python scripts/defense/package.py CS440_Defense.zip`。
+
+## 阶段 25 · 离线放映与现场证据
+
+- [x] `python scripts/defense/fieldkit.py` 生成 `results/defense/CS440_Field.html`。源为标准 Xbot walk、Sprint 和 Soldier Idle，共 85 帧 170 只脚，各自投影到平均脚尖方向，按 32 个横向区间记录上下轮廓并量化到毫米。片内最低点作参考。侧视图排除了横向深度和纹理。盲评为 E5 固定踝和滚动锚点的六组步行，共 147 对同步画面。左右共享地面、比例和镜头，顺序随机。此工具不评估全身自然度。
+- [x] `python scripts/defense/package.py CS440_Defense.zip` 从当前 12 页投影版和两段主片内嵌生成 `CS440_Stage.html`。翻页时按空格播放、结束自动回到同页。可全屏、暂停、重播和跳转。会场可单独使用，不需联网或模型。
+- [x] 断网检查加载、标注后导出、重复编号拒绝、四类一致率与 κ、完整问卷识别、两段本机播放、12 次翻页和逐项现场记录。模拟输入不随包分发。
+- [ ] 两名真实观察者、独立观众、两人完整计时、N319 投影和课程回执仍待现场记录。原始资产新增分发仍须逐项核实。已有分支的历史原件没有清除。详见 `docs/rehearsal_checklist.md`。
