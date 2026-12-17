@@ -352,3 +352,10 @@ node docs/defense.mjs "$dir" "$dir/source.pptx" review
 & $py tests/defense_deck.py
 & $py scripts/defense/package.py "$home440/CS440_Defense_1217.zip"
 ~~~
+
+## 阶段 22 · E10 网格约束与留出测试登记
+
+- [x] 短腿 Soldier 先验证 walk 和 run，再重跑两角色、三比例、两动作全部 249 帧。E8 数据完全保留。新方法独立搜索左右上臂，在肘、腕、肘腕差和肘的镜像向量构造的四种外展轴上取 0–40°，步长 2°。用包含手指的区域搜索，按旧版前臂、手和躯干阈值 0.5 与 0.7 复验，拒绝增加相交数的候选。解算只写上臂旋转，未删面或缩小身体。
+- [x] 对无相交的可行候选优先选路径，其余帧保留有代价的相交。局部代价 0.001×腕移毫米数² + 0.01×角度² + 0.2×相交对数，时序项 0.18×局部旋转向量变化²。在原 E8 的 40 mm 预算下，114 帧中仍相交的从旧法 81 帧降为 74 帧。125 mm 是单独的宽松档，峰值 107.0419 mm，249 个采样帧在三个选区检查下均未发现相交。短腿 Soldier 步行从 25/25 变为 0/25。不能外推到帧间、全身或有意接触。保护第 6 帧双臂时保留原 548 对相交，腕位移为零。
+- 复现 `python scripts/defense/mesh_guard.py --sample --out sample.csv`、`python scripts/defense/mesh_guard.py`、`python tests/guard_replay.py`。首条只跑短腿 Soldier。对原动作每次重设姿势，单独使用 `guard.apply` 回放 CSV 两侧角度与轴索引。
+- [ ] 预先指定留出动作 Soldier Idle 与 Xbot 上转入的 Sprint（已有动作文件 SHA-256 `b137982f4f3b08dc3158afde8f8e0955da84f997fd35eb93361e251f93299dfc`）。二者没有进入 E8–E10 调参。固定当前 40/125 mm、三比例、0.5 与 0.7 阈值、时序权重和全片 24 fps，原样报告失败帧。只是动作留出，角色仍来自现有库。
