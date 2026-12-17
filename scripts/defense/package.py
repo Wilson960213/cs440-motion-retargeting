@@ -184,7 +184,7 @@ def package(target):
         entries[f"data/baseline/{name}"] = ROOT / "results/csv" / name
     for name in ("e1_coverage", "e4_frozen", "overlap", "surface_check", "replay_deltas", "demo_check"):
         entries[f"data/audit/{name}.csv"] = ROOT / "review/evidence" / f"{name}.csv"
-    for name in ("e1_fixed", "sensitivity", "arm_path", "flight_frames", "flight_transfer", "mesh_guard", "holdout", "avatars"):
+    for name in ("e1_fixed", "sensitivity", "arm_path", "flight_frames", "flight_transfer", "mesh_guard", "holdout", "avatars", "shoe_A", "shoe_B"):
         entries[f"data/checks/{name}.csv"] = STUDY / "checks" / f"{name}.csv"
     entries.update({f"data/{p.name}": p for p in (STUDY / "surface.csv", STUDY / "pairs.csv")})
     for folder in (EXT, STUDY / "probe"):
@@ -199,7 +199,7 @@ def package(target):
 4. PPT 排版异常时用 CS440_Slides.pdf。视频无法播放时看 comparison.jpg、findings.png、knee.jpg、windows.png。
 5. 查看报告 cs440_final_report.pdf 第 6–7 页及 data 下的数据。源文件与复现记录见 xx.md。
 6. CS440_Contact_Lab.html 用于五档补偿对比。cs440_qa_prep.md 有更多英文追问。
-7. 开场短片先对照 Mixamo 关节与原版 VRoid A，再看原版 B 跳同一支舞。静帧见 source_target.jpg。
+7. 开场短片先对照 Mixamo 关节与原版 VRoid A，再看原版 B 跳同一支舞。双栏静帧 source_target.jpg 是 A 的第 92 帧。第 9 页用了同一帧，鞋底高度修正没有消除整段动作中的双腿相交。
 8. 审查状态见 closeout.md。按 rehearsal_checklist.md 核对投影与提交。数据来源见 asset_provenance.md。
 9. 打开 CS440_Window_Check.html 复核两套时间窗。data/checks 包含统一帧对、源高度、参数和手臂路径。validation.md 说明适用范围。
 10. CS440_Field.html 可离线进行独立标注、观众盲评、双人计时和现场核对。每人单独打开，记得导出个人 JSON。

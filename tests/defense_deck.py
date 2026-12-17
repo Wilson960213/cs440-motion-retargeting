@@ -24,6 +24,7 @@ def words(el):
 
 def check():
     slides, notes, tables = {}, {}, {}
+    picture_count = {1: 1, 2: 2, 3: 2, 4: 2, 8: 2, 9: 2, 11: 1}
     with ZipFile(DOC / 'CS440_Defense.pptx') as z:
         assert z.testzip() is None
         for part, out in (('slide', slides), ('notesSlide', notes)):
@@ -44,10 +45,21 @@ def check():
                         if label and k not in (a, b):
                             assert paras[k].find('.//{*}buChar') is not None, (i, label)
                 if part == 'slide':
+                    pics = xml.findall('.//{*}pic')
+                    assert len(pics) == picture_count.get(i, 0), i
+                    if len(pics) == 2:
+                        boxes = []
+                        for pic in pics:
+                            tr = pic.find('.//{*}xfrm')
+                            off, ext = tr.find('{*}off'), tr.find('{*}ext')
+                            boxes.append(tuple(map(int, [off.get('x'), off.get('y'), ext.get('cx'), ext.get('cy')])))
+                        a, b = sorted(boxes)
+                        assert a[1:] == b[1:] and a[0] + a[2] < b[0], (i, boxes)
+                        assert len({tuple(p.find('.//{*}blip').attrib.items()) for p in pics}) == 2, i
                     rows = [[words(c) for c in r.findall('{*}tc')] for r in xml.findall('.//{*}tbl/{*}tr')]
                     if rows:
                         tables[i] = rows[1:]
-    assert sorted(tables) == [5, 6, 7, 12]
+    assert sorted(tables) == [5, 6, 7, 10, 12]
     guide = (DOC/'defense_guide.md').read_text(encoding='utf8')
     cues = re.findall(r'^\| (\d+) \| (\d+):(\d+) \| (.*) \|$', guide, re.M)
     assert len(cues) == 12
@@ -109,6 +121,14 @@ def check():
             assert len(rows) == 6 and sum(int(r['pairs']) for r in rows) == count
             scores.append(mean(float(r[key]) for r in rows))
         require(10, str(count), *(f'{x:.2f}' for x in scores), f'{(1-scores[1]/scores[0]):.1%}')
+    expected = []
+    for rig in ('Xbot', 'Soldier'):
+        for prop, label in [('standard', 'standard'), ('chibi', 'short'), ('longleg', 'long')]:
+            data = load(STUDY/'surface.csv', rig=rig, motion='walk', proportion=prop)
+            a, b = [next(row for row in data if row['method'] == mode) for mode in ('ankle','roll')]
+            assert a['pairs'] == b['pairs']
+            expected.append([rig+' '+label, a['pairs'], *(f"{float(row['sole_mm_per_pair']):.2f}" for row in (a,b))])
+    assert tables[10] == expected
     require(2,'22','3,807')
     require(3,'0.438','0.470')
     for row,budget in zip(tables[7][2:], ['40','125'],strict=True):
@@ -127,6 +147,23 @@ def check():
     grid = load(AUDIT/'e4_frozen.csv')
     case, = load(STUDY/'checks/avatars.csv',avatar='AvatarSample_A',motion='Salsa_Dancing')
     require(9,case['frames'],f"{float(case['legacy_shoe_abs_mm']):.2f}")
+    require(9,'30 of 121')
+    assert 'frame 92' in slides[2] and 'frame 92' in slides[9]
+    for avatar, selected, hit_count in [('A',92,30), ('B',50,38)]:
+        rows = load(STUDY/f'checks/shoe_{avatar}.csv')
+        assert [int(r['frame']) for r in rows] == list(range(30, 151))
+        assert sum(int(r['triangle_pairs']) > 0 for r in rows) == hit_count
+        assert int(rows[selected-30]['triangle_pairs']) == 0
+        if avatar == 'A':
+            assert int(rows[70-30]['shin_pairs']) == 67
+            assert float(rows[92-30]['shoe_x_gap_mm']) > 140
+            assert float(rows[92-30]['shin_x_gap_mm']) > 100
+            assert abs(mean(abs(float(r['before_mm'])) for r in rows)-float(case['legacy_shoe_abs_mm'])) < .001
+            assert max(abs(float(r['after_mm'])) for r in rows) < .1
+    for prop, frame in [('chibi','16'),('standard','5')]:
+        run, = load(STUDY/'checks/mesh_guard.csv', rig='Xbot', motion='run',
+                    proportion=prop, frame=frame, budget_mm='40')
+        assert int(run['pre50']) == 0
     default, = [r for r in grid if (r['v'], r['h']) == ('0.008','0.035')]
     for r in [grid[0],default,grid[-1]]:
         score=f"{float(r['default_ankle_mm_per_pair']):.3f}"

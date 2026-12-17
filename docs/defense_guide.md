@@ -18,20 +18,24 @@ Wang 负责第 1–5 页，讲清角色比例、支撑检测与根运动，目�
 | 6 | 0:45 | Standard Xbot averaged 0.210 H across five clips. Walking alone scored 0.786 H. Short and long legs each have four valid clips because running gave no consecutive support pairs. On the same 22 standard walk pairs, L4 drift was 0.04, 19.35 and 32.45 mm per pair. Only two pairs qualified on all three rigs. |
 | 7 | 0:40 | The capsule method reduced depth from 3.34 to 1.26 mm. A wrist moved up to 39.83 mm. In 249 frames, hits fell from 114 to 81. Checking the mesh reduced that to 74. A wider limit cleared all 25 Soldier walk frames but let a wrist move 107.04 mm. That could break a deliberate touch. On two held-out motions, 3 of 183 frames still intersected. |
 | 8 | 0:45 | Recovering travel cut the ankle score by 68.7%. Grounding every frame also erased the gap during running. The green version transfers sustained source height unless a foot registers support. We retained 94.4% on Xbot and 94.6% on Soldier. This tests height transfer. We still need independent labels to evaluate contact detection. |
-| 9 | 0:40 | Remember the dancer? Her shoes floated even when the solver reported contact. Part of the original clothing mesh was transparent and extended below the shoes. Over 121 salsa frames, Avatar A had a mean absolute shoe gap of 51.43 mm. We now ground the actual shoe vertices. This solves height on the fitted frames. Can the foot still slide sideways? |
-| 10 | 1:30 | First show the 8-pair example, then play contact.mp4 for 20 seconds. For the six walks, target timing gives 7.87 to 1.21 mm per pair on 80 pairs, down 84.6%. Source timing gives 24.41 to 23.01 mm on 165 pairs, down 5.8%. See the four cues below. |
+| 9 | 0:40 | Remember the dancer? The original solver placed a transparent piece of clothing on the floor. Look at the space between her shoes and their shadows. Across 121 frames the mean gap fell from 51.43 mm to under 0.1 mm when we used the soles. The legs or shoes still intersect in 30 of 121 frames. So we fixed height. What about sideways slip? |
+| 10 | 1:30 | First point to the highlighted row for the 8-pair example, then play contact.mp4 for 20 seconds. For the six walks, target timing gives 7.87 to 1.21 mm per pair on 80 pairs, down 84.6%. Source timing gives 24.41 to 23.01 mm on 165 pairs, down 5.8%. See the four cues below. |
 | 11 | 0:50 | Watch the left knee at frame six. The hard release ends abruptly. We fitted one shift per support period and adjusted two neighboring frames on either side. The knee angle second-difference RMS fell from 7.69 to 6.83 degrees per frame squared. End-effector error rose from 0.319% to 0.435% of height. Standard Soldier got slightly worse on both knee variation and sole drift. |
 | 12 | 0:25 | A fixed ankle can hide a sliding shoe. On 71 shared pairs, sole drift fell from 5.50 to 0.87 mm. On 94 extra pairs, it rose from 39.47 to 41.00 mm. We need independent contact labels to judge those frames. Thank you. |
 
 ## 第 2 页 · 先看迁移
 
-0–5 秒指向支撑脚。总计时 0:30 时播放 transfer.mp4。前 4 秒对照左边的 Mixamo 关节和右边的原版 A，后 3 秒看原版 B 跳同一段萨尔萨。0:37 回到第 2 页，解释 22 个关节与髋位移。1:10 翻到第 3 页。播放失败就对照第 2 页的骨架与脚尖，不重启视频。第 1 页为原版 B，第 9 页是原版 A 的鞋底。三套原版角色都参与 E12，片中只出现 A、B。
+0–5 秒指向支撑脚。总计时 0:30 时播放 transfer.mp4。前 4 秒对照左边的 Mixamo 关节和右边的原版 A，后 3 秒看原版 B 跳同一段萨尔萨。0:37 回到第 2 页，解释 22 个关节与髋位移。1:10 翻到第 3 页。播放失败就对照第 2 页的骨架与脚尖，不重启视频。第 1 页是原版 B 的第 50 帧。第 2 页和第 9 页都取自原版 A 的第 92 帧。三套原版角色都参与 E12，片中只出现 A、B。
 
 **交接句**　Wang 在 3:35 前说完 “Luo will show why the choice of frames changes our answer.” Luo 翻到第 6 页，先指标准行。第 7 页说明手臂碰撞是另一种约束代价，第 8 页回到脚下，举跑步时必须离地的反例。
 
+## 第 9 页 · 对照图怎么读
+
+先指左侧鞋底和影子之间的空隙，再指右侧最低点。两张图共用第 92 帧、同一镜头和地面。单帧最低点从 55.19 mm 到 0，右侧统计覆盖全部 121 帧。左右鞋和小腿在第 92 帧没有检出相交，A 的全段仍有 30 帧检出。视频保留了原始动作。不要把鞋底落地说成解决了穿模。
+
 ## 第 10 页 · 90 秒现场演示
 
-**0–15 秒，指中间蓝色角色。** “The blue character holds its ankle almost still. But the foot rotates, so a point on the shoe can still move. Let’s watch the left foot.”
+**0–15 秒，指表格中高亮的 Xbot short 行。** “Across eight pairs, sole drift fell from 7.65 to 1.10 millimetres. How can an ankle stay still while a shoe slides? Watch the left foot.”
 
 **15–35 秒，切到视频全屏播放。** 橙色保留原动作，蓝色固定踝，绿色允许锚点随脚掌滚动。近景慢放时说 “In frames seven to eight, the blue ankle moves only 0.07 millimetres. The sole moves 14.09. The green sole moves 1.44.” 这三个数是单帧对，切勿说成整段均值。
 

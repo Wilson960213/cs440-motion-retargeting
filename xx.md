@@ -2,7 +2,7 @@
 
 2026-12-16 至 2026-12-17，UTC+8。基线 [5c2db16](https://github.com/Wilson960213/cs440-motion-retargeting/commit/5c2db16e8deedcde7ebfd24bf964a2ca694266c9)。分支 `codex/defense-motion-lab`。只开一个草稿 PR，保留 main。按 [课程说明](docs/course_requirements.md) 先准备 12/18 展示，再交 12/20 报告。
 
-**答辩入口**　[草稿 PR #9](https://github.com/Wilson960213/cs440-motion-retargeting/pull/9) · [新版 12 页 PPT](docs/CS440_Defense.pptx) · [手卡](docs/defense_guide.md) · [第 10 页配套 20 秒视频](results/defense/contact.mp4) · [8 页报告](docs/cs440_final_report.pdf) · [独立复核](review/CS440_Review.md) · [复核证据](review/CS440_Review_Evidence.zip)。12 月 17 日以[逐项验收](docs/closeout.md)和阶段 26 的答辩安排为准。此前阶段保留原始实验、命令及当时的演示安排。
+**答辩入口**　[草稿 PR #9](https://github.com/Wilson960213/cs440-motion-retargeting/pull/9) · [新版 12 页 PPT](docs/CS440_Defense.pptx) · [手卡](docs/defense_guide.md) · [第 10 页配套 20 秒视频](results/defense/contact.mp4) · [8 页报告](docs/cs440_final_report.pdf) · [独立复核](review/CS440_Review.md) · [复核证据](review/CS440_Review_Evidence.zip)。12 月 17 日以[逐项验收](docs/closeout.md)和阶段 27 的答辩安排为准。此前阶段保留原始实验、命令及当时的演示安排。
 
 ## 阶段 0 · 环境与复核 ✅
 
@@ -398,7 +398,7 @@ python tests/defense_deck.py
 python scripts/defense/package.py CS440_Defense.zip
 ```
 
-### 修改并重建课件
+### 修改并重建课件（历史版本 c5fcd57，现版见阶段 27）
 
 沿用阶段 21 的本地演示文稿运行环境。先将当前 PPT 复制到新工作目录的 `source.pptx`，在改动前提取本次已核验的图片。媒体序号仅适用于本阶段原始文件。在其他软件另存后请重新核对图片。
 
@@ -412,3 +412,42 @@ node docs/defense.mjs "$dir" "$dir/source.pptx" review
 ```
 
 封面取自归档片第 255 帧，左上角为像素 (540,174)，范围 880 × 900。其余实验图沿用阶段 21、24。检查 `final/review.pptx` 后替换分支主文件，导出保留文本的 16∶9 PDF，再运行上面的两项检查。
+
+## 阶段 27　答辩配图与左右小腿相交检查
+
+第 9 页的旧图把两张合成在一起，单独移动图片无法分开相互遮挡的小腿。回到原始舞步核查，Avatar A 第 70 帧有 67 对左右小腿三角面相交，鞋对鞋为 0。第 2 页也用了这一帧。
+
+- [x] 封面用原版 B 的第 50 帧。第 2 页用 A 的第 92 帧展示骨架和目标，文字放在图外。第 9 页用这一帧的两个独立近景，固定机位、姿势和地面，只改变竖直偏移。最低鞋底距地从 55.19 mm 到 0。51.43 mm 是原方法 121 帧平均绝对距离。
+- [x] 第 3 页用短腿 Xbot 跑步第 16 帧对比落地前后，右侧仍是五段原始均值。第 4 页重取脚部近景，保留步行第 7 到 8 帧。第 8 页用标准 Xbot 跑步第 5 帧，源高度 94.35 mm。第 10 页改为六行可编辑步行数据，按案例等权，突出影片所用短腿 Xbot。
+- [x] WPS 导出 12 页 PDF。第 2、3、4、8、9 页的成对图片之间分别约有 18.7、15.0、8.5、15.1 和 18.1 磅间隔。第 5、6、7、10、12 页的表格在临时副本中修改、保存并重新打开验证。第 5、6、7、11、12 页与上一版 PDF 逐页渲染一致。两人分工、9 分 10 秒和两段影片不变。
+- [ ] 全段仍存在局部相交。左右腿统一平移无法解决这类问题。原视频保留原动作，不能用选中的静帧代替全段质量评估。尚未取得新的人评、投影测试或授权材料。
+
+### 复核方法
+
+在原版 A、B 身上分别读取 Salsa Dancing 的 30–150 帧，含两端，按 30 fps 的源序号取样。按鞋材质、静止姿势时全部顶点低于 0.46 m 的小腿皮肤三角面及主导骨骼权重区分左右。逐帧测试左右两组形变三角面是否相交。命中数是三角面对数，不能解释为相交深度。正面 X 轴间隔只用于挑选取景，负值也可能来自前后遮挡。封面为斜视角。
+
+[原版 A](results/defense/checks/shoe_A.csv) 有 30/121 帧命中，[原版 B](results/defense/checks/shoe_B.csv) 有 38/121 帧命中。A 第 92 帧和 B 第 50 帧在该检查中均为 0。该检查不覆盖全身，和 E8 手臂实验独立。完整动作及原统计保留。
+
+### 复现现版
+
+从仓库根目录执行。核对成品和打包只需要项目 Python 环境。需要从原动作重新核查时，在已有合法来源素材的机器上使用 Blender 5.1.2。保留原始帧在仓库外。
+
+```powershell
+python tests/defense_deck.py
+python scripts/defense/package.py CS440_Defense.zip
+
+$dir = Join-Path $env:TEMP ("cs440-deck-" + [guid]::NewGuid().ToString())
+New-Item -ItemType Directory -Path "$dir/art" -Force | Out-Null
+blender -b --offline-mode --factory-startup --disable-autoexec --python-exit-code 1 -P scripts/defense/shoe_visibility.py -- "$dir/art" render
+blender -b --offline-mode --factory-startup --disable-autoexec --python-exit-code 1 -P scripts/defense/shoe_visibility.py -- "$dir/art" B cover
+blender -b --offline-mode --factory-startup --disable-autoexec --python-exit-code 1 -P scripts/defense/plates.py -- "$dir/art"
+```
+
+第 2 页使用 `scripts/portfolio/transfer.py` 输出的 `results/portfolio/source_target.jpg`，取第 92 帧叠加标题前的两半，每张 960 × 1080。仅改课件时，按阶段 21 设置运行环境，直接复用课件内图片即可，无需重新渲染。以下序号适用于本阶段提交的课件。重建后导出投影 PDF 并重新运行上方两项检查。
+
+```powershell
+Copy-Item docs/CS440_Defense.pptx "$dir/source.pptx"
+python -c "from zipfile import ZipFile; from pathlib import Path; import sys; d=Path(sys.argv[1]); z=ZipFile(d/'source.pptx'); names=['source92left','source92right','short_before','short_after','shoe','roll','std_floor','std_lift']; files={('image'+(str(i) if i>1 else '')+'.jpeg'):n+'.jpg' for i,n in enumerate(names,1)}; files.update({'image.png':'B_50_-42.png','image2.png':'before_92.png','image3.png':'after_92.png'}); [(d/'art'/v).write_bytes(z.read('ppt/media/'+k)) for k,v in files.items()]" "$dir"
+node --check docs/defense.mjs
+node docs/defense.mjs "$dir" "$dir/source.pptx" review
+```

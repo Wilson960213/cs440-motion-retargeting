@@ -122,3 +122,13 @@ Use [the timed bilingual guide](defense_guide.md). At 0:30 on slide 2 play `tran
 - **Can the source cues disagree?** Yes. At Xbot walk frame 20 the foot is 7.56 mm above zero and the support detector fires. We retain both flags and suppress lift.
 - **What about tuning?** At limits of 25, 50 and 75 mm the mean drift was 2.204, 1.208 and 1.137 mm per pair. A temporal weight of 8 reduced knee RMS to 6.48 degrees per frame squared but raised end-effector error to 0.624% of height. These are in-sample checks.
 - **Is the film a live solver?** We prepared the comparison offline from Blender poses and deformed surfaces. The interactive lab replays results. The separate browser viewer changes avatar proportions and root height in real time.
+
+### Why did the shoes look like one foot on slide 9?
+
+The old still showed salsa frame 70. On Avatar A, 67 left–right shin triangle pairs intersected. We now show frame 92, from the same camera before and after grounding. At that instant the lowest sole moved from 55.19 mm above the floor to zero. The mean original gap across all 121 frames was 51.43 mm.
+
+**Does grounding also fix leg collisions?** No. Both legs move up or down together, so the distance between them stays the same. A separate check found left–right surface intersections in 30 of 121 frames for A and 38 of 121 for B. We checked shoes and the lower part of the shins only. We did not estimate penetration depth.
+
+**中文提示**　旧图第 70 帧相交的是左右小腿，67 指三角面配对数。新图第 92 帧和封面 B 的第 50 帧在该局部检查中均无命中。它们说明鞋底如何落地。全段计数包含有问题的帧，原视频也保留了这些动作。不要把 E8 的手臂实验和这里的双腿问题混在一起。
+
+[Avatar A](../results/defense/checks/shoe_A.csv) · [Avatar B](../results/defense/checks/shoe_B.csv)

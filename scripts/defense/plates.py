@@ -37,6 +37,11 @@ def study():
     ref=Capture()
     cfg=dict(stance=e5.PARAMS['real']['stance'])
     e5.run_cell('Xbot.glb','run','standard',e5.PROPS,'L0_naive',cfg,observer=ref)
+    for method,key in [('L0_naive','raw_run'),('L4_full','fit_run')]:
+        e5.clear_scene()
+        cap=e5.Capture(True)
+        e5.run_cell('Xbot.glb','run','chibi',e5.PROPS,method,dict(stance=e5.PARAMS['real']['stance']),observer=cap)
+        extract(key,cap,15)  # Frame 16 is a support frame of the reference run.
     for key in ('floor','lift'):
         e5.clear_scene()
         cap=e5.Capture(True)
@@ -45,6 +50,11 @@ def study():
                                          stance=[r['stance'] for r in ref.frames])
         e5.run_cell('Xbot.glb','run','chibi',e5.PROPS,'L4_full',cfg,observer=cap)
         extract(key,cap,4)
+        e5.clear_scene()
+        cap=e5.Capture(True)
+        e5.run_cell('Xbot.glb','run','standard',e5.PROPS,'L4_full',cfg,observer=cap)
+        extract('normal_'+key,cap,4)
+    assert abs(store['normal_lift'][0][:,2].min()-store['normal_floor'][0][:,2].min()-.094354)<.001
     assert abs(store['lift'][0][:,2].min()-store['floor'][0][:,2].min()-.094354)<.001
     return store
 
@@ -129,7 +139,12 @@ def shot(name,models,width,height,span,alt,theta=.5,tilt=.15):
 poses=study()
 shot('cover',[('standard',ice,-.54,-.35),('chibi',mint,.44,.25)],1600,1600,2.42,.90,.68,.17)
 shot('height',[('floating',orange,-.68,0),('chibi',blue,.68,0)],1920,1260,3.22,.89)
+# These two plates share the same camera and floor. Keep the full vertical offset.
+shot('short_before',[('raw_run',orange,0,0)],1200,1500,2.04,.864,.38,.11)
+shot('short_after',[('fit_run',blue,0,0)],1200,1500,2.04,.864,.38,.11)
 shot('ratios',[('standard',ice,-1.12,0),('chibi',blue,0,0),('longleg',mint,1.12,0)],2080,1410,3.88,1.06,.62)
 shot('flight',[('floor',blue,-.7,0),('lift',mint,.7,0)],1920,1250,2.94,.79,.20,.072)
-shot('shoe',[('chibi',blue,0,0)],1500,1120,1.06,.265,.27,.26)
-shot('roll',[('rolling',mint,0,0)],1500,1120,1.06,.265,.27,.26)
+shot('shoe',[('chibi',blue,0,0)],1500,1120,.98,.177,.27,.17)
+shot('roll',[('rolling',mint,0,0)],1500,1120,.98,.177,.27,.17)
+shot('std_floor',[('normal_floor',blue,0,0)],1250,1450,2.12,.86,.71,.088)
+shot('std_lift',[('normal_lift',mint,0,0)],1250,1450,2.12,.86,.71,.088)

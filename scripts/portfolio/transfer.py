@@ -55,7 +55,7 @@ def compose(root,stills):
     for part,title,first,count in seq:
         for i in range(first,first+count):
             n+=1
-            if stills and i not in [30,60,70,88,105]:
+            if stills and i not in [30,60,70,88,92,105]:
                 continue
             source='solo' if part=='input' else part
             f=salsa[i] if part=='salsa' else root/source/f'{i:04d}.png'
@@ -69,12 +69,13 @@ def compose(root,stills):
             d=ImageDraw.Draw(im)
             if part=='input':
                 draw_source(d,clip.source_joints[i])
-                text(d,480,80,'Mixamo motion',48,CYAN)
-                text(d,1440,80,'VRoid avatar',48)
-                text(d,480,141,'Salsa    /    22 mapped joints',30,PALE)
-                text(d,1440,141,'Avatar A    /    Original',30)
-                if i==70:
+                if i==92:
+                    # The deck labels each half separately, outside the motion image.
                     im.save(DEST/'source_target.jpg',quality=96,subsampling=0)
+                text(d,480,46,'Mixamo motion',44,CYAN)
+                text(d,1440,46,'VRoid avatar',44)
+                text(d,480,98,'Salsa    /    22 mapped joints',27,PALE)
+                text(d,1440,98,'Avatar A    /    Original',27)
             elif part=='salsa':
                 text(d,76,80,'Same salsa, another avatar',48,WHITE,'lm')
                 text(d,78,147,'Avatar B    /    Original',34,CYAN,'lm')
