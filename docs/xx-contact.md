@@ -47,9 +47,8 @@
 以下命令从当前仓库根目录运行。先按 [xx.md](../xx.md) 准备隔离 Python、bpy 5.1.2、NumPy 和仓库资产。输出目录可更换。答辩压缩包可离线查阅结果，重跑需要完整仓库。
 
 ~~~powershell
-$py='D:\CS440\venv\Scripts\python.exe'
-& $py scripts/defense/ground_probe.py . D:\CS440\replay
-& $py scripts/defense/build_probe.py D:\CS440\replay
+python scripts/defense/ground_probe.py . work/replay
+python scripts/defense/build_probe.py work/replay
 ~~~
 
 probe_cases.csv 为组均值，probe_pairs.csv 为逐帧对，probe_knees.csv 为双膝角度及接触状态，probe_leg.csv 为示例左腿三维骨点，单位米。图表完全离线。打开重建的 CS440_Contact_Lab.html 可交互，在地址末尾加 #slide 可只显示英文答辩图。

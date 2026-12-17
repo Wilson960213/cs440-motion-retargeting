@@ -1,4 +1,5 @@
 """Replay the legacy protocol outside the tracked results and check all fields."""
+import argparse
 import csv, sys, math
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
@@ -25,10 +26,16 @@ def compare(out):
     print(f'PASS {count} rows; max absolute delta {worst:.3g} excluding seconds')
 
 if __name__=='__main__':
-    out=Path(sys.argv[1]).resolve()
-    if out==(ROOT/'results/csv').resolve():
-        raise ValueError('Use a separate directory')
-    if '--compare-only' not in sys.argv:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("out", type=Path, help="Separate folder for E1-E4, e.g. work/replay")
+    parser.add_argument("--compare-only", action="store_true", help="Read an existing replay without Blender")
+    args = parser.parse_args()
+    if not __debug__:
+        parser.error('Run without -O so numerical assertions are enabled.')
+    out = args.out.resolve()
+    if out == (ROOT/'results/csv').resolve():
+        parser.error('Choose a separate directory from the reference CSV files.')
+    if not args.compare_only:
         import experiments.run_real_experiments as e
         import bpy
         out.mkdir(parents=True,exist_ok=True)

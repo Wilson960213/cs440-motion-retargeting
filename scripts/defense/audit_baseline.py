@@ -85,10 +85,10 @@ def audit_web():
 
 
 def audit_deck():
-    with zipfile.ZipFile('docs/cs440_final_slides.pptx') as z:
+    with zipfile.ZipFile('docs/CS440_Defense.pptx') as z:
         for kind in ('slide','notesSlide'):
             print(kind,len([p for p in z.namelist() if re.fullmatch(f'ppt/{kind}s/{kind}[0-9]+.xml',p)]))
-    durations = re.findall(r'^\| \d+ \|[^|]+\| (\d+):(\d+) ',Path('docs/cs440_qa_prep.md').read_text(encoding='utf8'),re.M)
+    durations = re.findall(r'^\| \d+ \| (\d+):(\d+) ',Path('docs/defense_guide.md').read_text(encoding='utf8'),re.M)
     print('talk durations',len(durations),'total seconds',sum(int(m)*60+int(s) for m,s in durations))
 
 

@@ -1,12 +1,13 @@
 @echo off
-rem Double-click entry point for the CS440 deliverable: opens the results page
+rem Double-click entry point for the historical E1-E4 baseline: opens the results page
 rem first (videos, contact sheets, E1-E4 tables and figures), then the folder
 rem so the raw CSVs and PNGs are one click away.
-cd /d "%~dp0"
+setlocal
+cd /d "%~dp0..\.." || exit /b 1
 
-set "PAGE=%~dp0results\blender_real\index.html"
-set "FIGS=%~dp0results\figures"
-set "CSV=%~dp0results\csv"
+set "PAGE=%CD%\results\blender_real\index.html"
+set "FIGS=%CD%\results\figures"
+set "CSV=%CD%\results\csv"
 
 if not exist "%PAGE%" (
   echo Results page not found at %PAGE%

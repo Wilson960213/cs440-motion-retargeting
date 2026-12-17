@@ -4,7 +4,7 @@ Asks the solver to move the left ankle to a target 5 cm away, then reports
 |ankle - target| right after the solve and again after a depsgraph update, so a
 reverting animation channel is distinguishable from a wrong solve.
 
-    .venv\\Scripts\\python.exe scripts\\probe_ik.py
+    .venv\\Scripts\\python.exe scripts\\diagnostics\\probe_ik.py
 """
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(HERE)
+ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, ROOT)
 
 import bpy                                                    # noqa: E402

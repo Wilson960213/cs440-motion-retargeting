@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the CS440 final slide deck (real-asset path, 12 slides, 16:9).
+"""Rebuild the archived E1-E4 baseline deck (real-asset path, 12 slides, 16:9).
 
 Experiment numbers (E1-E4 means, reductions, capsule radius, cell counts) and the
 demo numbers (grounding errors, frame counts) are read from
@@ -23,7 +23,7 @@ from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
 from pptx.enum.shapes import MSO_SHAPE
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(ROOT, "docs", "cs440_final_slides.pptx")
+OUT = os.path.join(ROOT, "docs", "archive", "E1-E4_baseline.pptx")
 FIG = os.path.join(ROOT, "results", "figures")
 BR = os.path.join(ROOT, "results", "blender_real")
 CSV = os.path.join(ROOT, "results", "csv")

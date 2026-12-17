@@ -27,9 +27,9 @@
 | 7. E6 | 第 11 页同时列膝角二阶差分 RMS 从 7.69 降至 6.83 °/帧²、末端误差从 0.319% 升至 0.435%。标准 Soldier 的膝角变化和足底漂移均有小幅恶化。 |
 | 8. E8 | 复跑 [249 帧](../review/evidence/surface_check.csv)，权重 >0.5 的相交帧由 114 降至 81，>0.7 由 111 降至 73。E8 短腿 Soldier 仍为 25/25。第 7 页加入 [E10](../results/defense/checks/mesh_guard.csv)，限腕 40 mm 为 74/249，放宽到 125 mm 才在选区得到 0/249（含该段 0/25），峰值 107.04 mm。后续时间约束降低调整角的相邻变化，保护接口可跳过指定接触。仍缺自动意图识别和全身无碰撞证据。 |
 | 9. 视觉和风格验证 | [E12](../results/defense/checks/avatars.csv) 复核 3 个原版 VRoid × 15 段，另用 A 制作静态网格与骨架共同改变的 Mini 和 Chibi 版。修正了 A 透明服装影响鞋底高度的问题。两个改型留在历史实验中，不计入跨角色验证，也不出现在新版课件和上台视频。 |
-| 10. 旧脚本与路径 | 两套旧演示比例复测一致，历史高度字段与竖直跨度分开。个人路径、历史帧与废弃加载器已清理。[Issue #8](https://github.com/Wilson960213/cs440-motion-retargeting/issues/8) |
+| 10. 旧脚本与路径 | 两套旧演示比例复测一致，历史高度字段与竖直跨度分开。个人路径、原有两个 `frames/` 目录中的 13 张历史帧与废弃加载器已清理。旧诊断入口已迁到 [scripts/diagnostics](../scripts/diagnostics/)。[Issue #8](https://github.com/Wilson960213/cs440-motion-retargeting/issues/8) |
 | 11. 素材 | [来源清单](asset_provenance.md)记录 18 个动作 GLB、3 个 VRM、实验角色与浏览器依赖。现有仓库中部分原文件的再分发依据仍缺证明。离线包排除原始模型、动作文件、工程和原始渲染帧。 |
-| 12. CI 和交付 | [工作流](../.github/workflows/smoke.yml)增加网页蒙皮、数值、PPT、PDF 和三段视频解码检查。真实 bpy 重放提供独立手动任务。本地已运行数值回放，远端记录见 PR 检查。历史 `cs440_final_slides.pptx` 不进离线包。 |
+| 12. CI 和交付 | [工作流](../.github/workflows/smoke.yml)增加网页蒙皮、数值、PPT、PDF 和三段视频解码检查。真实 bpy 重放提供独立手动任务。本地已运行数值回放，远端记录见 PR 检查。[历史底稿](archive/E1-E4_baseline.pptx) 不进离线包。 |
 | 13. 独立验证与参数 | 已完成[六组步行 × 八档参数](../results/defense/checks/sensitivity.csv)与 [E9 源高度传递](validation.md)。两条跑步的平均高度保留率 94.4% 与 94.6% 不能用作接触准确率。[E11](../results/defense/checks/holdout.csv) 留出 Sprint 和 Idle，宽档仍有 3/183 帧相交。尚无双人接触标注或观众盲评。 |
 | 14. 课程与现场 | 提案中写有两人获批，未另见批准记录。实际投影、两人完整限时、课程披露和提交回执须按[现场清单](rehearsal_checklist.md)确认。并未代交课程作业或合并主分支。 |
 

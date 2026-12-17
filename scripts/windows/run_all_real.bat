@@ -1,7 +1,13 @@
 @echo off
-cd /d "%~dp0"
-set "PY=%~dp0.venv\Scripts\python.exe"
-if not exist "%PY%" set "PY=%USERPROFILE%\.workbuddy\binaries\python\versions\3.13.12\python.exe"
+setlocal
+cd /d "%~dp0..\.." || exit /b 1
+set "PY=%CD%\.venv\Scripts\python.exe"
+if defined VIRTUAL_ENV set "PY=%VIRTUAL_ENV%\Scripts\python.exe"
+if not exist "%PY%" (
+  echo Activate a project environment or run setup_env.bat from the repository root.
+  pause
+  exit /b 1
+)
 
 echo === CS440 Retargeting Framework - real-asset path (needs bpy) ===
 echo Using Python: %PY%
@@ -24,17 +30,17 @@ if errorlevel 1 goto :err
 if errorlevel 1 goto :err
 
 echo.
-echo [4/5] Rebuild slides from the CSVs (docs\cs440_final_slides.pptx)...
+echo [4/5] Refresh the archived E1-E4 slides (docs\archive\E1-E4_baseline.pptx)...
 "%PY%" docs\build_slides.py
 if errorlevel 1 goto :err
 
 echo.
-echo [5/5] Rebuild report PDF (docs\cs440_final_report.pdf, needs headless Chrome)...
-"%PY%" docs\build_report.py
+echo [5/5] Verify recorded results against the current defense without rewriting it...
+"%PY%" tests\defense_deck.py
 if errorlevel 1 goto :err
 
 echo.
-echo === ALL DONE (real-asset path) ===
+echo === Baseline complete. The defense and report were left unchanged. ===
 pause
 exit /b 0
 

@@ -4,12 +4,13 @@ rem Two scenes exist: Xbot (joint-visible mannequin, 30 frames) and Soldier
 rem (textured character, 32 frames). Press 1 or 2 within 8 seconds, else 1.
 rem scripts\view_camera.py switches the viewports to the scene camera on launch,
 rem otherwise the file opens in user perspective framing the whole 11 m floor.
-cd /d "%~dp0"
+setlocal
+cd /d "%~dp0..\.." || exit /b 1
 
-set "BL=%~dp0blender_gui\blender-5.1.2-windows-x64\blender.exe"
-set "XBOT=%~dp0results\blender_real\xbot\real_demo.blend"
-set "SOLDIER=%~dp0results\blender_real\soldier\real_demo.blend"
-set "VIEW=%~dp0scripts\view_camera.py"
+set "BL=%CD%\blender_gui\blender-5.1.2-windows-x64\blender.exe"
+set "XBOT=%CD%\results\blender_real\xbot\real_demo.blend"
+set "SOLDIER=%CD%\results\blender_real\soldier\real_demo.blend"
+set "VIEW=%CD%\scripts\view_camera.py"
 
 if not exist "%BL%" (
   echo Blender not found at %BL%

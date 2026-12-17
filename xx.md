@@ -1,8 +1,8 @@
 # CS440 动作重定向 · 复现与答辩记录
 
-2026-12-16 至 2026-12-17，UTC+8。基线 [5c2db16](https://github.com/Wilson960213/cs440-motion-retargeting/commit/5c2db16e8deedcde7ebfd24bf964a2ca694266c9)。分支 `codex/defense-motion-lab`。只开一个草稿 PR，保留 main。按 [课程说明](docs/course_requirements.md) 先准备 12/18 展示，再交 12/20 报告。
+2026-12-16 至 2026-12-18，UTC+8。基线 [5c2db16](https://github.com/Wilson960213/cs440-motion-retargeting/commit/5c2db16e8deedcde7ebfd24bf964a2ca694266c9)。分支 `codex/defense-motion-lab`。只开一个草稿 PR，保留 main。按 [课程说明](docs/course_requirements.md) 先准备 12/18 展示，再交 12/20 报告。
 
-**答辩入口**　[草稿 PR #9](https://github.com/Wilson960213/cs440-motion-retargeting/pull/9) · [新版 12 页 PPT](docs/CS440_Defense.pptx) · [手卡](docs/defense_guide.md) · [第 10 页配套 20 秒视频](results/defense/contact.mp4) · [8 页报告](docs/cs440_final_report.pdf) · [独立复核](review/CS440_Review.md) · [复核证据](review/CS440_Review_Evidence.zip)。12 月 17 日以[逐项验收](docs/closeout.md)和阶段 27 的答辩安排为准。此前阶段保留原始实验、命令及当时的演示安排。
+**答辩入口**　[草稿 PR #9](https://github.com/Wilson960213/cs440-motion-retargeting/pull/9) · [新版 12 页 PPT](docs/CS440_Defense.pptx) · [手卡](docs/defense_guide.md) · [第 10 页配套 20 秒视频](results/defense/contact.mp4) · [8 页报告](docs/cs440_final_report.pdf) · [独立复核](review/CS440_Review.md) · [复核证据](review/CS440_Review_Evidence.zip)。12 月 18 日从[答辩与提交](docs/README.md)进入。[逐项验收](docs/closeout.md)记录限制，阶段 27 记录课件画面，阶段 28 记录目录与打包操作。此前阶段保留原始实验、命令及当时的演示安排。
 
 ## 阶段 0 · 环境与复核 ✅
 
@@ -451,3 +451,38 @@ python -c "from zipfile import ZipFile; from pathlib import Path; import sys; d=
 node --check docs/defense.mjs
 node docs/defense.mjs "$dir" "$dir/source.pptx" review
 ```
+
+## 阶段 28　仓库与交付整理（12 月 18 日）
+
+以答辩分支 `6967e1d` 为起点，在独立副本中复核。主讲文件名、讲者、时长、PPTX、投影 PDF、报告和两个视频内容保持不变。该阶段不改变求解算法、原始资产、测量结果或历史审查结论。
+
+### 查找与迁移
+
+| 任务 | 新入口 |
+|---|---|
+| 选择放映文件与提交材料 | [答辩与提交](docs/README.md)，Windows 双击 `open_defense.bat` |
+| 查 E1–E12 数据、分母与图像来源 | [结果索引](results/README.md) |
+| 安装、只读核对和复现 | [运行指南](scripts/README.md) |
+| 旧 README 的方法、运行示例和 Blender 调试细节 | [基线技术文档](docs/baseline.md) |
+| 旧 `docs/cs440_final_slides.pptx` | [E1–E4 归档底稿](docs/archive/E1-E4_baseline.pptx)，保留原二进制内容 |
+| 根目录早期 `open_*.bat` 和 `run_all*.bat` 六个入口 | [scripts/windows](scripts/windows/)。旧 real 批处理不再重建正式报告。 |
+| 三个 `scripts/probe_*.py` | [scripts/diagnostics](scripts/diagnostics/)。新路径已实跑。 |
+
+### 从仓库根目录核对
+
+先按运行指南配置环境。只检查已有记录和打包时安装 `requirements-defense.txt` 即可。重新计算 E1–E4 使用完整环境。以下命令中 `python` 指向相应环境。
+
+```powershell
+python tests/repository.py
+python tests/defense_deck.py
+python scripts/defense/package.py dist/CS440_Defense.zip
+python scripts/defense/package.py --submission dist/CS440_Submission.zip
+python scripts/defense/reproduce.py work/replay
+python scripts/defense/reproduce.py work/replay --compare-only
+```
+
+- [x] Blender 5.1.2 在 24 fps 下隔离重算 142 行。除耗时字段，最大绝对差 3.18e-9。历史审查的 18 项哈希保持一致。
+- [x] 测试通过合成路径、接触和膝角实验、姿势与手臂约束、留出动作、课件数据和时序。网页核对 45 条时间线与 15,228 个蒙皮姿势。
+- [x] 离线放映包包含清单共 64 项，课程交接包仅两项。额外放入测试 CSV 后，离线包没有收录该文件。用提交模式误指定已有放映包会报错，原文件校验值不变。
+- [x] 用工作副本模拟课程说明与主分支 `4595aa5` 的文本合并，没有冲突。没有向主分支写入内容。
+- [ ] 现场投影、两人真实计时、独立标注、观众盲评和提交回执仍需实际记录。原始资产授权以可核实材料为准。第 27 阶段的双腿相交限制继续适用。

@@ -1,0 +1,4 @@
+# Validate the recorded results, render the portable stage and decode videos.
+# The numerical Blender experiments use requirements.txt instead.
+PyMuPDF>=1.24
+imageio-ffmpeg>=0.5

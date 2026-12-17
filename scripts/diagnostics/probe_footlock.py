@@ -4,7 +4,7 @@ Prints, frame by frame, the stance mask, the anchor each side is pinned to, the
 resulting ankle drift contribution to m2, and the leg reach ratio.  Used to find
 out *where* m2 grows when the IK is switched on instead of assuming a cause.
 
-    .venv\\Scripts\\python.exe scripts\\probe_footlock.py [clip] [proportion]
+    .venv\\Scripts\\python.exe scripts\\diagnostics\\probe_footlock.py [clip] [proportion]
 """
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(HERE)
+ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, ROOT)
 
 from src.io.real_asset import clear_scene          # noqa: E402

@@ -90,5 +90,5 @@ def main(src, out):
 
 
 if __name__ == '__main__':
-    main(sys.argv[1] if len(sys.argv) > 1 else ROOT / 'D:/CS440/tmp/portfolio',
+    main(sys.argv[1] if len(sys.argv) > 1 else ROOT / 'work/portfolio',
          sys.argv[2] if len(sys.argv) > 2 else ROOT / 'results/portfolio/collision_highlight.png')

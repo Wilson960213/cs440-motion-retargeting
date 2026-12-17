@@ -32,8 +32,9 @@ in the submitted proposal (`docs/cs440_project_proposal.pdf`).
 | Submission 2 — final report | Slides + A4-page document (+ optional demo video), sections: introduction, related work, methods, results, discussion | 2026-12-20 23:59 UTC+8 | `docs/CS440_Defense.pptx`, `docs/cs440_final_report.pdf`, demo videos under `results/` |
 | Submission 2 — presentation | Final project presentation, last two sessions (Dec 17–18) | our slot: **Day 2 (Dec 18), 15:30–18:20, room N319, Group 23, order 19** | `docs/CS440_Defense.pptx`, `docs/cs440_qa_prep.md` |
 
-Policy notes: open-source code is allowed in all options with proper acknowledgement of
-the source; the team is Group 23 (2 members, instructor-approved — see proposal).
+The policy allows open-source code with proper acknowledgement.
+The submitted proposal records instructor approval for Group 23 to work as a pair.
+There is no separate approval record in this checkout.
 
 ## Deliverables in this repo
 
@@ -43,6 +44,7 @@ the source; the team is Group 23 (2 members, instructor-approved — see proposa
 | Final report (A4, 8 pages) + HTML source | `docs/cs440_final_report.pdf`, `docs/cs440_final_report.html` |
 | Report / slide builders | `docs/build_report.py`, `docs/defense.mjs` |
 | Presentation runbook and Q&A prep | [Timed guide](defense_guide.md), [Q&A](cs440_qa_prep.md) |
+| Opening on slide 2 | Play `transfer.mp4` (7 seconds) from the [offline package](README.md). |
 | Live demo on slide 10 | [20-second film](../results/defense/contact.mp4), played separately |
 | Optional follow-up | [60-second film](../results/defense/extension/showcase.mp4) and [offline lab](../results/defense/extension/CS440_Lab.html) in the same folder |
 | Reproduction and verification | [Stage log](../xx.md), [offline packaging](../scripts/defense/package.py) |
@@ -50,4 +52,4 @@ the source; the team is Group 23 (2 members, instructor-approved — see proposa
 | Earlier demo videos | `results/blender_anime/anime_demo.mp4`, `results/blender_real/xbot/real_demo.mp4`, `results/blender_real/soldier/real_demo.mp4` |
 | Code | `src/`, `experiments/`, `scripts/`, `config/`, `tests/` |
 | Results (CSVs, figures) | `results/csv/`, `results/figures/` |
-| Framework overview (proposal → module map, environment, running, results layout) | `README.md` |
+| Implementation and execution | [Baseline methods](baseline.md), [commands](../scripts/README.md), [E1–E12 evidence](../results/README.md) |

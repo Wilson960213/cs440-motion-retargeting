@@ -1,4 +1,6 @@
-# Core (works with managed Python 3.13.12, no Blender needed)
+# Python 3.13. The full environment includes the read-only delivery tools.
+-r requirements-defense.txt
+# Numerical analysis and plotting
 numpy>=2.0
 matplotlib>=3.8
 
@@ -6,7 +8,7 @@ matplotlib>=3.8
 # Install into the framework .venv (NOT global). bpy 5.1.x has cp313 wheels.
 bpy==5.1.2
 
-# Docs build (docs/build_slides.py); not needed to run the experiments
+# Historical E1-E4 slide builder and demo composition
 python-pptx>=1.0
 Pillow>=10
 

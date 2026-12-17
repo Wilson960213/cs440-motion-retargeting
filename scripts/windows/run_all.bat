@@ -1,7 +1,13 @@
 @echo off
-cd /d "%~dp0"
-set "PY=%~dp0.venv\Scripts\python.exe"
-if not exist "%PY%" set "PY=%USERPROFILE%\.workbuddy\binaries\python\versions\3.13.12\python.exe"
+setlocal
+cd /d "%~dp0..\.." || exit /b 1
+set "PY=%CD%\.venv\Scripts\python.exe"
+if defined VIRTUAL_ENV set "PY=%VIRTUAL_ENV%\Scripts\python.exe"
+if not exist "%PY%" (
+  echo Activate a project environment or run setup_env.bat from the repository root.
+  pause
+  exit /b 1
+)
 
 echo === CS440 Retargeting Framework ===
 echo Using Python: %PY%
@@ -33,7 +39,7 @@ if errorlevel 1 goto :err
 
 echo.
 echo === ALL DONE ===
-echo Results in: %~dp0results
+echo Results in: %CD%\results
 echo Open 3D demo: double-click open_demo.bat
 pause
 exit /b 0

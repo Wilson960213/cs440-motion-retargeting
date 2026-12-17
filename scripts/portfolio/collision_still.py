@@ -7,7 +7,7 @@ the hit counts are asserted against review/evidence/surface_check.csv (199 -> 95
 
 Run with the full Blender binary for Cycles OptiX:
   blender.exe -b --factory-startup --python scripts/portfolio/collision_still.py -- \
-      --out D:\\CS440\\tmp\\portfolio --samples 32
+      --out work/portfolio --samples 32
 """
 import argparse
 import csv

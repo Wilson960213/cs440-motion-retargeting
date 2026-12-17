@@ -2,10 +2,10 @@
 
 Counts how many frames (and how many consecutive pairs) the stance detector
 returns for each clip across the E4 grid.  Consecutive pairs are what m2 can
-actually measure, so a clip with three isolated stance frames reports zero sliding
-no matter what the pipeline does - that is why this is measured rather than assumed.
+actually measure, so a clip with three isolated stance frames has undefined sliding.
+Report the number of valid pairs alongside the measured value.
 
-    .venv\\Scripts\\python.exe scripts\\probe_stance.py
+    .venv\\Scripts\\python.exe scripts\\diagnostics\\probe_stance.py
 """
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(HERE)
+ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, ROOT)
 
 import bpy                                                       # noqa: E402

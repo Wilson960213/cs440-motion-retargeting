@@ -1,4 +1,5 @@
-"""Cross-check the defense against E1–E12 and build a portable offline ZIP."""
+"""Verify E1-E12 and build an offline defense ZIP or a two-file submission."""
+import argparse
 import base64
 import csv
 import hashlib
@@ -187,9 +188,15 @@ def package(target):
     for name in ("e1_fixed", "sensitivity", "arm_path", "flight_frames", "flight_transfer", "mesh_guard", "holdout", "avatars", "shoe_A", "shoe_B"):
         entries[f"data/checks/{name}.csv"] = STUDY / "checks" / f"{name}.csv"
     entries.update({f"data/{p.name}": p for p in (STUDY / "surface.csv", STUDY / "pairs.csv")})
-    for folder in (EXT, STUDY / "probe"):
-        for p in sorted(folder.glob("*.csv")):
-            entries[f"data/{folder.name}/{p.name}"] = p
+    # List public measurements explicitly. Local observer exports must stay local.
+    evidence = {
+        EXT: ("arm_frames", "arm_frames_wide", "arms", "arms_pose", "arms_wide",
+              "flight", "legs", "phase_counts", "phases", "release", "rescore"),
+        STUDY / "probe": ("probe_cases", "probe_knees", "probe_leg", "probe_pairs"),
+    }
+    for folder, stems in evidence.items():
+        for stem in stems:
+            entries[f"data/{folder.name}/{stem}.csv"] = folder / f"{stem}.csv"
     start = """CS440 · Group 23 · 12 月 18 日答辩
 请先解压整个目录。直接打开 CS440_Stage.html 即可断网一键放映。第 2、10 页按空格播放，结束后停在原页，再按空格翻页。按 V 重播。
 也可以采用以下 PowerPoint 方案。
@@ -242,12 +249,54 @@ def package(target):
         playback = z.read("CS440_Stage.html")
         for film in ("transfer.mp4", "contact.mp4"):
             assert base64.b64encode(z.read(film)) in playback
-        print("Verified", target, len(z.namelist()), "files")
+        return len(z.namelist())
+
+
+def submission(target):
+    """One copy of the current slides and the A4 report. No other files."""
+    files = (PPT, PDF)
+    with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_DEFLATED) as z:
+        for path in files:
+            z.write(path, arcname=path.name)
+    with zipfile.ZipFile(target) as z:
+        assert z.namelist() == [p.name for p in files]
+        assert all(z.read(p.name) == p.read_bytes() for p in files)
+        return len(files)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("target", nargs="?", type=Path, help="Output .zip. Omit to verify only.")
+    parser.add_argument("--submission", action="store_true", help="Include only the PPTX and A4 PDF.")
+    args = parser.parse_args()
+    target = args.target
+    if not __debug__:
+        parser.error("Run without -O to enable validation.")
+    if args.submission and target is None:
+        parser.error("--submission requires a ZIP destination")
+    if target is not None:
+        if target.suffix.lower() != ".zip" or target.is_dir() or target.is_symlink():
+            parser.error("Choose a regular .zip file, for example dist/CS440_Defense.zip")
+        if target.exists():
+            if not zipfile.is_zipfile(target):
+                parser.error("Destination is not a ZIP. Choose a new file.")
+            with zipfile.ZipFile(target) as old:
+                members = set(old.namelist())
+                matches = members == {PPT.name, PDF.name} if args.submission else (
+                    {PPT.name, PDF.name, "manifest.json", "CS440_Stage.html"} <= members)
+            if not matches:
+                parser.error("The existing archive has a different purpose. Choose a new file.")
+    verify()
+    if target is None:
+        return
+    target.parent.mkdir(parents=True, exist_ok=True)
+    # Validate the new file before replacing a previously verified package.
+    with tempfile.TemporaryDirectory(dir=target.parent) as folder:
+        candidate = Path(folder) / target.name
+        count = (submission if args.submission else package)(candidate)
+        candidate.replace(target)
+    print("Verified", target, count, "files")
 
 
 if __name__ == "__main__":
-    if not __debug__:
-        raise RuntimeError("Run without -O to enable validation.")
-    verify()
-    if len(sys.argv) > 1:
-        package(Path(sys.argv[1]))
+    main()
