@@ -80,6 +80,18 @@ def comparison(i,overlay=True):
     return im
 
 
+def knees(i,overlay=True):
+    # Show the measured joint, avoiding an unrelated torso collision above it.
+    source=comparison(i,overlay)
+    im=source.copy()
+    draw=ImageDraw.Draw(im)
+    draw.rectangle((0,190,W,913),fill=BG)
+    for j in range(2):
+        x=round(TRACK[5][j][0][1][0]*W)
+        im.paste(source.crop((x-337,518,x+337,914)).resize((946,556),Image.Resampling.LANCZOS),(7+960*j,254))
+    return im
+
+
 def detail(i):
     im,d=base("E6    /    SLOW MOTION","Follow the left knee as the foot unlocks",
               "The hard lock ends at frame 5. The fit spreads the correction into the swing.")
@@ -177,7 +189,7 @@ def arms(i):
 
 
 def encode():
-    sources=[(comparison(5),"release"),(detail(5),"knee"),(result(),"summary"),
+    sources=[(knees(5),"release"),(detail(5),"knee"),(result(),"summary"),
              (windows(4),"windows"),(arms(5),"arms")]
     for im,stem in sources:
         im.save(DIR/(stem+"_check.png"))
@@ -201,9 +213,9 @@ def encode():
         for i in range(24): send(first.overview(i,"0.25x"),4)
         for i in range(6,10): send(first.close(i),36)
         send(first.findings(),168)
-        for i in range(25): send(comparison(i,False),1)
-        for i in range(25): send(comparison(i),4)
-        send(comparison(24),19)
+        for i in range(25): send(knees(i,False),1)
+        for i in range(25): send(knees(i),4)
+        send(knees(24),19)
         for i in range(3,8): send(detail(i),48)
         send(result(),168)
         for i in range(25): send(windows(i),9)

@@ -200,7 +200,7 @@ def collision_frame_plate(seq_dir, row, idx, total):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument('--source', required=True)
-    p.add_argument('--out', default=str(ROOT / 'results/portfolio/portfolio_demo.mp4'))
+    p.add_argument('--out', default='portfolio_legacy.mp4')
     p.add_argument('--poster-dir', default=str(ROOT / 'results/portfolio'))
     p.add_argument('--clean-plate', default=str(ROOT / 'results/portfolio/collision_clean_case.png'))
     args = p.parse_args()

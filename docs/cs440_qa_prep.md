@@ -1,5 +1,14 @@
 # CS440 final presentation — runbook & Q&A prep
 
+## Current presentation · slides 1, 2, 7, 9 and 12
+
+- **Why use the same dancer?** Keeping face and clothing constant makes a change in reach obvious. We edited vertices, facial morphs and joint positions before applying motion. We kept the original weights. 中文提示：同源改型，非三个独立建模样本。原版为动漫风三维模型，不称写实人物。
+- **Why test long legs?** They reverse the failure. Short legs float, long legs sink. 中文提示：长腿只用于检验反方向的比例误差。
+- **Is the video a browser demo?** Blender renders the target. The source skeleton comes directly from the Mixamo file. The web player is a separate interactive example. 中文提示：先看原始关节和实际角色同动，再讲三个造型。网页是选看。
+- **Does the shoe fit prove success?** No. On A's salsa, invisible trousers created a 51.43 mm gap. Fitting shoe vertices fixes height on selected frames. Sliding and motion quality require other tests. 中文提示：拟合值不能证明接触判断准确。
+- **Did you solve collisions?** At the original wrist limit 74 of 249 frames still intersect. At 125 mm the selected regions clear, at a cost of up to 107.04 mm. Three of 183 held-out frames still intersect. 中文提示：旧 E8 的 25/25 和新增 E10 的 0/25 属于不同位移预算。
+
+
 **Slot:** Day 2 (Dec 18, 2026), 15:30–18:20 · Group 23 · order 19 (Luo Weicheng, Wang Ruifan listed).
 **Report deadline:** Dec 20, 2026, 23:59 UTC+8 (slides + A4 document + optional demo video; one set per group; Dropbox link from the Moodle announcement).
 

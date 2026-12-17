@@ -54,7 +54,7 @@ def still(i):
 def overview(i,rate):
     im=still(i).resize((W,H),Image.Resampling.LANCZOS)
     d=ImageDraw.Draw(im)
-    label(d,60,49,'CS440    /    MOTION RETARGETING                                      XBOT    /    CHIBI WALK',26,MUTE,True)
+    label(d,60,49,'CS440    /    MOTION RETARGETING                                      XBOT    /    SHORT-LEG WALK',26,MUTE,True)
     label(d,1860,49,f'{rate}     /     {i+1:02d} of 24',26,MUTE,True,'rm')
     d.line((60,87,1860,87),fill=LINE,width=2)
     d.rectangle((0,916,W,H),fill=BG)

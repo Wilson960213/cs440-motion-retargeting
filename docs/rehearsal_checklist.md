@@ -1,14 +1,14 @@
 # 12 月 18 日答辩现场核对清单
 
-场次：12 月 18 日 15:30–18:20，N319，第 19 顺位。单组限时以老师现场安排为准；彩排预算为主讲 9 分 10 秒（含第 10 页 20 秒视频）+ 50 秒缓冲。详细讲稿与追问口径见 [defense_guide.md](defense_guide.md) 和 [cs440_qa_prep.md](cs440_qa_prep.md)。
+场次：12 月 18 日 15:30–18:20，N319，第 19 顺位。单组限时以老师现场安排为准；彩排预算为主讲 9 分 10 秒（含第 2 页 15 秒与第 10 页 20 秒视频）+ 50 秒缓冲。详细讲稿与追问口径见 [defense_guide.md](defense_guide.md) 和 [cs440_qa_prep.md](cs440_qa_prep.md)。
 
 ## 出发前（12/17 晚或 12/18 上午）
 
-- [ ] 将 `CS440_Defense_1217.zip` 整包解压到独立目录。文件总数与各项 SHA-256 见 `manifest.json`。
-- [ ] 确认同目录有：`CS440_Defense.pptx`、`CS440_Slides.pdf`、`contact.mp4`、`showcase.mp4`、`CS440_Lab.html`、`cs440_final_report.pdf`、`defense_guide.md`、`cs440_qa_prep.md`、`comparison.jpg`、`findings.png`、`portfolio_demo.mp4`、`poster_*.png`、`collision_highlight.png`、`CS440_Window_Check.html`、`closeout.md`。
+- [ ] 将 `CS440_Defense.zip` 整包解压到独立目录。文件总数与各项 SHA-256 见 `manifest.json`。
+- [ ] 确认同目录有：`CS440_Defense.pptx`、`CS440_Slides.pdf`、`contact.mp4`、`showcase.mp4`、`CS440_Lab.html`、`cs440_final_report.pdf`、`defense_guide.md`、`cs440_qa_prep.md`、`comparison.jpg`、`findings.png`、`portfolio_demo.mp4`、`source_target.jpg`、`avatar_trio.jpg`、`CS440_Window_Check.html`、`closeout.md`。
 - [ ] 断网试放：PPT 打开正常、`contact.mp4` 从头能播放、`CS440_Lab.html` 双击可交互、`portfolio_demo.mp4` 可播。
 - [ ] 备一份 U 盘 + GitHub 仓库链接（`codex/defense-motion-lab`，草稿 PR #9）；不要临时从 main 下载，main 是旧版 7 页报告。
-- [ ] 把 `contact.mp4` 暂停在开头，PPT 打开在第 1 页，关闭通知/休眠/屏保。
+- [ ] 把 `portfolio_demo.mp4` 与 `contact.mp4` 暂停在开头，PPT 打开在第 1 页，关闭通知/休眠/屏保。
 
 ## 设备与投影
 
@@ -25,7 +25,7 @@
 - [ ] 复述关键口径：
   - m2 是连续支撑帧对水平踝位移之和 ÷ 身高，再对有定义片段等权平均（Xbot E1：5/4/4 片段）。
   - 标准 Xbot 五段平均为 0.210 H，单独步行为 0.786 H。固定 22 对步行时，三组 L4 是 0.04、19.35、32.45 mm/对。
-  - E8 的 199 和 95 指单帧面数。249 帧中有相交的帧数从 114 降至 81。短腿 Soldier 步行仍有 25/25 帧相交。
+  - E8 的相交帧数从 114 降至 81。E10 同上限 74，宽档 0（含短腿 Soldier 步行 0/25）。E11 留出仍有 3/183。
   - E9 只验证高度传递。E4 没有独立标签，不能把最宽门限的误差直接归于误锁。
   - 142 条运行 = 94 种去重配置；E1 的 45 种全部包含在 E2 的 75 种里。
   - E5 的 84.6% 只属于踝检测器选出的 80 对；换标准比例 20 mm 窗口的 165 对是 5.8%。
@@ -35,7 +35,7 @@
 - [ ] PPT 异常先切到 `CS440_Slides.pdf`，视频也打不开时用 `comparison.jpg`、`findings.png` 口述第 10 页。
 - [ ] 时间只剩 1 分钟：直接讲第 10 页，再说明跑步样本不足。
 - [ ] 追问交互：PPT 最小化后 `CS440_Lab.html`（默认短腿 Soldier 腿第 6 帧；E7/E8 标签切换），或播 `showcase.mp4`（18 s 膝盖，41 s 窗口，51 s 手臂）。
-- [ ] 展示类追问：`portfolio_demo.mp4`（19.8 秒：二次元角色、标准 vs Q 版同步、穿模多帧序列与干净案例）、`collision_highlight.png` 与 `collision_clean_case.png`；网页实时比例面板需按 README §1d 启动本地服务，不能直接双击。
+- [ ] 第 2 页展示原始关节与舞者同步，三种造型同跳。15 秒主片由 Wang 现场解说。追问再开 HTML，实时比例面板默认为关闭。
 - [ ] 数据与限制口径见 `asset_provenance.md`：不承诺全部资产可自由再分发；VRoid 展示不计入 E1–E9。
 
 ## 答辩后（12 月 20 日 23:59 UTC+8 前）

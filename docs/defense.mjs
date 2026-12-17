@@ -86,25 +86,27 @@ for(const [i,p] of ['standard','chibi','longleg'].entries()){
  values.push([row,String(group('L0_naive').length),pairs,...['L0_naive','L4_full'].map(l=>avg(group(l)).toFixed(4))]);
 }
 
-page(1,'','','',['Ask the audience to follow the shoe when the same motion moves to a shorter body. The title image uses two actual Xbot poses.'],['Group 23, CS440 proposal. Blender render of walk frame 8 at two proportions.']);
-await pic('cover',560,0,720,720,'Standard and short-leg Xbot in the same walking pose');
-box('Course',55,67,494,44,'CS440    COMPUTER GRAPHICS',15,sky,true);
-box('Title',49,183,508,284,'Motion Retargeting\nto Anime-Proportioned\nCharacters',33,white,true);
-box('Authors',56,526,486,90,'Wang Ruifan    1230027498\nLuo Weicheng    1230024266',17,white);
-box('Session',56,645,480,36,'Group 23      18 December 2026',14,muted);
+page(1,'','','',['If a dancer changes costume, we keep the choreography. What if her legs become half as long? We want one performance to work across several versions of the same avatar.','The original avatar is a VRoid sample. We changed its rest mesh and joint positions to create the two smaller designs.'],['Group 23. AvatarSample A by pixiv, Mixamo motion. scripts/portfolio/avatar_variants.py.']);
+await pic('hero.png',485,28,792,660,'One VRoid avatar in original, mini and chibi proportions, all performing the same move');
+box('Course',53,69,418,43,'CS440    COMPUTER GRAPHICS',14,sky,true);
+box('Title',48,184,430,191,'One dancer,\nthree styles',42,white,true);
+box('Subtitle',52,389,418,106,'Motion retargeting from\nMixamo to VRoid',21,mint,true);
+box('Authors',54,531,427,80,'Wang Ruifan    1230027498\nLuo Weicheng    1230024266',16,white);
+box('Session',54,643,421,38,'Group 23      18 December 2026',14,muted);
 
-page(2,'Shorter legs can leave both feet above the floor','We replayed the same joint rotations on a short-legged Xbot','E1. The render shows frame 8 of one walk. The mean covers all five Xbot clips at 24 fps.',
- ['Point to the orange character and its shadow. Then show the blue result after horizontal locking and root adjustment.','The older 30 fps walk demo uses milder proportions. Its mean gap is 0.370 m. This slide uses the full 24 fps L4 pipeline.'],['Report section 5.1, Table 2. results/csv/real_e1.csv. Rendered from the 24 fps E1 poses.']);
+page(2,'Can one dance fit three versions of a character?','We map the Mixamo performance onto a VRoid avatar and adapt it to two smaller builds','E12 covers the three original VRoid models. The mini and chibi designs share Avatar A’s mesh topology and weights.',
+ ['Play portfolio_demo.mp4 once for 15 seconds. First, follow the source joints and the avatar on the right. The three versions then share a beat. The second dancer is Avatar B.','We transferred 22 joint rotations and adjusted hip travel for leg length. Our check covers three original avatars and 15 clips each. It checks the transfer math. A viewer still has to judge the result.'],['results/defense/checks/avatars.csv. scripts/portfolio/transfer.py. Native VRoid samples A, B and C.']);
+await pic('results/portfolio/source_target.jpg',64,191,750,422,'The Mixamo skeleton and the VRoid dancer at the same instant');
+box('Action',850,202,360,60,'Watch the feet',25,mint,true);
+box('Clip cue',851,278,351,110,'The beat stays the same. Shorter legs change where the shoes land.',18,white);
+box('Transfer',851,419,347,67,'22 joints',27,sky,true);
+box('Scope',852,492,353,125,'We checked 15 clips on each of 3 VRoid avatars, covering 3,807 frames.',17,muted);
+
+page(3,'Short legs float and long legs sink','We use Xbot to isolate the effect of proportions while keeping the motion and skin weights fixed','E1. The image compares one short-leg pose before and after correction. The mean gaps cover five Xbot clips at 24 fps.',
+ ['The dance showed a use case. For a controlled test we changed selected bone lengths on Xbot. The short setting halves the thigh and shin. The long setting increases them by 50 and 55 percent.','Copying the same rotations leaves an air gap or sends the soles into the floor. After grounding, the mean short-leg gap falls below 0.1 millimetres by construction.'],['Report sections 3 and 5.1. config/proportions.json. results/csv/real_e1.csv.']);
 await pic('height',64,178,690,453,'Short-leg Xbot floating before correction and grounded after L4');
-pair(213,'0.438 m','Mean gap before correction on the short-legged rig',orange,810,395,36);
-pair(420,'Under 0.1 mm','Mean gap after L4 moves the lowest foot vertex to the floor',mint,810,398,28);
-
-page(3,'We change the proportions before solving the pose','Each method starts with the same target skeleton for that proportion','E1–E4. Xbot has 67 bones and 49,112 triangles. The separate VRoid showcase demonstrates cross-rig transfer.',
- ['The white, blue and green poses share the same clip and frame. In the real GLB path we match short Mixamo names. The fallback uses a joint map.','Scaling a parent also scales its children. We compensate for the inherited scale along each local bone axis.'],['Report sections 3.1–3.2 and Table 1. config/proportions.json. Xbot walk frame 8 after L4.']);
-await pic('ratios',64,178,664,450,'Standard, short-leg and long-leg variants in the same walk');
-box('Rig text',779,204,435,58,'Three versions of Xbot',23,white,true);
-box('Rig changes',779,285,420,142,'The short rig halves the upper and lower leg lengths. Its head scale rises to 1.9 times the original.',18,muted);
-box('Long leg',779,471,420,124,'The long rig stretches the thigh by 50% and the shin by 55%.',18,mint,true);
+pair(209,'0.438 m above','Mean sole height for short legs before correction',orange,803,400,29);
+pair(410,'0.470 m below','Mean penetration for long legs before correction',sky,803,400,29);
 
 page(4,'The ankle and the sole move differently','L1 shifts the hips. L2 restores forward travel. L3 locks the ankle. L4 grounds the sole','Short-leg Xbot, frames 7 to 8. We measured displacement on the left sole in this single step.',
  ['L1 shifts root height. L2 estimates horizontal travel from the median movement of the supporting foot. L3 runs iterative two-bone CCD. L4 sets height from the skinned foot.','Either foot can qualify relative to the lower foot. Both can qualify together. The speed test uses vertical change per frame.'],['Report sections 3.2–3.4 and section 5.5. src/retarget/real_pipeline.py. scripts/defense/study.py.']);
@@ -129,15 +131,13 @@ table(64,194,[284,140,208,255,263],[63,75,75,75],values,1,19);
 box('Walking example',65,520,1145,63,'Standard Xbot averaged 0.210 H. Its walk alone scored 0.786 H.',23,teal,true);
 box('Coverage',66,593,1150,48,'On the 22 standard walk pairs, L4 drift averaged 0.04, 19.35 and 32.45 mm per pair, in row order.',17,dim);
 
-page(7,'Arm correction leaves some intersections','Short-leg Soldier, walk frame 6. We highlighted intersecting surfaces and limited hand motion to 40 mm','E8. We tested selected forearm, hand and torso triangles with skin weights above 0.5 across 249 frames.',
- ['The original leg pipeline leaves arm penetration unchanged. The image shows short-leg Soldier walking at frame 6, with 199 affected arm faces before and 95 after.','All 25 walking frames still contain intersections. A separate run frame reached zero in the selected regions. That single frame cannot establish whole-body clearance.'],['Report Table 7 and section 6. review/evidence/surface_check.csv. results/defense/extension/arms.csv.']);
-await pic('collision_before.png',64,189,355,355,'Highlighted arm and torso intersections before correction');
-await pic('collision_after.png',430,189,355,355,'Remaining intersections after an eight-degree change on both sides');
-box('Before faces',65,561,352,62,'Before   199 arm faces',17,white,true,'center');
-box('After faces',431,561,352,62,'After   95 arm faces',17,mint,true,'center');
-pair(183,'3.34 to 1.26 mm','Mean depth of skin inside the torso capsule',mint,824,390,24);
-pair(355,'114 to 81 frames','Short-leg Soldier still had intersections in 25 of 25 walking frames.',orange,824,398,24);
-box('Hand displacement',824,555,396,85,'The largest hand shift was 39.83 mm.',16,white,true);
+page(7,'Keeping arms clear can move the hands too far','The capsule method cut mean depth from 3.34 to 1.26 mm. We then checked the actual arm and torso surfaces','E8 and E10–E11. A hit means selected triangles intersect at a sampled frame. These checks exclude other body regions.',
+ ['At the same 40 mm wrist limit, the mesh search leaves 74 hit frames compared with 81 for the capsule method. At 125 mm, it clears the selected regions on all 249 frames.','Short-leg Soldier goes from 25 of 25 to zero at the wider limit. A wrist moves as far as 107.04 mm. Three of 183 held-out frames still have intersections, all in Sprint. Protect intentional hand contact.'],['Report Table 7 and section 6. review/evidence/surface_check.csv. results/defense/checks/mesh_guard.csv and holdout.csv.']);
+table(64,192,[218,161,203,176],[56,68,68,68,68],[['Method','Wrist limit','Hit frames','Peak shift'],['Original','None','114 / 249','0 mm'],['Capsule','40 mm','81 / 249','39.83 mm'],['Mesh','40 mm','74 / 249','39.98 mm'],['Mesh','125 mm','0 / 249','107.04 mm']],3,17);
+box('Budget',852,206,355,59,'A wider limit',23,mint,true);
+box('Soldier',852,284,359,126,'Short-leg Soldier went from 25 hits in 25 walk frames to zero.',18,white);
+box('Cost',852,421,354,115,'Moving a wrist by 10.7 cm could break a deliberate touch.',18,orange,true);
+box('Holdout',66,567,1142,78,'On two held-out motions, 3 of 183 frames still had hits. All three came from Sprint.',20,sky,true);
 
 page(8,'Forcing the feet to the floor erases clearance','Blue forces contact in every frame. Green transfers the source height when the feet stay above the floor','E9. Eight Xbot frames and six Soldier frames exceed 5 mm. We have no independent contact labels.',
  ['E2. Recovering root travel reduced mean m2 from 0.1589 to 0.0497 H across 13 valid cells. Ankle locking reduced it to 0.0007 H.','Compare the blue and green short-leg runs at frame 5. The source clearance is 94.35 mm. We ignore isolated peaks and any source support flag.','The source clips provide eight and six candidate frames above five millimetres. The ratios describe transferred height, and we have no measure of contact accuracy. We reuse each source at three proportions. Neither clip supplies independent labels.'],['Report Tables 3 and 6, section 6. results/defense/checks/flight_transfer.csv and flight_frames.csv.']);
@@ -147,11 +147,13 @@ box('Xbot flight',800,333,407,63,'94.4%   Xbot',29,mint,true);
 box('Soldier flight',800,420,407,63,'94.6%   Soldier',29,mint,true);
 box('Flight reference',801,522,390,105,'L4 kept about 0% on both clips. This test uses the source height as the reference.',17,muted);
 
-page(9,'One measured pair gives a misleading zero','We rescored each result on the same eight pairs from the default detector','E4. Short-leg Xbot walk. The last column gives mean ankle motion per pair. E3 varied lock strength separately.',
- ['E3 varies a constant lock strength, so its near-linear response follows from interpolation.','E4 changes both speed and height thresholds. At the loosest setting the maximum reach ratio is 1.0722. Without independent labels we cannot tell which additional frames were truly airborne.'],['Report section 5.3. review/evidence/e4_frozen.csv. results/csv/real_e3.csv and real_e4.csv.'],false);
-table(64,193,[238,239,193,154,326],[62,74,74,74],[['Gate','Speed / height','Pairs','m2','Fixed window (mm)'],['Strict','0.002 / 0.020','1','0','11.074'],['Default','0.008 / 0.035','8','0.000186','0.032'],['Loose','0.016 / 0.050','22','0.067886','6.058']],2,17);
-box('Reach',65,516,1145,53,'At the loosest setting, the ankle target exceeded the leg’s reach.',22,teal,true);
-box('Limits',66,590,1144,54,'The peak reach ratio was 1.0722. We need independent labels to identify false locks.',17,dim);
+page(9,'An invisible layer held the dancer above the floor','The mesh for the shorts continued below the shoes even where its texture was transparent','E12. Avatar A, Salsa. Both images show frame index 70. The mean covers 121 frames before the body clearance check.',
+ ['On the left, the solver grounds a hidden piece of clothing. The dancer still floats. On the right we use the vertices of her shoes. The zero follows directly from fitting those vertices.','This is a height repair. We still need to check sideways slip, which is the next demo.','Backup for E4 on Xbot. Strict, default and loose gates yield 11.074, 0.032 and 6.058 mm on the same eight pairs. Peak reach is 1.0722. We have no independent contact labels.'],['results/defense/checks/avatars.csv. scripts/portfolio/avatar_variants.py. review/evidence/e4_frozen.csv.']);
+await pic('shoePair.png',64,187,731,411,'At the same point in the salsa, a shoe floats above its shadow on the left and meets the floor on the right');
+box('Before',65,604,356,46,'Original grounding',16,orange,true,'center');
+box('After',433,604,359,46,'Shoe-based grounding',16,mint,true,'center');
+pair(206,'51.43 mm','Mean absolute gap under the shoes with the original method',orange,832,370,30);
+pair(420,'Under 0.1 mm','Fitting the sole fixes height. The shoe can still slide sideways.',mint,832,376,25);
 
 page(10,'The rolling anchor reduces mean sole drift','We measured the shoe surface on six walks and held the solved poses fixed for rescoring','E5 and E7. The image shows one short-leg walk. Each of the six cases contributes equally to both comparisons.',
  ['At 6:25 point to the blue ankle. At 6:40 switch to contact.mp4 for 20 seconds and return at 7:00.','On frames 7 to 8, the fixed ankle moves 0.07 mm while its sole moves 14.09 mm. The rolling ankle moves 12.28 mm and its sole moves 1.44 mm.','The image shows clip averages. The headline covers six walks. Distinct vertex subsets estimate and score the correction. Compare both windows.'],['Report Tables 4 and 6. results/defense/pairs.csv, surface.csv and extension/rescore.csv.']);
@@ -167,18 +169,18 @@ await pic('results/defense/extension/knee.jpg',64,189,730,411,'Frame six after a
 pair(207,'7.69 to 6.83','Knee angle variation in degrees per frame squared',mint,837,382,29);
 pair(408,'0.319% to 0.435%','End-effector error as a fraction of height',orange,837,385,24);
 
-page(12,'Contact timing changes the measured benefit','We kept the poses fixed and separated the pairs that both timing rules selected','E7. The source selects 55 pairs, each used at three proportions. Neither rule supplies independent labels.',
+page(12,'The dance transfers, but contact needs a closer look','We kept the poses fixed and separated the pairs that both timing rules selected','E7. The source selects 55 pairs, each used at three proportions. Neither rule supplies independent labels.',
  ['Close on the two rows. The 71 shared pairs improve, but the additional 94 source-only pairs get slightly worse.','The target-only group contributes another nine pairs. Each case has equal weight. E5 has just five running pairs. Invite questions about measurement and trade-offs.'],['Report Table 6. review/evidence/overlap.csv, 20 mm. Group 23. github.com/Wilson960213/cs440-motion-retargeting/pull/9']);
-table(64,200,[330,112,178,193],[64,99,99],[['Scoring window','Pairs','Fixed (mm)','Rolling (mm)'],['Both rules','71','5.50','0.87'],['Source only','94','39.47','41.00']],1,18);
-box('Closing label',915,203,282,68,'Next test',23,sky,true);
-box('Next step',916,285,287,205,'Have two observers label heel and toe contact on unseen clips before comparing methods.',17,white);
-box('Thanks',65,535,860,76,'Questions?',33,mint,true);
+table(64,200,[263,99,148,169],[59,83,83],[['Scoring window','Pairs','Fixed (mm)','Rolling (mm)'],['Both rules','71','5.50','0.87'],['Source only','94','39.47','41.00']],1,17);
+await pic('results/portfolio/avatar_trio.jpg',768,200,444,250,'The same avatar dancing with three different builds');
+box('Next step',66,463,1145,73,'Next we need two observers to mark heel and toe contact independently.',19,white);
+box('Thanks',65,543,860,64,'Questions?',30,mint,true);
 box('Team',67,612,1055,38,'Wang Ruifan and Luo Weicheng     /     CS440 Group 23',15,muted);
 const candidatePath=path.join(draft,'candidate.pptx');
 await (await PresentationFile.exportPptx(deck)).save(candidatePath);
 const version=process.argv[4]||'v1';
 const finalPath=path.join(final,version+'.pptx');
-const owners=[5,6,9,12];
+const owners=[5,6,7,12];
 const validate=async()=>await finalizePresentation({
  explicitTotalSlideCount:12,workspaceDir:dir,candidatePath,finalPath,
  pythonExecutable:process.env.RUNTIME_PYTHON,integrityValidatorPath:helper('inspect_presentation_package_integrity.py'),

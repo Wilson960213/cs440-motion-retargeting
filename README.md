@@ -4,14 +4,14 @@
 
 Use [CS440_Defense.pptx](docs/CS440_Defense.pptx) on this branch. The [slide PDF](docs/CS440_Slides.pdf) is a projection backup. The older E1–E4 file is historical. [Review status](docs/closeout.md) links each correction to its evidence and lists the checks that still need people or new data.
 
-Follow the [9 min 10 s presenter guide](docs/defense_guide.md). The [rehearsal checklist](docs/rehearsal_checklist.md) covers packing, timing, projection checks and the 12/20 submission. On slide 10 play [contact.mp4](results/defense/contact.mp4) separately for 20 seconds. The [shoe close-up](results/defense/comparison.jpg) and [six walking cases](results/defense/findings.png) are backups.
+Follow the [9 min 10 s presenter guide](docs/defense_guide.md). The [rehearsal checklist](docs/rehearsal_checklist.md) covers packing, timing, projection checks and the 12/20 submission. On slide 2 play [One dancer, three styles](results/portfolio/portfolio_demo.mp4) for 15 seconds. On slide 10 play [contact.mp4](results/defense/contact.mp4) separately for 20 seconds. The [shoe close-up](results/defense/comparison.jpg) and [six walking cases](results/defense/findings.png) are backups.
 
 For questions, download [CS440_Lab.html](results/defense/extension/CS440_Lab.html) and [showcase.mp4](results/defense/extension/showcase.mp4) to the same directory. Open the HTML offline and step between frames 5 and 6 of short-leg Soldier. The one-minute film shows the soles, knees, contact windows and arm clearance. The [report](docs/cs440_final_report.pdf) gives the full comparisons in Tables 4–7 on pages 6–7.
 
 Independent pre-defense review (commit 08f4767): [review/CS440_Review.md](review/CS440_Review.md), [review/CS440_Window_Check.html](review/CS440_Window_Check.html) and [review/CS440_Review_Evidence.zip](review/CS440_Review_Evidence.zip).
 Asset sources, embedded metadata and local replacement notes: [docs/asset_provenance.md](docs/asset_provenance.md).
 
-![Short-leg Soldier, frame six. Left knee flexion is 31.1 degrees at hard release and 56.2 degrees with temporal fitting.](results/defense/extension/knee.jpg)
+![Avatar A in its original, mini and chibi builds, animated from a single Mixamo file.](results/portfolio/avatar_trio.jpg)
 
 ### What the walking results show
 
@@ -26,9 +26,13 @@ Asset sources, embedded metadata and local replacement notes: [docs/asset_proven
 
 [Additional checks](docs/validation.md) cover timing, source height, parameter sensitivity and bounded arm movement. Rescoring L4 on the 22 standard Xbot walk pairs yields 0.04, 19.35 and 32.45 mm per pair on standard, short and long legs. Only two pairs qualify on all three. In E9, the optional source-height transfer retains 94.4% and 94.6% of the source mean on the 8 Xbot and 6 Soldier run frames above 5 mm. These ratios measure transfer fidelity. We have no independent contact labels.
 
-The 20-second comparison and 60-second walkthrough use Blender pose data and offline compositing. The live browser viewer uses separate exported animation tracks. The short below uses Cycles renders.
+### One dancer, three styles
 
-Portfolio short ([portfolio_demo.mp4](results/portfolio/portfolio_demo.mp4), 19.8 s, 1920×1080, 30 fps): built by `scripts/portfolio/cinematic.py` (Blender 5.1.2 Cycles OptiX on the RTX 5070, 32 spp, lit Principled materials, cyan/magenta rim lights, DOF, tracking camera) and `scripts/portfolio/compose.py` (title cards, projected joint trails and foot-height contact rings from the same scene's bone tracks). It reuses the existing VRoid showcase scene: Cartwheel on AvatarSample_A, Salsa Dancing on AvatarSample_B, and a synchronized standard-vs-chibi Cartwheel (`--dual`: the chibi twin is duplicated from AvatarSample_A, scaled through pose-bone scale with legs ×0.5 and head ×1.9, and grounded per frame from its body skin). The closing mesh-check chapters come from `scripts/portfolio/collision_still.py`, which replays the guarded E8 arm adjustment and highlights intersecting forearm/hand and torso triangles with the same weight > 0.5 disjoint-triangle BVH test as `review/evidence/audit_surface.py`: an 8-frame short-leg Soldier walk sequence (arm faces per frame e.g. 309→145 down to 192→67; residual intersections remain in all 25 frames) plus the clean example short-leg Soldier run frame 5 (33→0 arm faces, 54→0 triangle pairs; [collision_clean_case.png](results/portfolio/collision_clean_case.png)) and frame 6 ([collision_highlight.png](results/portfolio/collision_highlight.png)); `collision_plate.py` builds the still plates. Posters: [poster_cartwheel.png](results/portfolio/poster_cartwheel.png), [poster_salsa.png](results/portfolio/poster_salsa.png), [poster_dual.png](results/portfolio/poster_dual.png). It is presentation only, not an E1-E8 result; asset terms remain those in [docs/asset_provenance.md](docs/asset_provenance.md). The offline ZIP now carries the short, posters and both collision plates.
+The [15-second opening](results/portfolio/portfolio_demo.mp4) starts with the [source joints and target dancer](results/portfolio/source_target.jpg). We sampled the Mixamo animation at 30 fps and mapped 22 rotations to VRoid. For Mini and Chibi we moved Avatar A’s rest vertices, facial morphs and joint origins together. Animation keeps bone scales at one. B appears in its original build. These are offline Blender renders with live narration. The optional browser view is a separate player. Its bone scaling controls start collapsed and are for stress testing only.
+
+- [E12](results/defense/checks/avatars.csv) checks 3 original VRoid avatars × 15 clips, or 3,807 frames. A’s transparent clothing mesh had lifted the visible shoes. Fitting the shoe surface removes the mean 51.43 mm gap on Salsa by construction. The two edited builds do not increase the sample count.
+- [E10](results/defense/checks/mesh_guard.csv) leaves 74/249 frames with selected arm intersections at 40 mm and 0/249 at 125 mm, including 0/25 on short-leg Soldier walking. Peak wrist travel was 107.04 mm in the wider setting. With frozen settings, [E11](results/defense/checks/holdout.csv) still has 3/183 hits on held-out motions. Preserve intentional touches.
+- See [reproduction notes](xx.md) and [asset sources](docs/asset_provenance.md). Archived collision diagnostics and the earlier dual-body film are excluded from the presentation package.
 
 ## Original framework and baseline
 

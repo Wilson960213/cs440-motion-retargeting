@@ -1,6 +1,6 @@
 # 12 月 18 日答辩手卡
 
-**主讲 9 分 10 秒，包括 20 秒视频，按 10 分钟彩排预留 50 秒。** 仓库只标注了场次时间，单组限时以老师现场安排为准。请提前打开 CS440_Defense.pptx 与 contact.mp4，视频停在开头。演示全程可以断网。第 10 页为静帧，视频单独播放。无需在现场安装 Blender 或打开 MCP。
+**主讲 9 分 10 秒，含第 2 页 15 秒舞蹈和第 10 页 20 秒鞋底演示。** 预留 50 秒缓冲。先打开 CS440_Defense.pptx，另开 portfolio_demo.mp4 和 contact.mp4，均停在开头。两个片段都由主讲人现场解说。视频外置，断网可用。若视频无法播放，保留 PPT 静帧并照常讲。
 
 ## 开场与分工建议
 
@@ -8,18 +8,22 @@ Wang 负责第 1–5 页，讲清角色比例、支撑检测与根运动，目�
 
 | 页码 | 用时 | 英文讲述要点 |
 |---|---:|---|
-| 1 | 0:25 | Watch the shoe on the right. When we shorten the legs, the same joint rotations can leave the character floating. Can we keep the shoe planted without losing the motion? |
-| 2 | 0:45 | Orange shows the original pose on short legs. Blue shows the full correction at the same instant. Across five Xbot clips at 24 fps, the average gap went from 0.438 m to under 0.1 mm. That near-zero value follows from our floor constraint. |
-| 3 | 1:00 | The white, blue and green characters share a rig and a walk. We set the proportions before solving. The short version halves the leg lengths and scales the head by 1.9. We compensate for inherited scale. The VRoid examples use a separate mapping and serve as a visual demonstration. |
+| 1 | 0:25 | Imagine you have animated a dance for a game. Now the same character needs a miniature version. What happens to the footsteps if you reuse that dance? We kept the face and outfit, changed the body and tested the motion. |
+| 2 | 0:45 | Play portfolio_demo.mp4 for 15 seconds. Follow the skeleton on the left and the dancer on the right. Now watch all three versions step together. The second dancer is another VRoid model. We transfer 22 joint rotations and scale hip travel to leg length. We checked 15 clips on each of 3 original avatars, covering 3,807 frames. The two smaller builds are edits of Avatar A. |
+| 3 | 1:00 | To isolate the problem, we tested Xbot with the same motion and different bone lengths. The short setting halves both leg segments. Now look at the orange pose and its shadow. Across five clips the feet float by 0.438 m on average. Blue shows the corrected pose. We also tested the opposite extreme. Longer legs sink 0.470 m into the floor. These are controlled stress tests. They tell us which part of the solver needs to change. They do not measure how natural the dancer looks. |
 | 4 | 0:40 | L1 adjusts root height. L2 recovers travel from supporting feet. L3 uses iterative two-bone CCD to lock the ankle horizontally. L4 grounds the foot mesh. Now watch the sole. From frame seven to eight it moves 14.09 mm with the ankle fixed. Letting the target roll cuts that to 1.44 mm. |
 | 5 | 0:45 | The 142 runs cover 94 distinct configurations. We measure arm overlap using a capsule, ankle drift from joint motion, floor distance from foot vertices, and pose change from joint rotations and end points. For m2 we sum horizontal ankle travel over consecutive support pairs and divide by height. Luo will show why the window matters. |
 | 6 | 0:45 | Standard Xbot averaged 0.210 H across five clips. Walking alone scored 0.786 H. Short and long legs each have four valid clips because running gave no consecutive support pairs. On the same 22 standard walk pairs, L4 drift was 0.04, 19.35 and 32.45 mm per pair. Only two pairs qualified on all three rigs. |
-| 7 | 0:40 | The leg solver leaves the arms alone. A separate edit reduced mean capsule depth from 3.34 to 1.26 mm. The largest hand shift was 39.83 mm. Across 249 frames, the number with selected mesh intersections fell from 114 to 81. On this Soldier walk, all 25 frames still had intersections. The images count faces in just one frame. |
+| 7 | 0:40 | The capsule edit cuts depth from 3.34 to 1.26 mm with a peak hand shift of 39.83 mm. Across 249 frames, intersections fall from 114 to 81. A mesh search leaves 74 at the same wrist limit. A wider limit clears all 25 Soldier walk frames, but one wrist moves 107.04 mm. On two held-out motions, 3 of 183 frames still intersect. A wide correction can break an intentional touch. |
 | 8 | 0:45 | Recovering travel cut the ankle score by 68.7%. Grounding every frame also erased the gap during running. The green version transfers sustained source height unless a foot registers support. We retained 94.4% on Xbot and 94.6% on Soldier. This tests height transfer. We still need independent labels to evaluate contact detection. |
-| 9 | 0:40 | E3 varied constant lock strength. The near-linear response follows from interpolation. In E4 the strict gate scored zero on one pair but 11.074 mm on the default eight. The default gave 0.032 mm. The loose gate accepted 22 pairs and scored 6.058 mm on those same eight. Its peak reach ratio was 1.0722. We cannot infer false locks without labels. |
+| 9 | 0:40 | Remember the dancer? Her shoes floated even when the solver reported contact. Part of the original clothing mesh was transparent and extended below the shoes. Over 121 salsa frames, Avatar A had a mean absolute shoe gap of 51.43 mm. We now ground the actual shoe vertices. This solves height on the fitted frames. Can the foot still slide sideways? |
 | 10 | 1:30 | Use the sequence below, including the video. |
 | 11 | 0:50 | Watch the left knee at frame six. The hard release ends abruptly. We fitted one shift per support period and adjusted two neighboring frames on either side. The knee angle second-difference RMS fell from 7.69 to 6.83 degrees per frame squared. End-effector error rose from 0.319% to 0.435% of height. Standard Soldier got slightly worse on both knee variation and sole drift. |
-| 12 | 0:25 | Both timing rules selected 71 pairs. Drift fell from 5.50 to 0.87 mm there. On the 94 extra source pairs it rose from 39.47 to 41.00 mm. Our next test needs independent heel and toe labels on new clips. Thank you. |
+| 12 | 0:25 | Our dancer can reuse the motion. But a claim about slip depends on timing. Drift fell from 5.50 to 0.87 mm on 71 shared pairs and rose from 39.47 to 41.00 on the 94 extra pairs. Next we need independent contact labels. Thank you. |
+
+## 第 2 页 · 先看迁移
+
+0–5 秒请观众看脚。第 5 秒播放 15 秒短片，前 4 秒左边是原始 Mixamo 关节，右边是 A。接着 4 秒让观众看三个造型，然后同舞换 B，最后 A 的三种造型换动作。第 20 秒回到 PPT，解释 22 骨映射与髋位移。只在备用问答中打开 HTML。动画慢或断网时第 1、2、9、12 页就是故事线。
 
 ## 第 10 页 · 90 秒现场演示
 
@@ -37,10 +41,10 @@ Wang 负责第 1–5 页，讲清角色比例、支撑检测与根运动，目�
 
 - **84.6% 和 5.8% 矛盾吗？** 同一批求解结果，前者用目标踝判定的 80 对，后者用标准比例角色的脚跟或前掌距估计地面 20 mm 内的 55 个源帧对映射三种比例，共 165 对。这些帧可能包括摆动期。两种结果都按六组等权。不要把 5.8% 说成最终真实改善。
 - **E6 为什么有用？** 每段支撑只允许整段目标共同平移，保留目标在段内的逐帧增量。与 E5 滚动方案比，整段双膝屈曲角二阶差分 RMS 均值下降约 11.2%，末端位置误差从身高的 0.319% 增至 0.435%。只有短腿 Soldier 的单帧绝对峰值下降。
-- **E8 解决了穿模吗？** 只说明前臂和手部顶点相对同一躯干胶囊的平均内陷深度从 3.34 降至 1.26 mm。随后对选定的前臂、手和躯干网格检查三角面相交，249 帧中有 114 帧相交降到 81 帧（权重 >0.5；>0.7 为 111 到 73），短腿 Soldier 行走 25 帧仍全部相交。动作接触意图仍需检查。
+- **E8 解决了穿模吗？** 只说明前臂和手部顶点相对同一躯干胶囊的平均内陷深度从 3.34 降至 1.26 mm。随后对选定的前臂、手和躯干网格检查三角面相交，249 帧中有 114 帧相交降到 81 帧（权重 >0.5；>0.7 为 111 到 73），短腿 Soldier 在 E8 行走 25 帧仍全部相交。E10 放宽至 125 mm 后该段为 0/25，E11 留出仍有 3/183。动作接触意图仍需检查。
 - **m2 到底怎么算？** 每只脚把连续两帧都判为支撑的水平踝位移逐对相加，除以身高，再对有定义的片段等权平均；没有连续支撑对的片段无定义。它不是“每个支撑帧平均位移”。
 - **142 次实验是独立样本吗？** 142 条运行记录对应 94 种去重配置：E1 的 45 种都包含在 E2 的 75 种中，E3 新增 8 种，E4 新增 11 种。各取值为确定性计算且共用片段，不是 142 个独立样本。
-- **E4 的覆盖偏差是什么？** 最严门限 (0.002, 0.02) 只有 1 对，m2=0，但换用默认门限选出的 8 对固定窗口，同一结果平均仍有 11.07 mm 踝位移；默认门限下该固定窗口为 0.03 mm。必须把覆盖对数和 m2 一起报告。
+- **E4 的覆盖偏差是什么？** 最严门限 (0.002, 0.02) 只有 1 对，m2=0，但换用默认门限选出的 8 对固定窗口，同一结果平均仍有 11.074 mm 踝位移；默认门限下该固定窗口为 0.032 mm。宽门限为 6.058 mm，最大伸展比 1.0722。必须把覆盖对数和 m2 一起报告。
 
 ## 追问准备
 
@@ -52,7 +56,7 @@ Wang 负责第 1–5 页，讲清角色比例、支撑检测与根运动，目�
 - **为什么选择 12 mm 和 50 mm？** 12 mm 界定每只脚近底部的顶点带，50 mm 限制锚点累计偏移。估计参数固定。只改变评分带宽，6/12/24 mm 的降幅为 85.4%/84.6%/79.7%。另将评分带固定在 12 mm，限幅取 25、50、75 mm 时，六组均值为 2.204、1.208、1.137 mm/对。该扫描复用同一批数据。
 - **为什么要分奇偶顶点？** 分开估计和评分使用的顶点编号，降低直接重测求解目标的影响。相邻点共用蒙皮，仍有相关性。80 个帧对也不等于 80 个独立受试者。
 - **是否所有方法都改善？** Soldier 标准比例行走只做根运动时是 1.64 mm，固定踝后反而是 3.54 mm，滚动后是 0.48 mm。这个反例正好解释为何需要观察鞋底。
-- **是否证明了 VRoid 的效果？** E5 使用 Xbot 与 Soldier 的比例变体。VRoid 网页展示跨骨架动作迁移，采用独立的接触插值，用于展示，未计入 E5。
+- **是否证明了 VRoid 的效果？** E5 使用 Xbot 与 Soldier 的比例变体。E12 另测原始 VRoid 的关节旋转与落地，网页沿用独立接触插值。两套衍生造型只展示动作效果，不参与跨角色统计。
 - **为什么 E1 的 0.438 m、旧视频的 0.370 m 和新实验的 0.415 m 不同？** 三者依次是原比例实验五段均值、较温和比例的 30 fps 单段演示、E5 原比例下 24 fps 的 walk 单段。
 - **两套角色有哪些技术区别？** Soldier 的局部竖直方向与 Xbot 不同，水平误差应投影到世界地面。长腿脚趾方向也可能导致单轴缩放奇异，E5 在这一情况下使用局部等比缩放。
 - **下一步最值得做什么？** 对新动作独立标注足跟和脚尖接触，比较接触窗口、鞋底漂移与膝部抖动，加入有腾空阶段的片段。不能把每帧最低点强行贴地套用到跳跃。

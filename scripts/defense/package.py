@@ -92,7 +92,7 @@ def verify():
         (6, ['0.210', '0.786','19.35','32.45']),
         (7, ['114','81','39.83']),
         (8, ['94.4%', '94.6%']),
-        (9, ['11.074','0.032','6.058','1.0722']),
+        (9, ['51.43']),
         (12, ['71','94','5.50','0.87','39.47','41.00']),
     ]:
         require(numbers, slides[i-1], body, guide)
@@ -125,10 +125,12 @@ def verify():
             slides[6], body, guide)
     require([f"{peak:.2f}"], slides[6], body)
     assert FILM.name in LAB.read_text(encoding="utf8")
+    require(['11.074','0.032','6.058','1.0722'],notes[8],body,guide)
+    require(['3,807'],slides[1],body,guide)
     decode(MOVIE, 480)
     decode(FILM, 1440)
-    decode(PORTFOLIO / "portfolio_demo.mp4", 593, "30 fps")
-    print("PASS 12 slides with notes, 550 s, 8 A4 pages, E1-E9")
+    decode(PORTFOLIO / "portfolio_demo.mp4", 450, "30 fps")
+    print("PASS 12 slides with notes, 550 s, 8 A4 pages, E1-E12")
 
 
 def package(target):
@@ -136,9 +138,8 @@ def package(target):
     files = [GUIDE, PPT, DOC/"CS440_Slides.pdf", PDF, MOVIE, FILM, LAB, STUDY / "comparison.jpg",
              STUDY / "findings.png", EXT / "knee.jpg", EXT / "windows.png",
              STUDY / "probe/CS440_Contact_Lab.html", STUDY / "probe/CS440_Knee.png",
-             PORTFOLIO / "portfolio_demo.mp4", PORTFOLIO / "poster_cartwheel.png",
-             PORTFOLIO / "poster_salsa.png", PORTFOLIO / "poster_dual.png",
-             PORTFOLIO / "collision_highlight.png", PORTFOLIO / "collision_clean_case.png"]
+             PORTFOLIO / "portfolio_demo.mp4", PORTFOLIO / "source_target.jpg",
+             PORTFOLIO / "avatar_trio.jpg"]
     files.extend([DOC / "rehearsal_checklist.md", DOC / "asset_provenance.md",
                   DOC / "closeout.md", ROOT / "review/CS440_Window_Check.html"])
     entries = {p.name: p for p in files}
@@ -147,7 +148,7 @@ def package(target):
         entries[f"data/baseline/{name}"] = ROOT / "results/csv" / name
     for name in ("e1_coverage", "e4_frozen", "overlap", "surface_check", "replay_deltas", "demo_check"):
         entries[f"data/audit/{name}.csv"] = ROOT / "review/evidence" / f"{name}.csv"
-    for name in ("e1_fixed", "sensitivity", "arm_path", "flight_frames", "flight_transfer"):
+    for name in ("e1_fixed", "sensitivity", "arm_path", "flight_frames", "flight_transfer", "mesh_guard", "holdout", "avatars"):
         entries[f"data/checks/{name}.csv"] = STUDY / "checks" / f"{name}.csv"
     entries.update({f"data/{p.name}": p for p in (STUDY / "surface.csv", STUDY / "pairs.csv")})
     for folder in (EXT, STUDY / "probe"):
@@ -155,13 +156,13 @@ def package(target):
             entries[f"data/{folder.name}/{p.name}"] = p
     start = """CS440 · Group 23 · 12 月 18 日答辩
 请先解压整个目录。现场无需网络，也无需安装 Blender。
-1. 先读 defense_guide.md。打开 CS440_Defense.pptx，另开 contact.mp4 并暂停在开头。
-2. 第 10 页切到 contact.mp4，全屏播放 20 秒，然后回到 PPT。视频未嵌入。
+1. 先读 defense_guide.md。打开 CS440_Defense.pptx，另开 portfolio_demo.mp4 和 contact.mp4 并暂停在开头。
+2. 第 2 页先播 portfolio_demo.mp4 15 秒，回到 PPT。第 10 页切到 contact.mp4，全屏播放 20 秒，然后回到 PPT。视频未嵌入。
 3. 追问时打开 CS440_Lab.html 或播放 60 秒 showcase.mp4，请保持这两个文件同目录。
 4. PPT 排版异常时用 CS440_Slides.pdf。视频无法播放时看 comparison.jpg、findings.png、knee.jpg、windows.png。
 5. 查看报告 cs440_final_report.pdf 第 6–7 页及 data 下的数据。源文件与复现记录见 xx.md。
 6. CS440_Contact_Lab.html 用于五档补偿对比。cs440_qa_prep.md 有更多英文追问。
-7. 作品集短片 portfolio_demo.mp4（19.8 秒，1080p/30 fps）含 Q 版同步、标准 vs Q 版同框、穿模多帧序列与干净案例；静帧见 poster_*.png、collision_highlight.png 与 collision_clean_case.png。
+7. 开场短片展示同一个 Mixamo 舞步如何驱动 VRoid 原版及两种改型。静帧见 source_target.jpg 和 avatar_trio.jpg。
 8. 审查状态见 closeout.md。按 rehearsal_checklist.md 核对投影与提交。数据来源见 asset_provenance.md。
 9. 打开 CS440_Window_Check.html 复核两套时间窗。data/checks 包含统一帧对、源高度、参数和手臂路径。validation.md 说明适用范围。
 10. manifest.json 给出总文件数和除清单自身外每项的 SHA-256。避免混用其他版本的课件、录像或报告。

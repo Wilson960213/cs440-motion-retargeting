@@ -53,3 +53,7 @@ For a public copy, establish the rights for each source file or use licensed rep
 5. Removing files from the latest commit does not erase earlier git history; plan any history rewrite separately and only after the team has decided it is necessary.
 
 Reported results (CSV, figures, PDF, slides) remain valid because they quote the numbers already recorded; re-rendering requires the replacement assets. For defense presentation, prefer the slides, report, rendered films and summary tables over distributing source asset files.
+
+### Presentation derivatives
+
+The opening video uses the existing A and B sample avatars. We adapted A's rest mesh and joint locations twice in Blender. The [pixiv terms for samples A–Z](https://vroid.pixiv.help/hc/en-us/articles/4402394424089-VRoidPreset-A-Z) describe permitted use and modification of the samples subject to conditions. They do not establish the download history of these copies. The package includes rendered examples and numerical summaries only. Keep original files and modified rigs out of the package. The motion holdout uses Sprint and the native Soldier Idle action. No new third-party character was imported.

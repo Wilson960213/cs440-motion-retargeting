@@ -97,7 +97,7 @@ def _accessor(j, bins, idx):
 class MixamoClip:
     """Animation-only Mixamo GLB -> per-frame world deltas in VRM (Blender) space."""
 
-    def __init__(self, path, fps=24.0):
+    def __init__(self, path, fps=24.0, *, project_source=False):
         j, bins = _load_glb(path)
         self.path = path
         self.name = path.replace("\\", "/").split("/")[-1].rsplit(".", 1)[0]
@@ -178,6 +178,7 @@ class MixamoClip:
 
         # sample frames
         self.frames = []
+        self.source_joints = []
         frames = self.n_frames
         for f in range(frames):
             t = f / self.fps
@@ -203,6 +204,9 @@ class MixamoClip:
                 deltas[short] = (C @ D @ Ci).normalized()
             hips_disp = C @ (P[hips_i] - Pr[hips_i]) if hips_i is not None else Vector((0, 0, 0))
             self.frames.append((deltas, hips_disp))
+            if project_source:
+                # The demonstration compares the original FK, not the solved target.
+                self.source_joints.append({name: C @ P[i] for name, i in self.bones.items()})
 
     @staticmethod
     def _topo(parent):

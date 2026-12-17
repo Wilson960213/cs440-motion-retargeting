@@ -17,18 +17,15 @@ function Invoke-StudyRender([string]$File, [string[]]$Options) {
 Push-Location (Join-Path $PSScriptRoot '../..')
 try {
     if (!$ReuseFrames) {
-        foreach($chapter in @('cartwheel','salsa','dual')){
-            $clip=if($chapter -eq 'salsa'){'Salsa_Dancing'}else{'Cartwheel'}
-            $opt=@('--clip',$clip,'--out',"$Source\$chapter",'--samples','32','--width','1920','--height','1080')
-            if($chapter -eq 'dual'){$opt+='--dual'}
-            Invoke-StudyRender 'cinematic' $opt
-        }
-        $opt=@('--rig','Soldier','--prop','chibi','--samples','32','--width','960','--height','1080')
-        Invoke-StudyRender 'collision_still' ($opt+@('--out',$Source,'--motion','walk','--frame','6'))
-        Invoke-StudyRender 'collision_still' ($opt+@('--out',"$Source\collision_seq",'--motion','walk','--start','1','--end','8'))
-        Invoke-StudyRender 'collision_still' ($opt+@('--out',"$Source\collision_clean",'--motion','run','--frame','5'))
+        Invoke-StudyRender 'cinematic' @('--clip','Salsa_Dancing','--out',"$Source\salsa",'--samples','32','--width','1920','--height','1080')
+        Invoke-StudyRender 'avatar_variants' @("$Source\dances")
+        Invoke-StudyRender 'avatar_variants' @("$Source\solo",'--solo')
+        Invoke-StudyRender 'avatar_variants' @("$Source\hook",'--clip','Gangnam_Style','--first','18','--last','137')
+        Invoke-StudyRender 'avatar_variants' @("$Source\shoesPair",'--shoes','--pick','70','--last','150')
+        Invoke-StudyRender 'avatar_variants' @("$Source\hero",'--clip','Gangnam_Style','--first','18','--last','137','--pick','113','--cover')
     }
-    Invoke-CheckedProcess $Python @('scripts/portfolio/collision_plate.py',$Source,'results/portfolio/collision_highlight.png')
-    Invoke-CheckedProcess $Python @('scripts/portfolio/collision_plate.py',"$Source\collision_clean",'results/portfolio/collision_clean_case.png')
-    Invoke-CheckedProcess $Python @('scripts/portfolio/compose.py','--source',$Source)
+    New-Item -ItemType Directory -Force "$Source/art" | Out-Null
+    Copy-Item -LiteralPath "$Source/hero/0113.png" -Destination "$Source/art/hero.png"
+    Copy-Item -LiteralPath "$Source/shoesPair/0070.png" -Destination "$Source/art/shoePair.png"
+    Invoke-CheckedProcess $Python @('scripts/portfolio/transfer.py',$Source)
 } finally { Pop-Location }

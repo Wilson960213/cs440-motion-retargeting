@@ -365,3 +365,9 @@ node docs/defense.mjs "$dir" "$dir/source.pptx" review
 - [x] E11 采用 1b8a693 冻结的求解器。转入 Sprint 13 帧、原生 Idle 48 帧各跑三比例。选区相交 66/183，40 mm 档为 58，125 mm 档为 3（Sprint 短腿 2、长腿 1），峰值 118.97 mm。未按留出结果重新调参。
 - [x] E12 三个原始比例 VRoid 各 15 段，30 fps，3807 帧，22 骨的目标与实算最大角差 0.000054°。A 的短裤模板有透明的长裤网格，静态最低点 −54.90 mm，鞋底 −0.92 mm。已核对其低于 0.60 m 的顶点 UV 不落入非透明行。旧 A 在重新选择的支撑帧上平均鞋底绝对误差 55.84 mm。现在以鞋材质的顶点求根位移，在旧网页数据上叠加等价的垂直残差，过滤该透明区域。3655 个所选帧拟合为零是构造结果，身体下界修正前仍有 12 帧低于 −1 mm。浏览器对下界再限幅。网页 15228 个姿势通过检测，包含三个预设和仅缩腿对照。控制面板默认收起，换角色和关闭时还原。此处不评判动作自然度。
 - 复算顺序为 `python scripts/defense/holdout.py`、`python scripts/defense/avatar_check.py`、`python tests/guard_replay.py`、`node tests/web_clearance.mjs`。前两项需本地资产与 bpy。第二项会生成相对原始 `export_anime_web.py` 数据的鞋底残差，不能重复叠加。
+
+## 阶段 24 · 把真实角色迁移放到主讲
+
+- [x] 用 A 做三种静态造型。对网格、表情键、关节原点做一致的分区形变，保留贴图、蒙皮权重与骨轴，动态缩放为一。静态鞋底至头顶约 1.56、1.31、1.08 m。没有新下载、手工重拓扑或声称三套独立角色。先预览，再用 RTX 5070 OptiX 渲染。隐藏服装层和裁切问题在小样时暴露，最终单独渲染原版，未裁切三人画面拼出单人。
+- [x] 复现 `scripts/portfolio/rebuild.ps1 -Python $py -Blender $bl -Source $frames`，需本地原场景、模型与动作。`avatar_variants.py` 经 `--preview --pick 30 62 92` 小样后分别出三人、单人、第二舞段、封面和鞋图。`transfer.py` 合成 120 帧源骨架与 A 同步、120 帧三造型、90 帧 B、120 帧三造型第二段，共 450 帧。现场解说版无音轨。影片不含旧双人缩放与发光相交镜头。`film.py` 和 `showcase.py` 分别重出 480 帧与 1440 帧，后者仅展示膝盖区域和测量示意。
+- [x] 沿阶段 21 的课件流程，新增工作区 `art/hero.png` 与 `art/shoePair.png`，另外两张带说明的图取自 results/portfolio。PPT 重建和实际 PowerPoint 导出通过，检查 12 页、备注、四张可编辑表、550 秒预算、8 页 A4。第 2 页 15 秒视频和第 10 页 20 秒均计入预算，Wang 在 3:35 交棒。E4 留在第 9 页备注与问答。第 9 页主讲 A 的 Salsa，比较旧落地与鞋面法。`python docs/build_report.py`、`python tests/defense_deck.py`、`python scripts/defense/package.py CS440_Defense.zip`。

@@ -37,7 +37,7 @@ def check():
                     rows = [[words(c) for c in r.findall('{*}tc')] for r in xml.findall('.//{*}tbl/{*}tr')]
                     if rows:
                         tables[i] = rows[1:]
-    assert sorted(tables) == [5, 6, 9, 12]
+    assert sorted(tables) == [5, 6, 7, 12]
     guide = (DOC/'defense_guide.md').read_text(encoding='utf8')
     cues = re.findall(r'^\| (\d+) \| (\d+):(\d+) \| (.*) \|$', guide, re.M)
     assert len(cues) == 12
@@ -83,20 +83,25 @@ def check():
     require(7, '249', *(str(sum(int(r[k]) > 0 for r in hit)) for k in ('pairs_before', 'pairs_after')))
     soldier = [r for r in hit if (r['rig'], r['motion'], r['proportion']) == ('Soldier','walk','chibi')]
     assert len(soldier) == 25 and all(int(r['pairs_after']) for r in soldier)
-    frame, = [r for r in soldier if r['frame'] == '6']
-    for k in ('arm_faces_hit_before', 'arm_faces_hit_after'):
-        assert frame[k]+' arm faces' in slides[7]
-    assert '25 of 25' in slides[7]
+    assert 'portfolio_demo.mp4' in notes[2] and '15 seconds' in notes[2]
+    require(2,'22','3,807')
+    require(3,'0.438','0.470')
+    for row,budget in zip(tables[7][2:], ['40','125'],strict=True):
+        data=load(STUDY/'checks/mesh_guard.csv',budget_mm=budget)
+        peak=max(float(r[side+'_mm']) for r in data for side in ['left','right'])
+        assert row[1:]==[budget+' mm',f"{sum(int(r['post50'])>0 for r in data)} / 249",f"{peak:.2f} mm"]
+    held=load(STUDY/'checks/holdout.csv',budget_mm='125')
+    require(7,f"{sum(int(r['post50'])>0 for r in held)} of {len(held)}")
     flight = load(STUDY/'checks/flight_transfer.csv', motion='run', method='envelope', target='standard')
     require(8, *(f"{float(r['retention_pct']):.1f}%" for r in flight))
     grid = load(AUDIT/'e4_frozen.csv')
+    case, = load(STUDY/'checks/avatars.csv',avatar='AvatarSample_A',motion='Salsa_Dancing')
+    require(9,case['frames'],f"{float(case['legacy_shoe_abs_mm']):.2f}")
     default, = [r for r in grid if (r['v'], r['h']) == ('0.008','0.035')]
-    for row, r in zip(tables[9], (grid[0], default, grid[-1]), strict=True):
-        assert [float(v) for v in row[1].split(' / ')] == [float(r['v']), float(r['h'])]
-        assert row[2] == r['pairs'] and float(row[3]) == round(float(r['m2_H']),6)
-        assert row[4] == f"{float(r['default_ankle_mm_per_pair']):.3f}"
-        require(9, row[4])
-    require(9, grid[-1]['reach_max'])
+    for r in [grid[0],default,grid[-1]]:
+        score=f"{float(r['default_ankle_mm_per_pair']):.3f}"
+        assert score in notes[9] and score in guide
+    assert grid[-1]['reach_max'] in notes[9] and grid[-1]['reach_max'] in guide
     for row, win in zip(tables[12], ('both', 'source_only'), strict=True):
         sub = load(AUDIT/'overlap.csv', band='20', window=win)
         cases = {(r['rig'], r['prop']) for r in sub}
