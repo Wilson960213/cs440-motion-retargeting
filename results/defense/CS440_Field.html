@@ -102,7 +102,7 @@ setInterval(()=>{const t=performance.now();if(mode===1){
  const f=Math.floor(phase)%a[0].length;for(let j=0;j<2;j++)panel(c,j*542,j?'B':'A',a[j^item.swap][f],...ranges[item.key],236);
 }prev=t},33);
 const budgets=[25,45,60,40,45,45,40,45,40,90,50,25];
-const topics=['同一支舞，三种造型','播放 15 秒迁移演示','比例变化与鞋底间隙','固定脚踝为什么仍会滑','实验范围，接着交给 Luo','不同接触时机','手腕位移与相交','跑步腾空','透明服装导致悬浮','播放 20 秒鞋底演示','膝关节与姿态代价','回答开头的问题，致谢'];
+const topics=['脚踝不动，鞋底为什么会滑','播放 7 秒原版角色迁移','比例变化与鞋底间隙','固定脚踝为什么仍会滑','实验范围，接着交给 Luo','不同接触时机','手腕位移与相交','跑步腾空','透明服装导致悬浮','播放 20 秒鞋底演示','膝关节与姿态代价','回答开头的问题，致谢'];
 function fmt(t){return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')}
 function tick(){
  if(!started)return;
@@ -116,11 +116,11 @@ setInterval(tick,200);
 $('advance').onclick=()=>{
  if(!started){stamp=new Date().toISOString();started=performance.now()}else times.push((performance.now()-started)/1000);
  const i=times.length;$('advance').textContent=i===11?'结束计时':i===4?'交给 Luo':'下一页';$('advance').disabled=i===12;
- $('film').pause();$('film').hidden=![1,9].includes(i);if(!$('film').hidden)$('film').src=i===1?'portfolio_demo.mp4':'contact.mp4';
+ $('film').pause();$('film').hidden=![1,9].includes(i);if(!$('film').hidden)$('film').src=i===1?'transfer.mp4':'contact.mp4';
  $('splits').textContent=times.map((v,j)=>'P'+(j+1)+'  '+fmt(v-(times[j-1]||0))).join('　');tick()
 };
 $('again').onclick=()=>{started=0;times=[];stamp='';$('again').disabled=true;$('advance').disabled=false;$('advance').click()};
-const checks=['N319 实际投影为 16∶9，四边和底部脚注完整','后排能看清第 6、7、12 页表格与第 9 页鞋底间隙','第 2 页的 15 秒舞蹈离线播放完整并切回','第 10 页的 20 秒鞋底对照离线播放完整并切回','投影备用 PDF、提问用 HTML 与 60 秒备片均可打开','两位讲者已实测翻页、计时和交接'];
+const checks=['N319 实际投影为 16∶9，四边和底部脚注完整','后排能看清第 6、7、12 页表格与第 9 页鞋底间隙','第 2 页的 7 秒舞蹈离线播放完整并切回','第 10 页的 20 秒鞋底对照离线播放完整并切回','投影备用 PDF、提问用 HTML 与 60 秒备片均可打开','两位讲者已实测翻页、计时和交接'];
 checks.forEach(t=>{let l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';l.append(c,t);$('checks').append(l)});
 const okay=a=>Array.isArray(a)&&a.length===2&&a.every(v=>v===null||Number.isInteger(v)&&v>=0&&v<=4);
 function valid(v){

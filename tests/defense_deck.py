@@ -33,6 +33,16 @@ def check():
                 xml = ET.fromstring(z.read(f'{stem}{i}.xml'))
                 out[i] = words(xml)
                 assert '\ufffd' not in out[i] and not re.search(r'\w\?\w', out[i]), (part, i)
+                if part == 'notesSlide':
+                    paras = xml.findall('.//{*}p')
+                    labels = [words(p).strip() for p in paras]
+                    a, b = labels.index('Notes'), labels.index('Sources')
+                    assert 0 <= a < b and labels[b - 2:b] == ['', ''], i
+                    for k in (a, b):
+                        assert paras[k].find('.//{*}rPr').get('b') in ('1', 'true')
+                    for k, label in enumerate(labels):
+                        if label and k not in (a, b):
+                            assert paras[k].find('.//{*}buChar') is not None, (i, label)
                 if part == 'slide':
                     rows = [[words(c) for c in r.findall('{*}tc')] for r in xml.findall('.//{*}tbl/{*}tr')]
                     if rows:
@@ -77,20 +87,40 @@ def check():
     for method in ('ankle', 'roll'):
         r, = load(STUDY/'pairs.csv', motion='walk', rig='Xbot', proportion='chibi',
                   frame_index='7', foot='Left', method=method)
-        require(4, f"{float(r['drift_mm']):.2f}")
+        require(4, f"{float(r['drift_mm']):.2f}", f"{float(r['ankle_mm']):.2f}")
     hit = load(AUDIT/'surface_check.csv', weight_gt='0.5')
     assert len(hit) == 249
     require(7, '249', *(str(sum(int(r[k]) > 0 for r in hit)) for k in ('pairs_before', 'pairs_after')))
     soldier = [r for r in hit if (r['rig'], r['motion'], r['proportion']) == ('Soldier','walk','chibi')]
     assert len(soldier) == 25 and all(int(r['pairs_after']) for r in soldier)
-    assert 'portfolio_demo.mp4' in notes[2] and '15 seconds' in notes[2]
+    assert 'transfer.mp4' in notes[2] and '7 seconds' in notes[2]
+    assert all('three styles' not in t and 'three versions' not in t for t in slides.values())
+    assert 'transfer.mp4' in guide and 'portfolio_demo.mp4' not in guide
+    avatar_rows = load(STUDY/'checks/avatars.csv')
+    assert len(avatar_rows) == len({(r['avatar'],r['motion']) for r in avatar_rows}) == 45
+    assert len({r['avatar'] for r in avatar_rows}) == 3 and len({r['motion'] for r in avatar_rows}) == 15
+    assert {r['bones'] for r in avatar_rows} == {'22'}
+    assert sum(int(r['frames']) for r in avatar_rows) == 3807
+    for method, band, key, count in [('surface.csv', {}, 'sole_mm_per_pair', 80),
+                                     ('extension/rescore.csv', {'band_mm':'20'}, 'sole_mm', 165)]:
+        scores = []
+        for mode in ('ankle', 'roll'):
+            rows = load(STUDY/method, motion='walk', method=mode, **band)
+            assert len(rows) == 6 and sum(int(r['pairs']) for r in rows) == count
+            scores.append(mean(float(r[key]) for r in rows))
+        require(10, str(count), *(f'{x:.2f}' for x in scores), f'{(1-scores[1]/scores[0]):.1%}')
     require(2,'22','3,807')
     require(3,'0.438','0.470')
     for row,budget in zip(tables[7][2:], ['40','125'],strict=True):
         data=load(STUDY/'checks/mesh_guard.csv',budget_mm=budget)
         peak=max(float(r[side+'_mm']) for r in data for side in ['left','right'])
         assert row[1:]==[budget+' mm',f"{sum(int(r['post50'])>0 for r in data)} / 249",f"{peak:.2f} mm"]
+    for budget, expected in [('40',25), ('125',0)]:
+        case = load(STUDY/'checks/mesh_guard.csv',rig='Soldier', motion='walk',
+                    proportion='chibi',budget_mm=budget)
+        assert len(case) == 25 and sum(int(r['post50']) > 0 for r in case) == expected
     held=load(STUDY/'checks/holdout.csv',budget_mm='125')
+    assert {r['motion'] for r in held if int(r['post50']) > 0} == {'Sprint'}
     require(7,f"{sum(int(r['post50'])>0 for r in held)} of {len(held)}")
     flight = load(STUDY/'checks/flight_transfer.csv', motion='run', method='envelope', target='standard')
     require(8, *(f"{float(r['retention_pct']):.1f}%" for r in flight))

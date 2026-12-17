@@ -2,7 +2,7 @@
 
 2026-12-16 至 2026-12-17，UTC+8。基线 [5c2db16](https://github.com/Wilson960213/cs440-motion-retargeting/commit/5c2db16e8deedcde7ebfd24bf964a2ca694266c9)。分支 `codex/defense-motion-lab`。只开一个草稿 PR，保留 main。按 [课程说明](docs/course_requirements.md) 先准备 12/18 展示，再交 12/20 报告。
 
-**答辩入口**　[草稿 PR #9](https://github.com/Wilson960213/cs440-motion-retargeting/pull/9) · [新版 12 页 PPT](docs/CS440_Defense.pptx) · [手卡](docs/defense_guide.md) · [第 10 页配套 20 秒视频](results/defense/contact.mp4) · [8 页报告](docs/cs440_final_report.pdf) · [独立复核](review/CS440_Review.md) · [复核证据](review/CS440_Review_Evidence.zip)。12 月 17 日以[逐项验收](docs/closeout.md)和阶段 18–21 为准。阶段 0–17 是历史记录，包括当时的命令、材料和未完成项。
+**答辩入口**　[草稿 PR #9](https://github.com/Wilson960213/cs440-motion-retargeting/pull/9) · [新版 12 页 PPT](docs/CS440_Defense.pptx) · [手卡](docs/defense_guide.md) · [第 10 页配套 20 秒视频](results/defense/contact.mp4) · [8 页报告](docs/cs440_final_report.pdf) · [独立复核](review/CS440_Review.md) · [复核证据](review/CS440_Review_Evidence.zip)。12 月 17 日以[逐项验收](docs/closeout.md)和阶段 26 的答辩安排为准。此前阶段保留原始实验、命令及当时的演示安排。
 
 ## 阶段 0 · 环境与复核 ✅
 
@@ -378,3 +378,37 @@ node docs/defense.mjs "$dir" "$dir/source.pptx" review
 - [x] `python scripts/defense/package.py CS440_Defense.zip` 从当前 12 页投影版和两段主片内嵌生成 `CS440_Stage.html`。翻页时按空格播放、结束自动回到同页。可全屏、暂停、重播和跳转。会场可单独使用，不需联网或模型。
 - [x] 断网检查加载、标注后导出、重复编号拒绝、四类一致率与 κ、完整问卷识别、两段本机播放、12 次翻页和逐项现场记录。模拟输入不随包分发。
 - [ ] 两名真实观察者、独立观众、两人完整计时、N319 投影和课程回执仍待现场记录。原始资产新增分发仍须逐项核实。已有分支的历史原件没有清除。详见 `docs/rehearsal_checklist.md`。
+
+## 阶段 26　12 页答辩稿与放映顺序
+
+基于 `b7a3163` 的现有课件和录像。项目暂停新角色建模。上台使用本分支 [PPT](docs/CS440_Defense.pptx) 或解压后的 `CS440_Stage.html`，备用 [PDF](docs/CS440_Slides.pdf) 与 PPT 同版。[手卡](docs/defense_guide.md) 给出逐页讲解和交接句。
+
+- [x] 第 1 页用原版 B 引出问题。第 2 页播放关节与 A 同步的 4 秒，再看 B 的 3 秒。E12 是三套原版各 15 段，共 3,807 帧。开场只展示两套。第 3 页转入 Xbot 的可控骨长变化。旧版三种造型保留在归档片里，课堂放映包只使用原版 A 和 B。
+- [x] 第 4 页把同一左脚的踝位移和鞋底位移分开。第 5、6 页区分 142 条运行、94 种配置和有效支撑帧对。Wang 负责前 5 页，总计时 3:35 换 Luo。第 7 页对照腕位移上限及剩余相交，保留 3/183 留出结果。第 8 页说明跑步腾空，第 9 页说明 A 的透明衣物与鞋底间隙。
+- [x] 第 10 页 6:25 开始，6:40 播放 20 秒鞋底对照。80 对从 7.87 降至 1.21 mm，165 对从 24.41 降至 23.01 mm。两者各按六组等权，使用同一批解和不同的选帧规则。第 11 页交代膝部平滑的代价。第 12 页解释共同 71 对和源窗口额外 94 对的变化。9:10 结束，预留 50 秒。
+- [x] 使用 WPS 演示导出 PDF，逐页核对投影版。在临时副本修改第 5、6、7、12 页表格的首个数据单元格和末格，重新打开核对。自动检查覆盖 12 页英文备注与来源、逐页计时、原始 CSV、备用 PDF 文字、8 页报告和视频帧数。开场剪段在打包时生成，离线页面嵌入与包中相同的两段 MP4。
+- [ ] 目前是讲者现场解说版。尚无两人真实限时、N319 投影、独立人工接触标注或观众盲评记录。后续配音及排练视频等课件确认后再做。未补充原素材再分发证明。
+
+### 复现放映包
+
+在仓库根目录使用项目 Python 环境。第二步从现有 30 fps 归档片按零基帧号选取 0–119 和 240–329，去掉归档进度条，输出共 210 帧的 `transfer.mp4`。不需新增素材或启动 Blender。
+
+```powershell
+python tests/defense_deck.py
+python scripts/defense/package.py CS440_Defense.zip
+```
+
+### 修改并重建课件
+
+沿用阶段 21 的本地演示文稿运行环境。先将当前 PPT 复制到新工作目录的 `source.pptx`，在改动前提取本次已核验的图片。媒体序号仅适用于本阶段原始文件。在其他软件另存后请重新核对图片。
+
+```powershell
+$dir = Join-Path $env:TEMP ("cs440-deck-" + [guid]::NewGuid().ToString())
+New-Item -ItemType Directory -Path "$dir/art" -Force | Out-Null
+Copy-Item docs/CS440_Defense.pptx "$dir/source.pptx"
+python -c "from zipfile import ZipFile; from pathlib import Path; import sys; d=Path(sys.argv[1]); z=ZipFile(d/'source.pptx'); files={'image.jpeg':'Salsa.jpg','image3.jpeg':'height.jpg','image4.jpeg':'shoe.jpg','image5.jpeg':'roll.jpg','image6.jpeg':'flight.jpg','image.png':'shoePair.png'}; [(d/'art'/v).write_bytes(z.read('ppt/media/'+k)) for k,v in files.items()]" "$dir"
+node --check docs/defense.mjs
+node docs/defense.mjs "$dir" "$dir/source.pptx" review
+```
+
+封面取自归档片第 255 帧，左上角为像素 (540,174)，范围 880 × 900。其余实验图沿用阶段 21、24。检查 `final/review.pptx` 后替换分支主文件，导出保留文本的 16∶9 PDF，再运行上面的两项检查。

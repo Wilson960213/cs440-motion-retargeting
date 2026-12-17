@@ -1,6 +1,6 @@
 # 12 月 18 日答辩现场核对清单
 
-场次：12 月 18 日 15:30–18:20，N319，第 19 顺位。单组限时以老师现场安排为准；彩排预算为主讲 9 分 10 秒（含第 2 页 15 秒与第 10 页 20 秒视频）+ 50 秒缓冲。详细讲稿与追问口径见 [defense_guide.md](defense_guide.md) 和 [cs440_qa_prep.md](cs440_qa_prep.md)。
+场次：12 月 18 日 15:30–18:20，N319，第 19 顺位。单组限时以老师现场安排为准；彩排预算为主讲 9 分 10 秒（含第 2 页 7 秒与第 10 页 20 秒视频）+ 50 秒缓冲。详细讲稿与追问口径见 [defense_guide.md](defense_guide.md) 和 [cs440_qa_prep.md](cs440_qa_prep.md)。
 
 ## 两人彩排和独立记录
 
@@ -12,10 +12,10 @@
 ## 出发前（12/17 晚或 12/18 上午）
 
 - [ ] 将 `CS440_Defense.zip` 整包解压到独立目录。文件总数与各项 SHA-256 见 `manifest.json`。
-- [ ] 确认同目录有：`CS440_Defense.pptx`、`CS440_Slides.pdf`、`contact.mp4`、`showcase.mp4`、`CS440_Lab.html`、`cs440_final_report.pdf`、`defense_guide.md`、`cs440_qa_prep.md`、`comparison.jpg`、`findings.png`、`portfolio_demo.mp4`、`source_target.jpg`、`avatar_trio.jpg`、`CS440_Window_Check.html`、`closeout.md`。
-- [ ] 断网试放：PPT 打开正常、`contact.mp4` 从头能播放、`CS440_Lab.html` 双击可交互、`portfolio_demo.mp4` 可播。
+- [ ] 确认同目录有：`CS440_Defense.pptx`、`CS440_Slides.pdf`、`contact.mp4`、`showcase.mp4`、`CS440_Lab.html`、`cs440_final_report.pdf`、`defense_guide.md`、`cs440_qa_prep.md`、`comparison.jpg`、`findings.png`、`transfer.mp4`、`source_target.jpg`、`CS440_Window_Check.html`、`closeout.md`。
+- [ ] 断网试放：PPT 打开正常、`contact.mp4` 从头能播放、`CS440_Lab.html` 双击可交互、`transfer.mp4` 可播。
 - [ ] 备一份 U 盘 + GitHub 仓库链接（`codex/defense-motion-lab`，草稿 PR #9）；不要临时从 main 下载，main 是旧版 7 页报告。
-- [ ] 把 `portfolio_demo.mp4` 与 `contact.mp4` 暂停在开头，PPT 打开在第 1 页，关闭通知/休眠/屏保。
+- [ ] 把 `transfer.mp4` 与 `contact.mp4` 暂停在开头，PPT 打开在第 1 页，关闭通知/休眠/屏保。
 
 ## 设备与投影
 
@@ -42,7 +42,7 @@
 - [ ] PPT 异常先切到 `CS440_Slides.pdf`，视频也打不开时用 `comparison.jpg`、`findings.png` 口述第 10 页。
 - [ ] 时间只剩 1 分钟：直接讲第 10 页，再说明跑步样本不足。
 - [ ] 追问交互：PPT 最小化后 `CS440_Lab.html`（默认短腿 Soldier 腿第 6 帧；E7/E8 标签切换），或播 `showcase.mp4`（18 s 膝盖，41 s 窗口，51 s 手臂）。
-- [ ] 第 2 页展示原始关节与舞者同步，三种造型同跳。15 秒主片由 Wang 现场解说。追问再开 HTML，实时比例面板默认为关闭。
+- [ ] 第 2 页在 0:30 播放 7 秒原版角色对照，0:37 回到原页。Wang 讲解 A 与 B 如何接收同一舞步。追问再开 HTML，实时比例面板默认为关闭。
 - [ ] 数据与限制口径见 `asset_provenance.md`：不承诺全部资产可自由再分发；VRoid 展示不计入 E1–E9。
 
 ## 答辩后（12 月 20 日 23:59 UTC+8 前）

@@ -6,6 +6,7 @@ import json
 import re
 import subprocess
 import sys
+import tempfile
 import zipfile
 from pathlib import Path
 from statistics import mean
@@ -110,8 +111,7 @@ def verify():
         require([f"{(1-y/x)*100:.1f}%", str(count)], slides[9], body, guide)
         means_text = [f"{x:.2f}", f"{y:.2f}"]
         require(means_text, body)
-        if count == 80:
-            require(means_text, slides[9])
+        require(means_text, slides[9])
 
     for method in ("0", "fit"):
         rows = records(EXT / "release.csv", release=method)
@@ -142,13 +142,29 @@ def verify():
     print("PASS 12 slides with notes, 550 s, 8 A4 pages, E1-E12")
 
 
-def stage():
+def opening():
+    """Keep the original A and B shots from the 30 fps archive. Drop both variant shots."""
+    with tempfile.TemporaryDirectory(prefix="cs440_intro_") as folder:
+        dst = Path(folder) / "transfer.mp4"
+        subprocess.run([
+            imageio_ffmpeg.get_ffmpeg_exe(), "-nostdin", "-v", "error", "-xerror",
+            "-i", str(PORTFOLIO / "portfolio_demo.mp4"),
+            "-vf", "select='between(n,0,119)+between(n,240,329)',setpts=N/(30*TB),"
+                   "crop=1920:1074:0:0,pad=1920:1080:0:0",
+            "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-r", "30", "-threads", "4",
+            "-crf", "15", "-preset", "fast", "-movflags", "+faststart", str(dst)
+        ], check=True)
+        decode(dst, 210, "30 fps")
+        return dst.read_bytes()
+
+
+def stage(clip):
     def embed(mime,raw):
         return 'data:'+mime+';base64,'+base64.b64encode(raw).decode('ascii')
     with pymupdf.open(DOC/'CS440_Slides.pdf') as pdf:
         assert len(pdf)==12
         slides=[embed('image/jpeg',page.get_pixmap(matrix=pymupdf.Matrix(2,2)).tobytes('jpg',jpg_quality=94)) for page in pdf]
-    films={n:embed('video/mp4',p.read_bytes()) for n,p in [(2,PORTFOLIO/'portfolio_demo.mp4'),(10,MOVIE)]}
+    films={2:embed('video/mp4',clip),10:embed('video/mp4',MOVIE.read_bytes())}
     src=Path(__file__).with_name('stage.html').read_text(encoding='utf8')
     assert src.count('__SLIDES__')==src.count('__FILMS__')==1
     return src.replace('__SLIDES__',json.dumps(slides)).replace('__FILMS__',json.dumps(films)).encode('utf8')
@@ -159,8 +175,7 @@ def package(target):
     files = [STUDY/"CS440_Field.html", GUIDE, PPT, DOC/"CS440_Slides.pdf", PDF, MOVIE, FILM, LAB, STUDY / "comparison.jpg",
              STUDY / "findings.png", EXT / "knee.jpg", EXT / "windows.png",
              STUDY / "probe/CS440_Contact_Lab.html", STUDY / "probe/CS440_Knee.png",
-             PORTFOLIO / "portfolio_demo.mp4", PORTFOLIO / "source_target.jpg",
-             PORTFOLIO / "avatar_trio.jpg"]
+             PORTFOLIO / "source_target.jpg"]
     files.extend([DOC / "rehearsal_checklist.md", DOC / "asset_provenance.md",
                   DOC / "closeout.md", ROOT / "review/CS440_Window_Check.html"])
     entries = {p.name: p for p in files}
@@ -178,13 +193,13 @@ def package(target):
     start = """CS440 · Group 23 · 12 月 18 日答辩
 请先解压整个目录。直接打开 CS440_Stage.html 即可断网一键放映。第 2、10 页按空格播放，结束后停在原页，再按空格翻页。按 V 重播。
 也可以采用以下 PowerPoint 方案。
-1. 先读 defense_guide.md。打开 CS440_Defense.pptx，另开 portfolio_demo.mp4 和 contact.mp4 并暂停在开头。
-2. 第 2 页先播 portfolio_demo.mp4 15 秒，回到 PPT。第 10 页切到 contact.mp4，全屏播放 20 秒，然后回到 PPT。视频未嵌入。
+1. 先读 defense_guide.md。打开 CS440_Defense.pptx，另开 transfer.mp4 和 contact.mp4 并暂停在开头。
+2. 第 2 页先播 transfer.mp4 7 秒，回到 PPT。第 10 页切到 contact.mp4，全屏播放 20 秒，然后回到 PPT。视频未嵌入。
 3. 追问时打开 CS440_Lab.html 或播放 60 秒 showcase.mp4，请保持这两个文件同目录。
 4. PPT 排版异常时用 CS440_Slides.pdf。视频无法播放时看 comparison.jpg、findings.png、knee.jpg、windows.png。
 5. 查看报告 cs440_final_report.pdf 第 6–7 页及 data 下的数据。源文件与复现记录见 xx.md。
 6. CS440_Contact_Lab.html 用于五档补偿对比。cs440_qa_prep.md 有更多英文追问。
-7. 开场短片展示同一个 Mixamo 舞步如何驱动 VRoid 原版及两种改型。静帧见 source_target.jpg 和 avatar_trio.jpg。
+7. 开场短片先对照 Mixamo 关节与原版 VRoid A，再看原版 B 跳同一支舞。静帧见 source_target.jpg。
 8. 审查状态见 closeout.md。按 rehearsal_checklist.md 核对投影与提交。数据来源见 asset_provenance.md。
 9. 打开 CS440_Window_Check.html 复核两套时间窗。data/checks 包含统一帧对、源高度、参数和手臂路径。validation.md 说明适用范围。
 10. CS440_Field.html 可离线进行独立标注、观众盲评、双人计时和现场核对。每人单独打开，记得导出个人 JSON。
@@ -196,7 +211,9 @@ def package(target):
     lookup = {p.resolve(): name for name, p in entries.items()}
     assert len(lookup) == len(entries)
     assert all(p.is_file() for p in entries.values())
-    payload = {"START_HERE.txt": start.encode("utf-8-sig"), "CS440_Stage.html": stage()}
+    clip = opening()
+    payload = {"START_HERE.txt": start.encode("utf-8-sig"), "CS440_Stage.html": stage(clip),
+               "transfer.mp4": clip}
     for name, p in entries.items():
         if p.suffix == '.md':
             def link(match):
@@ -221,6 +238,10 @@ def package(target):
         assert all(hashlib.sha256(z.read(n)).hexdigest()==h for n,h in m['sha256'].items())
         assert all(Path(n).suffix.lower() not in {'.glb','.fbx','.vrm','.blend','.npy','.npz'} for n in z.namelist())
         assert z.testzip() is None
+        assert not {"portfolio_demo.mp4", "avatar_trio.jpg"}.intersection(z.namelist())
+        playback = z.read("CS440_Stage.html")
+        for film in ("transfer.mp4", "contact.mp4"):
+            assert base64.b64encode(z.read(film)) in playback
         print("Verified", target, len(z.namelist()), "files")
 
 

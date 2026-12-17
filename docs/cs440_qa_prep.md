@@ -2,9 +2,9 @@
 
 ## Current presentation · slides 1, 2, 7, 9 and 12
 
-- **Why use the same dancer?** Keeping face and clothing constant makes a change in reach obvious. We edited vertices, facial morphs and joint positions before applying motion. We kept the original weights. 中文提示：同源改型，非三个独立建模样本。原版为动漫风三维模型，不称写实人物。
+- **Which characters did you test?** The opening shows original VRoid samples A and B following the same Mixamo salsa. E12 checks 15 clips on each of A, B and C. We measured ankle and sole drift separately on Xbot and Soldier. 中文提示：台上展示两人，迁移检查三人，鞋底滑动另用两副测试骨架。
 - **Why test long legs?** They reverse the failure. Short legs float, long legs sink. 中文提示：长腿只用于检验反方向的比例误差。
-- **Is the video a browser demo?** Blender renders the target. The source skeleton comes directly from the Mixamo file. The web player is a separate interactive example. 中文提示：先看原始关节和实际角色同动，再讲三个造型。网页是选看。
+- **Is the video a browser demo?** Blender renders the target. The source skeleton comes directly from the Mixamo file. The web player is a separate interactive example. 中文提示：先看原始关节和实际角色同动，再看原版 B 跳同一段舞。网页只作回放备选。
 - **Does the shoe fit prove success?** No. On A's salsa, invisible trousers created a 51.43 mm gap. Fitting shoe vertices fixes height on selected frames. Sliding and motion quality require other tests. 中文提示：拟合值不能证明接触判断准确。
 - **Did you solve collisions?** At the original wrist limit 74 of 249 frames still intersect. At 125 mm the selected regions clear, at a cost of up to 107.04 mm. Three of 183 held-out frames still intersect. 中文提示：旧 E8 的 25/25 和新增 E10 的 0/25 属于不同位移预算。
 
@@ -17,21 +17,21 @@
 | Slide | Content | Time |
 |---|---|---|
 | 1 | Title | 0:25 |
-| 2 | E1 floor gap at 24 fps | 0:45 |
-| 3 | Three proportion variants | 1:00 |
+| 2 | Mixamo to VRoid, including the 7 s transfer clip | 0:45 |
+| 3 | E1 height errors on synthetic Xbot proportions | 1:00 |
 | 4 | Two-bone IK and a rolling target | 0:40 |
 | 5 | Protocol, assets, metrics | 0:45 |
 | 6 | E1 ankle drift on native and fixed windows | 0:45 |
-| 7 | E8 capsule depth and remaining intersections | 0:40 |
+| 7 | E8, E10 and E11 wrist limits and remaining intersections | 0:40 |
 | 8 | E2 grounding and E9 source height | 0:45 |
-| 9 | E3 + E4 | 0:40 |
-| 10 | E5 sole drift, including the 20 s film | 1:30 |
+| 9 | E12 transparent clothing and shoe height | 0:40 |
+| 10 | E5 and E7 timing comparison, including the 20 s film | 1:30 |
 | 11 | Temporal fitting and pose cost | 0:50 |
 | 12 | E7 shared and source-only pairs | 0:25 |
 
 Speaker notes are embedded in `docs/CS440_Defense.pptx` (View → Notes / presenter view).
 
-Use [the timed bilingual guide](defense_guide.md). On slide 10 switch to [contact.mp4](../results/defense/contact.mp4), then return to the slide. The older root-height clips mentioned below use a milder cartoon shape at 30 fps.
+Use [the timed bilingual guide](defense_guide.md). At 0:30 on slide 2 play `transfer.mp4` from the offline package for 7 seconds. On slide 10 switch to [contact.mp4](../results/defense/contact.mp4), then return to the slide. The older root-height clips mentioned below use a milder cartoon shape at 30 fps.
 
 ## Follow-up experiments
 
@@ -69,7 +69,7 @@ Use [the timed bilingual guide](defense_guide.md). On slide 10 switch to [contac
 - **Why is penetration not improved?** m1 is arm-into-torso only and is driven by
   proportions: chibi's shortened arms (×0.6) end beside the pelvis, inside the
   0.1705 m capsule (0.0558 m vs 0.0111 m standard). No stage moves the arms, so
-  m1 is flat across L0/L1/L4 on purpose. E8 separately evaluates selected mesh intersections. Leg–leg collisions remain untested.
+  m1 is flat across L0/L1/L4 on purpose. E8 measures the depth relative to a capsule. A separate check counts mesh intersections. Leg–leg collisions remain untested.
 - **The proposal promised Blender built-in two-bone IK constraints.** Our solver
   is a hand-written iterative two-bone CCD written into pose channels — same
   purpose, not a Blender IK constraint. Stated explicitly in the report and README.
@@ -80,8 +80,7 @@ Use [the timed bilingual guide](defense_guide.md). On slide 10 switch to [contac
   cannot see.
 - **Did you run the proposal's jumping, turning or waving?** No. The controlled
   study uses walk, run and three stationary clips available on the Xbot rig;
-  those actions were not quantified. The VRoid showcase clips (AvatarSample
-  A/B/C) are illustrative only and excluded from E1–E9.
+  those actions were not quantified. E12 separately measures transfer and shoe height on three original VRoid samples.
 - **Does E8 remove mesh intersections?** No; it reports capsule depth. A follow-up
   triangle-intersection check on selected forearm, hand and torso surfaces (249
   frames) found intersections in 114 frames before and 81 after at weight > 0.5
@@ -105,13 +104,7 @@ Use [the timed bilingual guide](defense_guide.md). On slide 10 switch to [contac
   recovered travel are rigid translations of the same pose, so all offsets are
   preserved bit-for-bit. Only the lock (L3) bends the pose: m4 0.0028 =
   0.0008 rad rotation + 0.0020 normalized end-effector shift.
-- **Why the E1–E4 pipeline uses Mixamo GLBs, not VRoid VRMs.** The bpy pip
-  wheel ships no VRM importer and VRoid VRMs use a different skeleton
-  (`J_Bip_*`), while the metrics pipeline is wired to `mixamorig:*`; the
-  Mixamo-standard GLBs (`Xbot.glb`, `Soldier.glb`) exercise the same
-  `mixamorig:*` skeleton and are real skinned meshes. CesiumMan has its own
-  bone names and was only surveyed. VRoid avatars do appear in the visual
-  anime showcase (§1c of the README), imported via a `.glb` copy of the VRM.
+- **Why use two pipelines?** E1–E4 vary Xbot proportions under controlled conditions. The walking study adds Soldier. The avatar study maps 22 joints onto VRoid, including rest-pose alignment. E12 checks rotation transfer and shoe height on 3,807 frames. We have no equivalent six-walk drift result for VRoid.
 - **How do you know two demo characters are the same clip?**
   `scripts/verify_pose_match.py` compares 12 bone world positions at frames
   0/9/20: coordinates are rounded to 5 decimals before the difference, and the

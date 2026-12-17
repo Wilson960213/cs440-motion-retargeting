@@ -4,7 +4,7 @@
 
 Use [CS440_Defense.pptx](docs/CS440_Defense.pptx) on this branch. The [slide PDF](docs/CS440_Slides.pdf) is a projection backup. The older E1–E4 file is historical. [Review status](docs/closeout.md) links each correction to its evidence and lists the checks that still need people or new data.
 
-Follow the [9 min 10 s presenter guide](docs/defense_guide.md). The [rehearsal checklist](docs/rehearsal_checklist.md) covers packing, timing, projection checks and the 12/20 submission. On slide 2 play [One dancer, three styles](results/portfolio/portfolio_demo.mp4) for 15 seconds. On slide 10 play [contact.mp4](results/defense/contact.mp4) separately for 20 seconds. The [shoe close-up](results/defense/comparison.jpg) and [six walking cases](results/defense/findings.png) are backups.
+Follow the [9 min 10 s presenter guide](docs/defense_guide.md). The [rehearsal checklist](docs/rehearsal_checklist.md) covers packing, timing, projection checks and the 12/20 submission. On slide 2 play `transfer.mp4` from the offline package for 7 seconds. The first four seconds show the source skeleton with original VRoid avatar A. The last three show B doing the same salsa. On slide 10 play [contact.mp4](results/defense/contact.mp4) separately for 20 seconds. The [shoe close-up](results/defense/comparison.jpg) and [six walking cases](results/defense/findings.png) are backups.
 
 The offline package also has a self-contained `CS440_Stage.html`. Press Space on slides 2 and 10 to play each clip and return to the same slide. [CS440_Field.html](results/defense/CS440_Field.html) collects independent contact labels, randomized foot-motion votes, timing and venue checks. Export anonymous responses locally. No participant data is included.
 
@@ -13,7 +13,7 @@ For questions, download [CS440_Lab.html](results/defense/extension/CS440_Lab.htm
 Independent pre-defense review (commit 08f4767): [review/CS440_Review.md](review/CS440_Review.md), [review/CS440_Window_Check.html](review/CS440_Window_Check.html) and [review/CS440_Review_Evidence.zip](review/CS440_Review_Evidence.zip).
 Asset sources, embedded metadata and local replacement notes: [docs/asset_provenance.md](docs/asset_provenance.md).
 
-![Avatar A in its original, mini and chibi builds, animated from a single Mixamo file.](results/portfolio/avatar_trio.jpg)
+![Mixamo source joints and VRoid avatar A at the same instant.](results/portfolio/source_target.jpg)
 
 ### What the walking results show
 
@@ -28,9 +28,9 @@ Asset sources, embedded metadata and local replacement notes: [docs/asset_proven
 
 [Additional checks](docs/validation.md) cover timing, source height, parameter sensitivity and bounded arm movement. Rescoring L4 on the 22 standard Xbot walk pairs yields 0.04, 19.35 and 32.45 mm per pair on standard, short and long legs. Only two pairs qualify on all three. In E9, the optional source-height transfer retains 94.4% and 94.6% of the source mean on the 8 Xbot and 6 Soldier run frames above 5 mm. These ratios measure transfer fidelity. We have no independent contact labels.
 
-### One dancer, three styles
+### Motion transfer to VRoid avatars
 
-The [15-second opening](results/portfolio/portfolio_demo.mp4) starts with the [source joints and target dancer](results/portfolio/source_target.jpg). We sampled the Mixamo animation at 30 fps and mapped 22 rotations to VRoid. For Mini and Chibi we moved Avatar A’s rest vertices, facial morphs and joint origins together. Animation keeps bone scales at one. B appears in its original build. These are offline Blender renders with live narration. The optional browser view is a separate player. Its bone scaling controls start collapsed and are for stress testing only.
+The 7-second opening uses frames 0–119 and 240–329 from the [15-second archive](results/portfolio/portfolio_demo.mp4). It starts with the [source joints and target dancer](results/portfolio/source_target.jpg). We sampled the Mixamo animation at 30 fps and mapped 22 rotations to VRoid. Both dancers keep their original proportions. The archive also contains two derived builds of A, which the presentation omits. These are offline Blender renders with live narration. The optional browser view is a separate player. Its bone scaling controls start collapsed and are for stress testing only.
 
 - [E12](results/defense/checks/avatars.csv) checks 3 original VRoid avatars × 15 clips, or 3,807 frames. A’s transparent clothing mesh had lifted the visible shoes. Fitting the shoe surface removes the mean 51.43 mm gap on Salsa by construction. The two edited builds do not increase the sample count.
 - [E10](results/defense/checks/mesh_guard.csv) leaves 74/249 frames with selected arm intersections at 40 mm and 0/249 at 125 mm, including 0/25 on short-leg Soldier walking. Peak wrist travel was 107.04 mm in the wider setting. With frozen settings, [E11](results/defense/checks/holdout.csv) still has 3/183 hits on held-out motions. Preserve intentional touches.
