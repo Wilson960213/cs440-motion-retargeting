@@ -14,9 +14,9 @@ def xyz(mesh):
     return e5.vertices(mesh,bpy.context.evaluated_depsgraph_get())
 
 
-def replay(rig,clip,prop,budgets=(40.,125.),protect=None):
+def replay(rig,clip,prop,budgets=(40.,125.),protect=None,factory=c.Character):
     e5.clear_scene()
-    ch=c.Character(rig+'.glb',clip,e5.PROPS[prop]['bone_scale'])
+    ch=factory(rig+'.glb',clip,e5.PROPS[prop]['bone_scale'])
     ob=max(ch.meshes,key=lambda o:len(o.data.vertices))
     masks=mark(ob)
     parts=guard.regions(ob)

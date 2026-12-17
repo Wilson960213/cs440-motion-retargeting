@@ -56,5 +56,7 @@ jobs:
           python review/evidence/audit_surface.py --out /tmp/cs440
           python scripts/defense/validation.py
           python scripts/defense/mesh_guard.py
+          python scripts/defense/holdout.py
+          python scripts/defense/avatar_check.py
           python tests/guard_replay.py
           python tests/defense_regression.py

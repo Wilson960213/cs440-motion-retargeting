@@ -6,6 +6,7 @@ const read=f=>fs.readFileSync(f,"utf8");
 const src=read('assets/web/app.js');
 const THREE=await import(pathToFileURL(path.resolve('assets/web/vendor/three.module.min.js')).href);
 const {sample}=await import(pathToFileURL(path.resolve('assets/web/playback.mjs')).href);
+const {shoeFit}=await import(pathToFileURL(path.resolve('assets/web/shoe_fit.mjs')).href);
 const {prepareSkin}=await import(pathToFileURL(path.resolve('assets/web/clearance.mjs')).href);
 const orig=src.slice(src.indexOf('const PROP_PRESETS'),src.indexOf('const $ ='))+'\n'+src.slice(src.indexOf('function bindSkeleton('),src.indexOf('function setProportions('));
 const state={loop:false};
@@ -37,7 +38,9 @@ for(const avatar of ['AvatarSample_A','AvatarSample_B','AvatarSample_C']){
  const attrs=prims[0].attributes,ids=new Set();
  for(const prim of prims){
     for(const key of ['POSITION','JOINTS_0','WEIGHTS_0'])if(prim.attributes[key]!==attrs[key])throw Error('Multiple buffers');
-    for(const ix of arr(prim.indices))ids.add(ix);
+    const masked=/F00_008_01_Bottoms/.test(g.materials[prim.material].name);
+    const xyz=arr(attrs.POSITION);
+    for(const ix of arr(prim.indices))if(!masked || xyz[ix*3+1]>=.60)ids.add(ix);
  }
  const pos=arr(attrs.POSITION),joints=arr(attrs.JOINTS_0),wt=arr(attrs.WEIGHTS_0),ib=arr(skin.inverseBindMatrices);
  const inv=skin.joints.map((k,i)=>new THREE.Matrix4().fromArray(ib,16*i));
@@ -66,13 +69,18 @@ for(const avatar of ['AvatarSample_A','AvatarSample_B','AvatarSample_C']){
      for(const [attr,k,count] of [['position','POSITION',3],['skinIndex','JOINTS_0',4],['skinWeight','WEIGHTS_0',4]])
        geom.setAttribute(attr,new THREE.BufferAttribute(arr(prim.attributes[k]),count));
      geom.setIndex(new THREE.BufferAttribute(arr(prim.indices),1));
-     const mesh=new THREE.SkinnedMesh(geom);mesh.name=n.name;mesh.bind(skeleton,new THREE.Matrix4());scene.add(mesh);
+     const mesh=new THREE.SkinnedMesh(geom);mesh.name=n.name;mesh.material.name=g.materials[prim.material].name;mesh.bind(skeleton,new THREE.Matrix4());scene.add(mesh);
    }
  }
  const rec={vrm:{scene},bones:{},restScale:{},restSceneY:0};
  bindSkeleton(rec,anim);if(rec.missing.length)throw Error('Missing bone');
- for(const c of Object.values(anim.clips)){
+ for(const [name,c] of Object.entries(anim.clips)){
    for(const k of ['rot','hips'])c['_'+k]=new Float32Array(Uint8Array.from(Buffer.from(c[k],'base64')).buffer);
+   const residual=shoeFit[avatar]?.[name];
+   if(residual){
+      if(residual.length!==c.frames)throw Error('Shoe correction length');
+      residual.forEach((dz,i)=>{c._hips[i*3+1]+=dz;});
+   }
  }
  rec.restHipsY=rec.hips.position.y;
  if(avatar==='AvatarSample_A'){applyPose(rec,anim.clips.Salute,0);rec.restHipsY=rec.hips.position.y}
@@ -98,9 +106,10 @@ for(const avatar of ['AvatarSample_A','AvatarSample_B','AvatarSample_C']){
     const error=low-ref;
     if(prev.has(preset) && Math.abs(prev.get(preset)-error)>.0001)throw Error('Height jump relative to source');
     prev.set(preset,error);
-    if(clipName==='Salute' && Math.abs(skinY()[0])>.001)throw Error('Body clearance');
+    const body=skinY();
+    if (body[0]<-.001 || (clipName==='Salute' && Math.abs(body[0])>.001))throw Error('Body clearance');
     const ys=keys.map(k=>rec.bones['J_Bip_'+k].matrixWorld.elements[13]);
-    output.push([avatar,clipName,i+1,preset,scene.position.y,...ys,ref,low,...skinY()].join(','));
+    output.push([avatar,clipName,i+1,preset,scene.position.y,...ys,ref,low,...body].join(','));
     data[preset]=ys;
    }
    if(Math.min(...data.standard.slice(0,2))<min.y)min={y:Math.min(...data.standard.slice(0,2)),frame:i+1,data};

@@ -134,7 +134,7 @@ html, body {
 }
 .prop {
   border-top: 1px solid rgba(214, 222, 236, 0.8);
-  padding-top: 9px; display: flex; flex-direction: column; gap: 6px;
+  padding-top: 9px; display: block;
 }
 .prop .sec-h { padding-bottom: 2px; }
 .chips { display: flex; gap: 5px; }
@@ -233,3 +233,9 @@ html, body {
 @media (max-width: 520px) {
   .pill { font-size: 10px; letter-spacing: 0.8px; padding: 6px 11px; }
 }
+
+#boneLab summary { cursor:pointer; font-size:13px; color:#44546e; font-weight:650; }
+#boneLab summary::after {content:" 可选";font-size:11px;font-weight:400;color:#63748e}
+#boneLab summary:focus-visible{outline:2px solid #3871ae}
+#boneLab .prop-note { margin:9px 0; font-size:12px; text-align:left; line-height:1.55; color:#644321; }
+#boneLab .chips {margin-bottom:9px}

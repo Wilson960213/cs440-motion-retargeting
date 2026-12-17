@@ -1,3 +1,4 @@
+import { shoeFit } from './shoe_fit.mjs';
 import { prepareSkin } from './clearance.mjs';
 import { duration, sample } from './playback.mjs';
 import * as THREE from 'three';
@@ -165,6 +166,11 @@ function ensureAnim(id) {
           const c = j.clips[k];
           c._rot = b64f32(c.rot);
           c._hips = b64f32(c.hips);
+                    const residual=shoeFit[id]?.[k];
+          if (residual) {
+            if (residual.length!==c.frames) throw new Error('Shoe correction length');
+            residual.forEach((dz,i)=>{ c._hips[i*3+1]+=dz; });
+          }
           delete c.rot;
           delete c.hips;
         }
@@ -368,6 +374,9 @@ function buildUI() {
       setProportions({ [k]: parseFloat(input.value) }, null);
     });
   }
+  $('boneLab').addEventListener('toggle', () => {
+    if (!$('boneLab').open) setProportions({...PROP_PRESETS.standard},'standard');
+  });
   const presets = $('propPresets');
   if (presets) for (const b of presets.querySelectorAll('button')) {
     b.addEventListener('click', () => {
@@ -445,7 +454,7 @@ function updateClipHud() {
   $('titleCn').textContent = state.clip.cn;
   $('titleMeta').textContent =
     `clip ${state.clipName} · Avatar ${av ? av.letter : ''} ${av ? av.name : ''} · ${state.clip.frames} frames · source clearance ${state.loop ? "· 0.4s loop blend" : ""}` +
-    (state.preset && state.preset !== 'standard' ? ` · 比例 ${state.preset}` : (state.preset ? '' : ' · 比例自定义'));
+    (state.preset === 'standard' ? ' · 原始角色' : ' · 实验性骨骼缩放');
   $('tDur').textContent = clipDuration().toFixed(2);
 }
 
@@ -460,6 +469,12 @@ async function selectAvatar(id) {
     rec.raw = anim;
     bindSkeleton(rec, anim);
     if (rec.hips && rec.restHipsY === undefined) rec.restHipsY = rec.hips.position.y;
+    if (state.avatarId !== id) {
+      state.proportions={...PROP_PRESETS.standard};
+      state.preset='standard';
+      $('boneLab').open=false;
+      syncPropUI();
+    }
     state.avatarId = id;
     state.loaded[id] = rec;
     for (const k in state.loaded) state.loaded[k].vrm.scene.visible = (k === id);

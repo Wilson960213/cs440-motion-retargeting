@@ -21,7 +21,12 @@ export function prepareSkin(scene, THREE) {
     if (!seen.has(key)) seen.set(key, {obj, position, skinIndex, skinWeight, bones, boneInverses, ids:new Set()});
     const { ids } = seen.get(key);
     const index = obj.geometry.index;
-    for (let i=0; i<(index ? index.count : position.count); ++i) ids.add(index ? index.getX(i) : i);
+    // AvatarSample_A has fully transparent trouser geometry below the shorts.
+    const masked = /F00_008_01_Bottoms/.test(obj.material?.name ?? '');
+    for (let i=0; i<(index ? index.count : position.count); ++i) {
+      const id=index ? index.getX(i) : i;
+      if (!masked || position.getY(id)>=.60) ids.add(id);
+    }
   });
   for (const {obj, position, skinIndex, skinWeight, bones, boneInverses, ids} of seen.values()) {
     const points = new Float32Array(3*ids.size), weights = new Float32Array(4*ids.size);
