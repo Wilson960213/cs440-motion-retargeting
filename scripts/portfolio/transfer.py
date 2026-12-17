@@ -85,7 +85,7 @@ def compose(root,stills):
                 for x,label in zip((405,960,1515),('Original','Mini','Chibi')):
                     text(d,x,1038,label,32,WHITE)
                 if part=='dances' and i==70:
-                    im.save(DEST/'avatar_trio.jpg',quality=96,subsampling=0)
+                    im.save(DEST/'archive/avatar_trio.jpg',quality=96,subsampling=0)
             d.rectangle((0,1074,round(1919*n/450),1079),fill=CYAN)
             if stills:
                 im.thumbnail((768,432))
@@ -106,7 +106,7 @@ if __name__=='__main__':
         cmd=[imageio_ffmpeg.get_ffmpeg_exe(),'-hide_banner','-loglevel','error','-y',
              '-f','rawvideo','-pix_fmt','rgb24','-s','1920x1080','-r','30','-i','-',
              '-an','-c:v','libx264','-threads','6','-preset','fast','-crf','15',
-             '-pix_fmt','yuv420p','-movflags','+faststart',str(DEST/'portfolio_demo.mp4')]
+             '-pix_fmt','yuv420p','-movflags','+faststart',str(DEST/'archive/portfolio_demo.mp4')]
         with subprocess.Popen(cmd,stdin=subprocess.PIPE) as proc:
             for frame in compose(a.root,False):
                 proc.stdin.write(frame)

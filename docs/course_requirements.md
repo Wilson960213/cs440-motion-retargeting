@@ -45,7 +45,7 @@ There is no separate approval record in this checkout.
 | Report / slide builders | `docs/build_report.py`, `docs/defense.mjs` |
 | Presentation runbook and Q&A prep | [Timed guide](defense_guide.md), [Q&A](cs440_qa_prep.md) |
 | Opening on slide 2 | Play `transfer.mp4` (7 seconds) from the [offline package](README.md). |
-| Live demo on slide 10 | [20-second film](../results/defense/contact.mp4), played separately |
+| Live demo on slide 7 | [20-second film](../results/defense/contact.mp4), played separately |
 | Optional follow-up | [60-second film](../results/defense/extension/showcase.mp4) and [offline lab](../results/defense/extension/CS440_Lab.html) in the same folder |
 | Reproduction and verification | [Stage log](../xx.md), [offline packaging](../scripts/defense/package.py) |
 | Submitted proposal (checkpoint 1) | `docs/cs440_project_proposal.pdf`, `docs/cs440_project_proposal.md` |

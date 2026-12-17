@@ -2,7 +2,7 @@
 
 Reads rendered PNG frames + per-frame projected joint tracks produced by
 scripts/portfolio/cinematic.py (stored outside the repo in a temp root) and writes
-results/portfolio/portfolio_demo.mp4 (1920x1080, 30 fps, H.264) plus two posters.
+results/portfolio/archive/portfolio_demo.mp4 (1920x1080, 30 fps, H.264) plus two posters.
 Overlays are derived from rig bone projections in the same Blender scene.
 """
 import argparse
@@ -201,8 +201,8 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument('--source', required=True)
     p.add_argument('--out', default='portfolio_legacy.mp4')
-    p.add_argument('--poster-dir', default=str(ROOT / 'results/portfolio'))
-    p.add_argument('--clean-plate', default=str(ROOT / 'results/portfolio/collision_clean_case.png'))
+    p.add_argument('--poster-dir', default=str(ROOT / 'results/portfolio/archive'))
+    p.add_argument('--clean-plate', default=str(ROOT / 'results/portfolio/archive/collision_clean_case.png'))
     args = p.parse_args()
     source = Path(args.source)
     # Reject stale single-frame builds before starting FFmpeg.

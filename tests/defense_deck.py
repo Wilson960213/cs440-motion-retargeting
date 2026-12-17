@@ -1,5 +1,5 @@
 """Read the released slides and notes. Check data and timing without PowerPoint."""
-import csv
+import csv, json, io
 import math
 import re
 from pathlib import Path
@@ -22,9 +22,30 @@ def words(el):
     return ' '.join(e.text or '' for e in el.iter() if e.tag.endswith('}t'))
 
 
+def frame_count(raw):
+    """Skip GIF sub-blocks so arbitrary compressed bytes cannot count as frames."""
+    assert raw[:6] == b'GIF89a'
+    def palette(flags):
+        return 3 * (2 << (flags & 7)) if flags & 128 else 0
+    index, count = 13 + palette(raw[10]), 0
+    while raw[index] != 0x3b:
+        if raw[index] == 0x2c:
+            index += 11 + palette(raw[index + 9])
+            count += 1
+        else:
+            assert raw[index] == 0x21
+            index += 2
+        while raw[index]:
+            index += 1 + raw[index]
+        index += 1
+    return count
+
+
 def check():
     slides, notes, tables = {}, {}, {}
-    picture_count = {1: 1, 2: 2, 3: 2, 4: 2, 8: 2, 9: 2, 11: 1}
+    pages = {1:19, 2:30, 3:17, 4:8, 6:8, 9:17, 10:25, 11:14}
+    talk = json.loads((DOC/'talk.json').read_text(encoding='utf8'))
+    assert len(talk)==12
     with ZipFile(DOC / 'CS440_Defense.pptx') as z:
         assert z.testzip() is None
         for part, out in (('slide', slides), ('notesSlide', notes)):
@@ -46,20 +67,38 @@ def check():
                             assert paras[k].find('.//{*}buChar') is not None, (i, label)
                 if part == 'slide':
                     pics = xml.findall('.//{*}pic')
-                    assert len(pics) == picture_count.get(i, 0), i
-                    if len(pics) == 2:
-                        boxes = []
-                        for pic in pics:
-                            tr = pic.find('.//{*}xfrm')
-                            off, ext = tr.find('{*}off'), tr.find('{*}ext')
-                            boxes.append(tuple(map(int, [off.get('x'), off.get('y'), ext.get('cx'), ext.get('cy')])))
-                        a, b = sorted(boxes)
-                        assert a[1:] == b[1:] and a[0] + a[2] < b[0], (i, boxes)
-                        assert len({tuple(p.find('.//{*}blip').attrib.items()) for p in pics}) == 2, i
+                    assert len(pics) == int(i in pages), i
+                    if pics:
+                        rels = ET.fromstring(z.read(f'ppt/slides/_rels/slide{i}.xml.rels'))
+                        rid = next(iter(pics[0].find('.//{*}blip').attrib.values()))
+                        target, = [e.get('Target') for e in rels if e.get('Id')==rid]
+                        raw=z.read('ppt/media/'+target.split('/')[-1])
+                        assert frame_count(raw)==pages[i],i
                     rows = [[words(c) for c in r.findall('{*}tc')] for r in xml.findall('.//{*}tbl/{*}tr')]
                     if rows:
                         tables[i] = rows[1:]
-    assert sorted(tables) == [5, 6, 7, 10, 12]
+    assert sorted(tables) == [5, 7, 8, 10, 12]
+    with ZipFile(DOC/'CS440_Defense.pptx') as z:
+        chart=ET.fromstring(z.read('ppt/slides/charts/chart1.xml'))
+        gains=[float(e.text) for e in chart.findall('.//{*}val/{*}numRef/{*}numCache/{*}pt/{*}v')]
+        with ZipFile(io.BytesIO(z.read('ppt/slides/charts/embeddings/package.xlsx'))) as wb:
+            sheet=ET.fromstring(wb.read('xl/worksheets/sheet1.xml'))
+            assert 'Source' in words(sheet)
+            nums=[float(cell.find('{*}v').text) for cell in sheet.findall('.//{*}c') if cell.get('t')=='n']
+            assert len(nums)==len(gains)==4 and all(math.isclose(a,b) for a,b in zip(nums,gains))
+    for row,b,gain in zip(tables[8],[0,10,20,30],gains,strict=True):
+        path=STUDY/('extension/rescore.csv' if b else 'surface.csv')
+        where={'band_mm':str(b)} if b else {}
+        groups=[load(path,motion='walk',method=m,**where) for m in ('ankle','roll')]
+        key='sole_mm' if b else 'sole_mm_per_pair'
+        a,c=[mean(float(v[key]) for v in group) for group in groups]
+        assert row[1:]==[str(sum(int(v['pairs']) for v in groups[0])),f'{a:.2f}',f'{c:.2f}']
+        assert math.isclose(round(1-c/a,3),gain)
+    srt=(STUDY/'rehearsal.srt').read_text(encoding='utf8')
+    assert [s.splitlines()[2] for s in srt.strip().split('\n\n')]==[v for t in talk for _,v in t[3]]
+    field=(STUDY/'CS440_Field.html').read_text(encoding='utf8')
+    assert json.loads(re.search(r'const budgets=(\[.*?\]);',field)[1])==[t[1] for t in talk]
+
     guide = (DOC/'defense_guide.md').read_text(encoding='utf8')
     cues = re.findall(r'^\| (\d+) \| (\d+):(\d+) \| (.*) \|$', guide, re.M)
     assert len(cues) == 12
@@ -73,36 +112,34 @@ def check():
         assert role in notes[i] and 'Sources' in notes[i] and len(notes[i]) > 90
         if i == 5:
             assert end == 215
-        if i == 10:
-            assert (start, end) == (385, 475) and 'contact.mp4' in notes[i]
+        assert end-start == talk[i-1][1]
+        assert line==' '.join(v for _,v in talk[i-1][3])
+        assert all(v in notes[i] for _,v in talk[i-1][3]),i
+        if i>1: assert talk[i-1][0] in slides[i]
+        if i == 7:
+            assert (start, end) == (260,325) and 'contact.mp4' in notes[i]
         start = end
     assert start == 550
     def require(i, *values):
         for v in values:
-            assert v in slides[i] and v in cues[i-1][3], (i, v)
+            assert v in slides[i] and v in guide, (i, v)
 
     for i, row in enumerate(tables[5], 1):
         cells = load(ROOT/f'results/csv/real_e{i}.csv')
         assert row[1:] == [str(len(cells)), str(sum(math.isfinite(float(c['m2_foot_sliding'])) for c in cells))]
     require(5, '142', '94')
-    for prop, row in zip(('standard', 'chibi', 'longleg'), tables[6], strict=True):
-        values = []
-        for level in ('L0_naive', 'L4_full'):
-            group = load(AUDIT/'e1_coverage.csv', level=level, proportion=prop)
-            valid = [float(r['m2_H']) for r in group if int(r['pairs'])]
-            assert int(row[1]) == len(valid)
-            assert row[2] == next(r['pairs'] for r in group if r['motion'] == 'walk')
-            values.append(f'{mean(valid):.4f}')
-        assert row[3:] == values
-    walk = load(STUDY/'checks/e1_fixed.csv', motion='walk', level='L4_full', window='standard')
-    require(6, '0.210 H', '0.786 H', *(f"{float(r['ankle_mm']):.2f}" for r in walk))
+    standard = load(AUDIT/'e1_coverage.csv',level='L0_naive',proportion='standard')
+    require(5, f"{mean(float(r['m2_H']) for r in standard):.3f} H",
+            f"{float(next(r['m2_H'] for r in standard if r['motion']=='walk')):.3f} H")
+    walk=load(STUDY/'checks/e1_fixed.csv',motion='walk',level='L4_full',window='standard')
+    assert len(walk)==3 and all(f"{float(row['ankle_mm']):.2f}" in notes[5] for row in walk)
     for method in ('ankle', 'roll'):
         r, = load(STUDY/'pairs.csv', motion='walk', rig='Xbot', proportion='chibi',
                   frame_index='7', foot='Left', method=method)
-        require(4, f"{float(r['drift_mm']):.2f}", f"{float(r['ankle_mm']):.2f}")
+        require(6, f"{float(r['drift_mm']):.2f}", f"{float(r['ankle_mm']):.2f}")
     hit = load(AUDIT/'surface_check.csv', weight_gt='0.5')
     assert len(hit) == 249
-    require(7, '249', *(str(sum(int(r[k]) > 0 for r in hit)) for k in ('pairs_before', 'pairs_after')))
+    require(10, '249', *(str(sum(int(r[k]) > 0 for r in hit)) for k in ('pairs_before', 'pairs_after')))
     soldier = [r for r in hit if (r['rig'], r['motion'], r['proportion']) == ('Soldier','walk','chibi')]
     assert len(soldier) == 25 and all(int(r['pairs_after']) for r in soldier)
     assert 'transfer.mp4' in notes[2] and '7 seconds' in notes[2]
@@ -120,7 +157,7 @@ def check():
             rows = load(STUDY/method, motion='walk', method=mode, **band)
             assert len(rows) == 6 and sum(int(r['pairs']) for r in rows) == count
             scores.append(mean(float(r[key]) for r in rows))
-        require(10, str(count), *(f'{x:.2f}' for x in scores), f'{(1-scores[1]/scores[0]):.1%}')
+        require(8, str(count), *(f'{x:.2f}' for x in scores), f'{(1-scores[1]/scores[0]):.1%}')
     expected = []
     for rig in ('Xbot', 'Soldier'):
         for prop, label in [('standard', 'standard'), ('chibi', 'short'), ('longleg', 'long')]:
@@ -128,10 +165,10 @@ def check():
             a, b = [next(row for row in data if row['method'] == mode) for mode in ('ankle','roll')]
             assert a['pairs'] == b['pairs']
             expected.append([rig+' '+label, a['pairs'], *(f"{float(row['sole_mm_per_pair']):.2f}" for row in (a,b))])
-    assert tables[10] == expected
+    assert tables[7] == expected
     require(2,'22','3,807')
     require(3,'0.438','0.470')
-    for row,budget in zip(tables[7][2:], ['40','125'],strict=True):
+    for row,budget in zip(tables[10][2:], ['40','125'],strict=True):
         data=load(STUDY/'checks/mesh_guard.csv',budget_mm=budget)
         peak=max(float(r[side+'_mm']) for r in data for side in ['left','right'])
         assert row[1:]==[budget+' mm',f"{sum(int(r['post50'])>0 for r in data)} / 249",f"{peak:.2f} mm"]
@@ -141,19 +178,21 @@ def check():
         assert len(case) == 25 and sum(int(r['post50']) > 0 for r in case) == expected
     held=load(STUDY/'checks/holdout.csv',budget_mm='125')
     assert {r['motion'] for r in held if int(r['post50']) > 0} == {'Sprint'}
-    require(7,f"{sum(int(r['post50'])>0 for r in held)} of {len(held)}")
+    require(10,f"{sum(int(r['post50'])>0 for r in held)} of {len(held)}")
     flight = load(STUDY/'checks/flight_transfer.csv', motion='run', method='envelope', target='standard')
-    require(8, *(f"{float(r['retention_pct']):.1f}%" for r in flight))
+    require(9, *(f"{float(r['retention_pct']):.1f}%" for r in flight))
     grid = load(AUDIT/'e4_frozen.csv')
     case, = load(STUDY/'checks/avatars.csv',avatar='AvatarSample_A',motion='Salsa_Dancing')
-    require(9,case['frames'],f"{float(case['legacy_shoe_abs_mm']):.2f}")
-    require(9,'30 of 121')
-    assert 'frame 92' in slides[2] and 'frame 92' in slides[9]
-    for avatar, selected, hit_count in [('A',92,30), ('B',50,38)]:
+    require(11,case['frames'],f"{float(case['legacy_shoe_abs_mm']):.2f}")
+    require(11,'30/121','38/121','29/121')
+    assert 'frame 92' in notes[11]
+    for avatar, selected, hit_count in [('A',92,30), ('B',50,38), ('C',92,29)]:
         rows = load(STUDY/f'checks/shoe_{avatar}.csv')
         assert [int(r['frame']) for r in rows] == list(range(30, 151))
         assert sum(int(r['triangle_pairs']) > 0 for r in rows) == hit_count
         assert int(rows[selected-30]['triangle_pairs']) == 0
+        assert not any(int(row['triangle_pairs']) for row in rows if 74<=int(row['frame'])<=103 or
+                       (avatar=='B' and 37<=int(row['frame'])<=55))
         if avatar == 'A':
             assert int(rows[70-30]['shin_pairs']) == 67
             assert float(rows[92-30]['shoe_x_gap_mm']) > 140
@@ -167,8 +206,8 @@ def check():
     default, = [r for r in grid if (r['v'], r['h']) == ('0.008','0.035')]
     for r in [grid[0],default,grid[-1]]:
         score=f"{float(r['default_ankle_mm_per_pair']):.3f}"
-        assert score in notes[9] and score in guide
-    assert grid[-1]['reach_max'] in notes[9] and grid[-1]['reach_max'] in guide
+        assert score in notes[5] and score in guide
+    assert grid[-1]['reach_max'] in notes[5] and grid[-1]['reach_max'] in guide
     for row, win in zip(tables[12], ('both', 'source_only'), strict=True):
         sub = load(AUDIT/'overlap.csv', band='20', window=win)
         cases = {(r['rig'], r['prop']) for r in sub}

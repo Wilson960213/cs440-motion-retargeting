@@ -57,3 +57,9 @@ Reported results (CSV, figures, PDF, slides) remain valid because they quote the
 ### Presentation derivatives
 
 The opening video uses the existing A and B sample avatars. We adapted A's rest mesh and joint locations twice in Blender. The [pixiv terms for samples A–Z](https://vroid.pixiv.help/hc/en-us/articles/4402394424089-VRoidPreset-A-Z) describe permitted use and modification of the samples subject to conditions. They do not establish the download history of these copies. The package includes rendered examples and numerical summaries only. Keep original files and modified rigs out of the package. The motion holdout uses Sprint and the native Soldier Idle action. No new third-party character was imported.
+
+## Dynamic defense and practice audio
+
+[Opening](../results/defense/transfer.mp4) uses the source skeleton crop and original A/B/C salsa renders for frames 74–103. [Loop builder](../scripts/defense/loops.py) lists the ranges and inputs for each slide. The [portfolio archive](../results/portfolio/archive/) includes edited proportions and is excluded from the package.
+
+[English rehearsal](../results/defense/rehearsal.mp3) uses local Kokoro v1.0 with the stock am_michael and af_heart voices. These are synthetic practice cues for the roles, independent of the students’ voices. [Text](talk.json) and [synthesis script](../scripts/defense/voice.py) are provided. Voice weights, temporary waveforms and personal field records are excluded.

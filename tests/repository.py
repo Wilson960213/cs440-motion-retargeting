@@ -50,7 +50,7 @@ def main():
         doc.feed(source.read_text(encoding="utf-8"))
         count += sum(local(source, link) for link in doc.items)
 
-    assert sorted(p.name for p in (ROOT/"docs").glob("*.pptx") if not p.name.startswith("~$")) == ["CS440_Defense.pptx"]
+    assert sorted(p.name for p in (ROOT/"docs").glob("*.pptx") if not p.name.startswith("~$")) == ["CS440_Defense.pptx","CS440_QA.pptx"]
     assert (ROOT/"docs/archive/E1-E4_baseline.pptx").is_file()
     assert {p.name for p in (ROOT/"scripts/diagnostics").glob("probe_*.py")} >= {
         "probe_footlock.py", "probe_ik.py", "probe_stance.py"}

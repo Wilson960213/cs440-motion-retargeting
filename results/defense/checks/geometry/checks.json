@@ -1,0 +1,37 @@
+{
+  "bvh": {
+    "walk_test.bvh": {
+      "input_x_m": 0.0,
+      "output_x_m": 0.0,
+      "pairs": 0
+    },
+    "travel.bvh": {
+      "input_x_m": 0.28999999165534973,
+      "output_x_m": 0.0,
+      "pairs": 0
+    }
+  },
+  "opposite_sign_rad": 6.2831854820251465,
+  "synthetic_empty_m2": 0.0,
+  "glb_empty_m2": "nan",
+  "ankle": {
+    "pairs": 80,
+    "test_vertices": 6011,
+    "coincident": 1016,
+    "pairs_with_duplicate": 80,
+    "both_within_10_mm": 64,
+    "both_above_10_mm": 14,
+    "mean_of_cases_mm": 7.870463441848692,
+    "mean_of_pairs_mm": 6.582963571779459
+  },
+  "roll": {
+    "pairs": 80,
+    "test_vertices": 6011,
+    "coincident": 1016,
+    "pairs_with_duplicate": 80,
+    "both_within_10_mm": 64,
+    "both_above_10_mm": 14,
+    "mean_of_cases_mm": 1.2082328881040902,
+    "mean_of_pairs_mm": 0.8982553191612899
+  }
+}

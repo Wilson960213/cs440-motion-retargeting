@@ -23,7 +23,7 @@
 <h2 id="who">准备开始</h2><div id="elapsed" class="stage">0:00</div><p id="cue">Wang 负责 1–5 页，Luo 负责 6–12 页。视频包含在总时长内。单击下方按钮记录每次翻页。</p>
 <div class="bar"><button class="hot" id="advance">开始计时</button><button id="again" disabled>新一轮</button><span id="budget"></span></div>
 <video controls hidden id="film" playsinline preload="none"></video><pre id="splits"></pre>
-<p>第 2 页和第 10 页提供本地视频入口，使用时需将两个 MP4 与本页放在同一文件夹。翻页不自动暂停计时。550 秒为目标，600 秒为含缓冲的排练预算。</p>
+<p>第 2 页和第 7 页提供本地视频入口，使用时需将两个 MP4 与本页放在同一文件夹。翻页不自动暂停计时。550 秒为目标，600 秒为含缓冲的排练预算。</p>
 </section>
 <section hidden id="site">
 <h2>现场投影检查</h2><label>地点<input id="room" type="text" placeholder="填写实际教室"></label><p>现场操作后再勾选。未勾选表示未验收。此记录为人工确认。</p><div class="proof" id="checks"></div><label>问题与处理<input id="note" type="text" maxlength="150"></label>
@@ -101,8 +101,8 @@ setInterval(()=>{const t=performance.now();if(mode===1){
  if(!frozen)phase+=(t-prev)*.024*Number($('speed').value);
  const f=Math.floor(phase)%a[0].length;for(let j=0;j<2;j++)panel(c,j*542,j?'B':'A',a[j^item.swap][f],...ranges[item.key],236);
 }prev=t},33);
-const budgets=[25,45,60,40,45,45,40,45,40,90,50,25];
-const topics=['脚踝不动，鞋底为什么会滑','播放 7 秒原版角色迁移','比例变化与鞋底间隙','固定脚踝为什么仍会滑','实验范围，接着交给 Luo','不同接触时机','手腕位移与相交','跑步腾空','透明服装导致悬浮','播放 20 秒鞋底演示','膝关节与姿态代价','回答开头的问题，致谢'];
+const budgets=[20,45,45,55,50,45,65,55,45,45,45,35];
+const topics=["开场只问一个问题。让观众盯着鞋，再看脚踝。", "第 5 秒播放 7 秒原版角色对照。结束后解释 22 根骨骼的旋转与髋部位移。", "橙色看离地，蓝色看接地。长腿使误差反向，两个大数都是五段动作均值。", "先找低且高度变化小的脚，再用支撑脚后移的中位数估计前进，最后用双骨 CCD 锁踝、用最低点落地。", "解释总次数和独立配置数。H 是身高，缺少连续支撑时分数未定义。最后一句交给 Luo。", "指向同一只左脚。先讲蓝色，再讲绿色。读的是第 7 到 8 帧，非整段均值。", "指表中第二行。页内第 15 秒放 20 秒实验片。蓝色固定踝，绿色允许踝移动。视频结束后指回六行表。", "强调只是换评分窗口，没有重新优化动作。80 对和 165 对来自不同窗口，不能混为一组。", "蓝色强制接地，绿色保留持续腾空。两个百分数指保留高度。再用膝角解释平滑的代价。", "图示标准 Soldier，数据表汇总 249 帧。区分胶囊深度和网格命中。手腕位移会破坏有意接触。", "A 的旧算法把透明衣物当作接地点。两侧同机位。鞋或小腿相交仍有 A 30 帧、B 38 帧、C 29 帧，分母各 121。", "最后解释 71 对与新增 94 对。不要把 84.6% 说成通用提升。留 50 秒机动。"];
 function fmt(t){return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')}
 function tick(){
  if(!started)return;
@@ -116,11 +116,11 @@ setInterval(tick,200);
 $('advance').onclick=()=>{
  if(!started){stamp=new Date().toISOString();started=performance.now()}else times.push((performance.now()-started)/1000);
  const i=times.length;$('advance').textContent=i===11?'结束计时':i===4?'交给 Luo':'下一页';$('advance').disabled=i===12;
- $('film').pause();$('film').hidden=![1,9].includes(i);if(!$('film').hidden)$('film').src=i===1?'transfer.mp4':'contact.mp4';
+ $('film').pause();$('film').hidden=![1,6].includes(i);if(!$('film').hidden)$('film').src=i===1?'transfer.mp4':'contact.mp4';
  $('splits').textContent=times.map((v,j)=>'P'+(j+1)+'  '+fmt(v-(times[j-1]||0))).join('　');tick()
 };
 $('again').onclick=()=>{started=0;times=[];stamp='';$('again').disabled=true;$('advance').disabled=false;$('advance').click()};
-const checks=['N319 实际投影为 16∶9，四边和底部脚注完整','后排能看清第 6、7、12 页表格与第 9 页鞋底间隙','第 2 页的 7 秒舞蹈离线播放完整并切回','第 10 页的 20 秒鞋底对照离线播放完整并切回','投影备用 PDF、提问用 HTML 与 60 秒备片均可打开','两位讲者已实测翻页、计时和交接'];
+const checks=['N319 实际投影为 16∶9，四边和底部脚注完整','后排能看清第 7、8、12 页表格与第 11 页鞋底间隙','第 2 页的 7 秒舞蹈离线播放完整并切回','第 7 页的 20 秒鞋底对照离线播放完整并切回','投影备用 PDF、提问用 HTML 与 60 秒备片均可打开','两位讲者已实测翻页、计时和交接'];
 checks.forEach(t=>{let l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';l.append(c,t);$('checks').append(l)});
 const okay=a=>Array.isArray(a)&&a.length===2&&a.every(v=>v===null||Number.isInteger(v)&&v>=0&&v<=4);
 function valid(v){

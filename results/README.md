@@ -19,13 +19,15 @@ E1–E4 include 142 executions over 94 distinct configurations. Some E1, E3 and 
 | E9 · running | [Summary](defense/checks/flight_transfer.csv) · [frame data](defense/checks/flight_frames.csv) | 94.4% for Xbot and 94.6% for Soldier measure how much mean source height survived on selected airborne frames. |
 | E10 · mesh checks | [Wrist budgets](defense/checks/mesh_guard.csv) | For 40 and 125 mm wrist limits, the selected regions intersect on 74 and 0 of 249 frames respectively. |
 | E11 · held-out motions | [Frozen settings](defense/checks/holdout.csv) | At 125 mm, 3 of 183 frames still have hits. All three are in Sprint. |
-| E12 · transfer | [45 cases](defense/checks/avatars.csv) · [A](defense/checks/shoe_A.csv) · [B](defense/checks/shoe_B.csv) | 3 original avatars × 15 clips. The shoe and shin audit covers two salsa sequences only. A has 30/121 frames with intersections and B has 38/121. |
+| E12 · transfer | [45 cases](defense/checks/avatars.csv) · [A](defense/checks/shoe_A.csv) · [B](defense/checks/shoe_B.csv) · [C](defense/checks/shoe_C.csv) | 3 original avatars × 15 clips. The shoe and shin audit covers salsa frames 30–150. A, B and C have 30, 38 and 29 hit frames out of 121 each. The [opening](defense/transfer.mp4) uses frames 74–103. |
 
 ## Trace the visuals
 
-- **Slides 2 and 9.** [Frame 92](portfolio/source_target.jpg) shows Avatar A. The shoe gap on that frame falls from 55.19 mm to zero. The mean original gap is 51.43 mm across 121 frames. At frame 70, 67 pairs of shin triangles intersect. Moving the whole character vertically leaves that intersection unchanged.
-- **Slides 4 and 10.** In [pairs.csv](defense/pairs.csv), filter Xbot, walk, chibi, left foot, zero-based frame index 7. This means the transition from displayed frame 7 to 8. The video gives the single transition and one eight-pair walk. The slide 10 table shows all six walks.
+- **Slides 2 and 11.** [Frame 92](portfolio/source_target.jpg) shows Avatar A. The shoe gap on that frame falls from 55.19 mm to zero. The mean original gap is 51.43 mm across 121 frames. At frame 70, 67 pairs of shin triangles intersect. Moving the whole character vertically leaves that intersection unchanged.
+- **Slides 6 and 7.** In [pairs.csv](defense/pairs.csv), filter Xbot, walk, chibi, left foot, zero-based frame index 7. This means the transition from displayed frame 7 to 8. The video gives the single transition and one eight-pair walk. The slide 7 table shows all six walks.
 - **Interactive follow-up.** [Knee and contact lab](defense/extension/CS440_Lab.html) needs [showcase.mp4](defense/extension/showcase.mp4) beside it. [Five-level probe](defense/probe/CS440_Contact_Lab.html) and [window audit](../review/CS440_Window_Check.html) answer different questions.
+
+- **Geometry checks.** [Pose lengths](defense/checks/geometry/segments.csv) and [point overlap](defense/checks/geometry/pairs.csv) back up the report and Q&A. In 80 frame pairs, 1,016 of 6,011 scored observations were within 0.001 mm of a fit point at the start of the pair.
 
 ## Earlier outputs
 
@@ -34,7 +36,7 @@ E1–E4 include 142 executions over 94 distinct configurations. Some E1, E3 and 
 | [csv](csv/) and [figures](figures/) | The measured GLB results start with `real_`. Files named `results_e*.csv` belong to the procedural fallback. |
 | [blender_real](blender_real/) | Historical 30 fps root-grounding demo. Use the [Xbot](blender_real/xbot/) and [Soldier](blender_real/soldier/) subfolders for paired results. Older top-level images remain inputs to the report and archived slides. |
 | [blender](blender/) and [demo](demo/) | Procedural skeleton fallback. |
-| [blender_anime](blender_anime/) and [portfolio](portfolio/) | Animation showcase, source comparison and exploratory stills. The 15 s archive includes edited proportions. The stage uses only the original avatars. |
+| [blender_anime](blender_anime/) and [portfolio](portfolio/) | Animation showcase, source comparison and exploratory stills. The [15 s archive](portfolio/archive/) includes edited proportions. The stage uses only the original avatars. |
 | [review](../review/) | Preserved independent review snapshot and its checksums. The [current resolution list](../docs/closeout.md) records later changes. |
 
 Keep observer exports outside the tracked results. No independent human contact labels or classroom results are included.

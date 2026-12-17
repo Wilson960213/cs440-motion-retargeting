@@ -492,3 +492,7 @@ python scripts/defense/reproduce.py work/replay --compare-only
 - [x] 将 E9–E12 单列为第 5.9 节和表 8。分开报告控制变量实验、未参与调参的动作与原版 VRoid 迁移。Mini 和 Chibi 不计为独立角色。
 - [x] 通过 `python docs/build_report.py` 重新生成报告。逐页核实共 8 页 A4，表 4 位于第 6 页，表 5–7 位于第 7 页，表 8、局限和 13 条参考文献位于第 8 页。
 - [ ] 125 mm 腕部预算对开发集的局部相交有效，留出动作仍有 3/183 帧。独立观察者数据缺失，不能以算法回放代替。
+
+## 12 月 18 日动态版定稿
+
+此前的页码、影片时刻和生成步骤对应各阶段底稿。当前请按[答辩入口](docs/README.md)和[重建说明](scripts/README.md)操作。Wang 讲 1–5 页，Luo 讲 6–12 页。第 2 页 0:25 放开场，第 7 页 4:35 放接触对照。新版 8 页报告表 8 覆盖 E9–E12。另附[审核记录](docs/closeout.md)与[独立问答](docs/CS440_QA.pdf)。历史变形展示保留在 [archive](results/portfolio/archive/)。

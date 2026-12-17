@@ -29,6 +29,17 @@ py -3.13 -m venv .venv
 - The **submission ZIP** has exactly the current PPTX and eight-page A4 PDF. A separate slide PDF, speaker notes file, field records, ZIP manifest and demo assets are excluded. This command does not submit anything.
 - Windows shortcuts at the root open [the slides](../open_defense.bat) or [the viewer](../start_web_demo.bat). Run `open_defense.bat pdf` to open the projection PDF.
 
+### Practice and media
+
+After extraction, open `CS440_Prompter.html` next to `rehearsal.mp3`. For the full 550-second MP4, run `python scripts/defense/rehearsal.py` with the package dependencies. The player, audio, slides, two films and Q&A travel in the defense ZIP. The video is a separate file in `dist/`. Run `node tests/offline.cjs path/to/extracted/folder` with Playwright and Chromium installed for the offline interaction test. Set `CHROME_PATH` to use an installed browser. All sample ballots stay in memory.
+
+The PPTX stores the eight original GIFs. To reuse them, run `python scripts/defense/rehearsal.py --extract work/deck/art` with a new output directory. To render from scratch, use Blender 5.1.2 from the checkout root. Run each script with `blender -b --factory-startup --python-exit-code 1 -P SCRIPT -- work/deck/render ARGS`.
+
+- [Shoe visibility](defense/shoe_visibility.py) takes `motion`, `B motion` and `C motion` in separate runs. [Measured poses](defense/plates.py) takes `motion`. Use `python scripts/defense/loops.py work/deck` with FFmpeg in PATH to regenerate the loops and opening. Work on a copy because this refreshes the tracked MP4.
+- The editorial builders `node docs/defense.mjs work/deck` and `node docs/questions.mjs work/deck` use the local Codex presentation runtime (RUNTIME_NODE_MODULES, RUNTIME_PYTHON and SKILL_DIR). The main builder uses the existing 12-slide deck as a template. Inspect the validated files in `work/deck/final` and export matching PDFs with WPS before replacing the four documents. Package checks use the stored documents directly.
+- [Voice builder](defense/voice.py) takes a directory with kokoro-v1.0.onnx and voices-v1.0.bin plus a temporary directory. It uses kokoro-onnx, soundfile, NumPy and FFmpeg. `python scripts/defense/voice.py models work/deck` refreshes MP3 and SRT from [the shared script](../docs/talk.json). Both voices are synthetic. The models stay outside Git.
+- With bpy 5.1.2 and NumPy, run `python scripts/defense/geometry_audit.py . work/geometry` in a separate Python process. Compare the new CSVs and summary with [the reference measurements](../results/defense/checks/geometry/). It also exercises BVH translation and two metric edge cases.
+
 ## 3. Replay E1–E4 in a separate folder
 
 Use Python 3.13 for the Blender 5.1.2 wheel. From Windows, [setup_env.bat](../setup_env.bat) installs the full [requirements](../requirements.txt) inside `.venv`. On other systems, use `python -m pip install -r requirements.txt` in the active environment. The [Windows version list](defense/windows-py313.lock) records the original machine.

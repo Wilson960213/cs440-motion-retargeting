@@ -24,7 +24,7 @@ from scripts.portfolio.avatar_variants import stage, principled_materials, add_l
 args=sys.argv[sys.argv.index('--')+1:]
 out=Path(args[0])
 out.mkdir(parents=True,exist_ok=True)
-who='B' if 'B' in args else 'A'
+who=next((a for a in args if a in ('B','C')),'A')
 clear_scene()
 with tempfile.TemporaryDirectory() as tmp:
     arm,meshes=import_vroid(str(ROOT/f'assets/rigs/anime/AvatarSample_{who}.vrm'),tmp)
@@ -47,7 +47,9 @@ for tri in mesh.loop_triangles:
         sets[part][int('R' in sides)].append(ids)
 shoes=[sorted(set(np.ravel(q))) for q in sets['shoe']]
 all_shoes=shoes[0]+shoes[1]
-assert len(all_shoes)==(542 if who=='A' else 552)
+assert all(shoes) and all(sets['shin'])
+if who!='C':
+    assert len(all_shoes)==(542 if who=='A' else 552)
 frames=list(range(30,151))
 stats=[]
 old,actual=[],[]
@@ -145,3 +147,50 @@ if 'cover' in args:
         cam.rotation_euler=(target-cam.location).to_track_quat('-Z','Y').to_euler()
         sc.render.filepath=str(out/f'B_{i}_{angle}.png')
         bpy.ops.render.render(write_still=True)
+if 'motion' in args:
+    # Keep native proportions. Screen each full sample first. Reuse one locked
+    # camera throughout each cut, including the whole before/after comparison.
+    principled_materials()
+    for m in bpy.data.materials:
+        if m.use_nodes:
+            for n in m.node_tree.nodes:
+                if n.type=='BSDF_PRINCIPLED' and n.inputs['Base Color'].is_linked:
+                    m.node_tree.links.new(n.inputs['Base Color'].links[0].from_socket,n.inputs['Emission Color'])
+                    n.inputs['Emission Strength'].default_value=.38 if 'FACE' in m.name else .075
+    sc=stage(False,False)
+    sc.render.use_persistent_data=True
+    draft='draft' in args
+    sc.render.resolution_percentage=40 if draft else 100
+    sc.cycles.samples=5 if draft else 20
+    sc.cycles.max_bounces=3
+    sc.cycles.use_denoising=True
+    add_light('Portrait softbox',(1.8,1.2,2.1),32,1.5,(1.,.94,.92),(0,0,1.24))
+    cam=sc.camera
+    def take(key,start,end,angle,aim,span,size,offset):
+        sc.render.resolution_x,sc.render.resolution_y=size
+        cam.data.ortho_scale=span
+        a=math.radians(angle)
+        target=Vector(aim)
+        cam.location=target+Vector((6*math.sin(a),6*math.cos(a),.30))
+        cam.rotation_euler=(target-cam.location).to_track_quat('-Z','Y').to_euler()
+        for i in (sorted({start,(start+end)//2,end}) if draft else range(start,end+1)):
+            j=frames.index(i)
+            if stats[j]['triangle_pairs']:
+                print('Omit intersection',who,i)
+                continue
+            path=out/f'{key}_{i:03}.png'
+            if path.exists():
+                continue
+            rig.apply(i)
+            arm.location.z=offset[j]
+            bpy.context.view_layer.update()
+            sc.render.filepath=str(path)
+            bpy.ops.render.render(write_still=True)
+    if who=='B':
+        take('cover',37,55,-42,(0,0,.835),1.97,(960,980),fit)
+    take(who,37,53,0,(0,0,.871),2.07,(720,980),fit)
+    take(who,74,103,0,(0,0,.871),2.07,(720,980),fit)
+    if who=='A':
+        add_light('Sole',(-.55,1.,.62),13,.84,(.88,.95,1.),(0,0,.13))
+        for key,offset in [('gap',legacy),('floor',fit)]:
+            take(key,88,101,0,(-.184,0,.2),1.06,(960,730),offset)

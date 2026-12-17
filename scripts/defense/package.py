@@ -65,7 +65,7 @@ def verify():
         slides = list(texts("slide"))
         notes = list(texts("notesSlide"))
         assert all(len(t) > 50 for t in notes)
-        assert "contact.mp4" in notes[9] and "24 fps" in slides[10]
+        assert "contact.mp4" in notes[6] and "24 fps" in slides[8]
         with pymupdf.open(DOC/'CS440_Slides.pdf') as backup:
             assert len(backup) == 12
             for i, page in enumerate(backup, 1):
@@ -92,42 +92,42 @@ def verify():
             assert all(number in t for t in texts), number
 
     for i, numbers in [
-        (6, ['0.210', '0.786','19.35','32.45']),
-        (7, ['114','81','39.83']),
-        (8, ['94.4%', '94.6%']),
-        (9, ['51.43']),
-        (12, ['71','94','5.50','0.87','39.47','41.00']),
+        (5, ['0.210','0.786']),
+        (8, ['84.6%', '5.8%', '7.87','1.21','24.41','23.01']),
+        (9, ['94.4%', '94.6%']),
+        (10,['114','81','39.83','107.04']),
+        (11,['51.43','30/121','38/121','29/121']),
+        (12,['71','94','5.50','0.87','39.47','41.00']),
     ]:
-        require(numbers, slides[i-1], body, guide)
+        # Chart labels are separate from text runs. Check the saved chart and projected PDF.
+        with pymupdf.open(DOC/'CS440_Slides.pdf') as backup:
+            require(numbers,backup[i-1].get_text(),body,guide)
+    require(['19.35','32.45'], notes[4],body,guide)
     for path, where, key, count in [
         (STUDY / "surface.csv", {}, "sole_mm_per_pair", 80),
         (EXT / "rescore.csv", {"band_mm": "20"}, "sole_mm", 165),
     ]:
         means = []
         for method in ("ankle", "roll"):
-            rows = records(path, motion="walk", method=method, **where)
-            assert len(rows) == 6 and sum(int(r["pairs"]) for r in rows) == count
-            means.append(average(rows, key))
-        x, y = means
-        require([f"{(1-y/x)*100:.1f}%", str(count)], slides[9], body, guide)
-        means_text = [f"{x:.2f}", f"{y:.2f}"]
-        require(means_text, body)
-        require(means_text, slides[9])
-
+            rows=records(path,motion="walk",method=method,**where)
+            assert len(rows)==6 and sum(int(r["pairs"]) for r in rows)==count
+            means.append(average(rows,key))
+        x,y=means
+        require([f"{(1-y/x)*100:.1f}%",str(count),f"{x:.2f}",f"{y:.2f}"],slides[7],body,guide)
     for method in ("0", "fit"):
         rows = records(EXT / "release.csv", release=method)
         assert len(rows) == 6
         require([f"{average(rows, 'knee_rms'):.2f}", f"{average(rows, 'ee_fraction'):.3%}"],
-                slides[10], body, guide)
+                slides[8], body, guide)
     arms = records(EXT / "arms.csv")
     assert len(arms) == 12 and sum(int(r["frames"]) for r in arms) == 249
     peak = max(float(r["max_hand_mm"]) for r in arms)
     assert peak <= 40
     require([f"{average(arms, k):.2f}" for k in ("skin_before_mm", "skin_after_mm")],
-            slides[6], body, guide)
-    require([f"{peak:.2f}"], slides[6], body)
+            slides[9], body, guide)
+    require([f"{peak:.2f}"], slides[9], body)
     assert FILM.name in LAB.read_text(encoding="utf8")
-    require(['11.074','0.032','6.058','1.0722'],notes[8],body,guide)
+    require(['11.074','0.032','6.058','1.0722'],notes[4],body,guide)
     require(['3,807'],slides[1],body,guide)
     field=(STUDY/'CS440_Field.html').read_text(encoding='utf8')
     template=(ROOT/'scripts/defense/field.html').read_text(encoding='utf8')
@@ -139,24 +139,27 @@ def verify():
     assert sum(len(a) for a,b in profiles['comp'].values())==147
     decode(MOVIE, 480)
     decode(FILM, 1440)
-    decode(PORTFOLIO / "portfolio_demo.mp4", 450, "30 fps")
+    decode(STUDY / "transfer.mp4", 210, "30 fps")
+    with pymupdf.open(DOC/'CS440_QA.pdf') as pdf:
+        assert len(pdf)==6
+        for page,q in zip(pdf,json.loads((DOC/'questions.json').read_text(encoding='utf8')),strict=True):
+            assert ''.join(q[0].split()) in ''.join(page.get_text().split())
+    samples=subprocess.check_output([imageio_ffmpeg.get_ffmpeg_exe(),'-v','error','-xerror','-i',
+        STUDY/'rehearsal.mp3','-ac','1','-ar','8000','-f','s16le','-'])
+    assert abs(len(samples)/16000-550)<.08
     print("PASS 12 slides with notes, 550 s, 8 A4 pages, E1-E12")
 
 
 def opening():
-    """Keep the original A and B shots from the 30 fps archive. Drop both variant shots."""
-    with tempfile.TemporaryDirectory(prefix="cs440_intro_") as folder:
-        dst = Path(folder) / "transfer.mp4"
-        subprocess.run([
-            imageio_ffmpeg.get_ffmpeg_exe(), "-nostdin", "-v", "error", "-xerror",
-            "-i", str(PORTFOLIO / "portfolio_demo.mp4"),
-            "-vf", "select='between(n,0,119)+between(n,240,329)',setpts=N/(30*TB),"
-                   "crop=1920:1074:0:0,pad=1920:1080:0:0",
-            "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-r", "30", "-threads", "4",
-            "-crf", "15", "-preset", "fast", "-movflags", "+faststart", str(dst)
-        ], check=True)
-        decode(dst, 210, "30 fps")
-        return dst.read_bytes()
+    return (STUDY/"transfer.mp4").read_bytes()
+
+
+def prompts():
+    text=Path(__file__).with_name('prompter.html').read_text(encoding='utf8')
+    for key,name in [('__TALK__','talk'),('__QA__','questions')]:
+        assert text.count(key)==1
+        text=text.replace(key,json.dumps(json.loads((DOC/(name+'.json')).read_text(encoding='utf8'))).replace('</','<\\/'))
+    return text.encode('utf8')
 
 
 def stage(clip):
@@ -165,10 +168,21 @@ def stage(clip):
     with pymupdf.open(DOC/'CS440_Slides.pdf') as pdf:
         assert len(pdf)==12
         slides=[embed('image/jpeg',page.get_pixmap(matrix=pymupdf.Matrix(2,2)).tobytes('jpg',jpg_quality=94)) for page in pdf]
-    films={2:embed('video/mp4',clip),10:embed('video/mp4',MOVIE.read_bytes())}
+    films={2:embed('video/mp4',clip),7:embed('video/mp4',MOVIE.read_bytes())}
+    loops={}
+    with pymupdf.open(DOC/'CS440_Slides.pdf') as pdf, zipfile.ZipFile(PPT) as z:
+        for i,page in enumerate(pdf,1):
+            for rel in ET.fromstring(z.read(f'ppt/slides/_rels/slide{i}.xml.rels')):
+                path=rel.get('Target')
+                if path.endswith('.gif'):
+                    pic,=page.get_image_info()
+                    x,y,x1,y1=pic['bbox']
+                    w,h=page.rect.width,page.rect.height
+                    loops[i]=[100*x/w,100*y/h,100*(x1-x)/w,100*(y1-y)/h,embed('image/gif',z.read('ppt/media/'+Path(path).name))]
+    assert sorted(loops)==[1,2,3,4,6,9,10,11]
     src=Path(__file__).with_name('stage.html').read_text(encoding='utf8')
     assert src.count('__SLIDES__')==src.count('__FILMS__')==1
-    return src.replace('__SLIDES__',json.dumps(slides)).replace('__FILMS__',json.dumps(films)).encode('utf8')
+    return src.replace('__LOOPS__',json.dumps(loops)).replace('__SLIDES__',json.dumps(slides)).replace('__FILMS__',json.dumps(films)).encode('utf8')
 
 
 def package(target):
@@ -179,14 +193,17 @@ def package(target):
              PORTFOLIO / "source_target.jpg"]
     files.extend([DOC / "rehearsal_checklist.md", DOC / "asset_provenance.md",
                   DOC / "closeout.md", ROOT / "review/CS440_Window_Check.html"])
+    files.extend([DOC/'CS440_QA.pptx',DOC/'CS440_QA.pdf',STUDY/'rehearsal.mp3',STUDY/'rehearsal.srt'])
     entries = {p.name: p for p in files}
     for i in range(1,5):
         name = f"real_e{i}.csv"
         entries[f"data/baseline/{name}"] = ROOT / "results/csv" / name
     for name in ("e1_coverage", "e4_frozen", "overlap", "surface_check", "replay_deltas", "demo_check"):
         entries[f"data/audit/{name}.csv"] = ROOT / "review/evidence" / f"{name}.csv"
-    for name in ("e1_fixed", "sensitivity", "arm_path", "flight_frames", "flight_transfer", "mesh_guard", "holdout", "avatars", "shoe_A", "shoe_B"):
+    for name in ("e1_fixed", "sensitivity", "arm_path", "flight_frames", "flight_transfer", "mesh_guard", "holdout", "avatars", "shoe_A", "shoe_B", "shoe_C"):
         entries[f"data/checks/{name}.csv"] = STUDY / "checks" / f"{name}.csv"
+    for name in ("checks.json", "segments.csv", "pairs.csv"):
+        entries[f"data/checks/geometry/{name}"] = STUDY / "checks/geometry" / name
     entries.update({f"data/{p.name}": p for p in (STUDY / "surface.csv", STUDY / "pairs.csv")})
     # List public measurements explicitly. Local observer exports must stay local.
     evidence = {
@@ -197,29 +214,25 @@ def package(target):
     for folder, stems in evidence.items():
         for stem in stems:
             entries[f"data/{folder.name}/{stem}.csv"] = folder / f"{stem}.csv"
-    start = """CS440 · Group 23 · 12 月 18 日答辩
-请先解压整个目录。直接打开 CS440_Stage.html 即可断网一键放映。第 2、10 页按空格播放，结束后停在原页，再按空格翻页。按 V 重播。
-也可以采用以下 PowerPoint 方案。
-1. 先读 defense_guide.md。打开 CS440_Defense.pptx，另开 transfer.mp4 和 contact.mp4 并暂停在开头。
-2. 第 2 页先播 transfer.mp4 7 秒，回到 PPT。第 10 页切到 contact.mp4，全屏播放 20 秒，然后回到 PPT。视频未嵌入。
-3. 追问时打开 CS440_Lab.html 或播放 60 秒 showcase.mp4，请保持这两个文件同目录。
-4. PPT 排版异常时用 CS440_Slides.pdf。视频无法播放时看 comparison.jpg、findings.png、knee.jpg、windows.png。
-5. 查看报告 cs440_final_report.pdf 第 6–7 页及 data 下的数据。源文件与复现记录见 xx.md。
-6. CS440_Contact_Lab.html 用于五档补偿对比。cs440_qa_prep.md 有更多英文追问。
-7. 开场短片先对照 Mixamo 关节与原版 VRoid A，再看原版 B 跳同一支舞。双栏静帧 source_target.jpg 是 A 的第 92 帧。第 9 页用了同一帧，鞋底高度修正没有消除整段动作中的双腿相交。
-8. 审查状态见 closeout.md。按 rehearsal_checklist.md 核对投影与提交。数据来源见 asset_provenance.md。
-9. 打开 CS440_Window_Check.html 复核两套时间窗。data/checks 包含统一帧对、源高度、参数和手臂路径。validation.md 说明适用范围。
-10. CS440_Field.html 可离线进行独立标注、观众盲评、双人计时和现场核对。每人单独打开，记得导出个人 JSON。
-11. manifest.json 给出总文件数和除清单自身外每项的 SHA-256。避免混用其他版本的课件、录像或报告。
-本包包含离线演示和数据，复现完整流程需另取仓库。文档中的 GitHub 链接需联网。
+    start = """CS440  Group 23  动态答辩
+完整解压后双击 CS440_Stage.html。单文件可断网放映，内置 8 个动图与两段静音视频。
+第 2 页 0:25 空格播放 7 秒，第 7 页 4:35 空格播放 20 秒。播完停在原页，再按一次空格翻页。
+左右键直接翻页，V 重播，S 半速，空格暂停，逗号和句号逐帧看，F 全屏，H 查看帮助。
+Wang 讲 1–5 页，3:35 交给 Luo，9:10 结束。两个播放时间均已计入。
+备用路线为 CS440_Defense.pptx 放映模式，动图内置，transfer.mp4 和 contact.mp4 需另开。静态备用 CS440_Slides.pdf。
+第二台设备打开 CS440_Prompter.html，保持 rehearsal.mp3 同目录。默认静音，Q 显示双语问答，R 遮稿。合成配音仅供练习。
+追问用 CS440_QA.pptx 或同名 PDF。CS440_Lab.html 和 showcase.mp4 保持同目录。
+用 CS440_Field.html 收集真人标注、盲评、彩排和投影记录。个人 JSON 仅本地保存。
+数据在 data 目录，manifest.json 记录校验值。课程交接另用两文件提交包。此离线包供组内使用。
 """
     docs = [ROOT / "xx.md", DOC / "xx-contact.md", DOC / "cs440_qa_prep.md", DOC / "validation.md"]
     entries.update({p.name:p for p in docs})
     lookup = {p.resolve(): name for name, p in entries.items()}
     assert len(lookup) == len(entries)
+    lookup[(STUDY / "transfer.mp4").resolve()] = "transfer.mp4"
     assert all(p.is_file() for p in entries.values())
     clip = opening()
-    payload = {"START_HERE.txt": start.encode("utf-8-sig"), "CS440_Stage.html": stage(clip),
+    payload = {"CS440_Prompter.html":prompts(),"START_HERE.txt": start.encode("utf-8-sig"), "CS440_Stage.html": stage(clip),
                "transfer.mp4": clip}
     for name, p in entries.items():
         if p.suffix == '.md':
@@ -247,6 +260,8 @@ def package(target):
         assert z.testzip() is None
         assert not {"portfolio_demo.mp4", "avatar_trio.jpg"}.intersection(z.namelist())
         playback = z.read("CS440_Stage.html")
+        assert playback.count(b'data:image/gif;base64,')==8 and b'__LOOPS__' not in playback
+        assert b'__TALK__' not in z.read('CS440_Prompter.html')
         for film in ("transfer.mp4", "contact.mp4"):
             assert base64.b64encode(z.read(film)) in playback
         return len(z.namelist())

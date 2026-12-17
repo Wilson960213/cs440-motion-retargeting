@@ -1,46 +1,68 @@
-# CS440 final presentation — runbook & Q&A prep
+# Group 23 · 答辩追问
 
-## Current presentation · slides 1, 2, 7, 9 and 12
+[六页备用课件](CS440_QA.pptx)　[问答 PDF](CS440_QA.pdf)　[主讲稿与计时](defense_guide.md)
 
-- **Which characters did you test?** The opening shows original VRoid samples A and B following the same Mixamo salsa. E12 checks 15 clips on each of A, B and C. We measured ankle and sole drift separately on Xbot and Soldier. 中文提示：台上展示两人，迁移检查三人，鞋底滑动另用两副测试骨架。
-- **Why test long legs?** They reverse the failure. Short legs float, long legs sink. 中文提示：长腿只用于检验反方向的比例误差。
-- **Is the video a browser demo?** Blender renders the target. The source skeleton comes directly from the Mixamo file. The web player is a separate interactive example. 中文提示：先看原始关节和实际角色同动，再看原版 B 跳同一段舞。网页只作回放备选。
-- **Does the shoe fit prove success?** No. On A's salsa, invisible trousers created a 51.43 mm gap. Fitting shoe vertices fixes height on selected frames. Sliding and motion quality require other tests. 中文提示：拟合值不能证明接触判断准确。
-- **Did you solve collisions?** At the original wrist limit 74 of 249 frames still intersect. At 125 mm the selected regions clear, at a cost of up to 107.04 mm. Three of 183 held-out frames still intersect. 中文提示：旧 E8 的 25/25 和新增 E10 的 0/25 属于不同位移预算。
+## 1. Can a locked ankle still slide?
 
+脚踝锁住了，鞋底为什么还会滑？
 
-**Slot:** Day 2 (Dec 18, 2026), 15:30–18:20 · Group 23 · order 19 (Luo Weicheng, Wang Ruifan listed).
-**Report deadline:** Dec 20, 2026, 23:59 UTC+8 (slides + A4 document + optional demo video; one set per group; Dropbox link from the Moodle announcement).
+On frames 7 and 8 of the short-leg Xbot walk, the ankle moved 0.07 mm. The sole still rotated around it. Moving the ankle 12.28 mm in the opposite direction cut sole drift to 1.44 mm for this pair.
 
-## 9:10 rehearsal with 0:50 spare in a ten-minute slot (12 slides)
+踝点和鞋底点相距一段距离，脚绕踝旋转时鞋底仍会位移。短腿 Xbot 左脚第 7 到 8 帧，固定踝移动 0.07 mm，鞋底滑移 14.09 mm。允许踝移动 12.28 mm 后，鞋底滑移为 1.44 mm。
 
-| Slide | Content | Time |
-|---|---|---|
-| 1 | Title | 0:25 |
-| 2 | Mixamo to VRoid, including the 7 s transfer clip | 0:45 |
-| 3 | E1 height errors on synthetic Xbot proportions | 1:00 |
-| 4 | Two-bone IK and a rolling target | 0:40 |
-| 5 | Protocol, assets, metrics | 0:45 |
-| 6 | E1 ankle drift on native and fixed windows | 0:45 |
-| 7 | E8, E10 and E11 wrist limits and remaining intersections | 0:40 |
-| 8 | E2 grounding and E9 source height | 0:45 |
-| 9 | E12 transparent clothing and shoe height | 0:40 |
-| 10 | E5 and E7 timing comparison, including the 20 s film | 1:30 |
-| 11 | Temporal fitting and pose cost | 0:50 |
-| 12 | E7 shared and source-only pairs | 0:25 |
+依据　results/defense/pairs.csv, Xbot walk, chibi, Left, frame_index 7.
 
-Speaker notes are embedded in `docs/CS440_Defense.pptx` (View → Notes / presenter view).
+## 2. Why does the gain fall to 5.8%?
 
-Use [the timed bilingual guide](defense_guide.md). At 0:30 on slide 2 play `transfer.mp4` from the offline package for 7 seconds. On slide 10 switch to [contact.mp4](../results/defense/contact.mp4), then return to the slide. The older root-height clips mentioned below use a milder cartoon shape at 30 fps.
+为什么换个窗口，84.6% 就降到 5.8%？
 
-## Follow-up experiments
+Target timing selects 80 pairs. At 20 mm, source timing selects 165. We kept the poses fixed and weighted the six walks equally. Drift fell from 5.50 to 0.87 mm on the 71 shared pairs. It rose from 39.47 to 41.00 mm on the 94 extra source pairs.
 
-- Why two percentages? We score the same fixed and rolling poses on two sets of walking windows. The ankle detector gives 84.6% over 80 pairs. Reusing the standard rigs' 20 mm windows gives 5.8% over 165 pairs. Both estimates depend on inferred timing.
-- Why keep the fit optional? Knee RMS falls in five of six cases, but mean end-effector error rises. Peak knee change drops in just one case.
-- Can the arm adjustment preserve a hug? Only an explicitly protected contact can be skipped. The capsule test alone cannot infer intent.
-- [Frame inspector](../results/defense/extension/CS440_Lab.html) and [extended film](../results/defense/extension/showcase.mp4) are for Q&A. The first 18 seconds of the extended film repeat the main demonstration.
+动作完全相同。目标判断选 80 对，源骨架按 20 mm 门限选 165 对。共有 71 对改善，源独有的 94 对略变差，另有 9 对只在目标窗口。两套判断都需要人工接触标签验证。
 
-## Likely questions — short answers
+依据　Report Tables 4 and 6, review/evidence/overlap.csv.
+
+## 3. Are the test vertices independent?
+
+奇偶顶点能算独立验证吗？
+
+We fit even IDs and score odd IDs in a 12 mm band. We cap cumulative anchor motion at 50 mm. At the start of a pair, 16.9% of scored observations lay within 0.001 mm of a fit point. We still need contact labels on unseen clips.
+
+编号分开可防止直接拿同一编号评分。每帧对起点有约 16.9% 的评分点与拟合点几何重合，仍共享同一张蒙皮。不能把顶点数作为独立样本量。
+
+依据　scripts/defense/geometry_audit.py, pairs.csv from the geometry audit.
+
+## 4. Do the scaled bones keep their length?
+
+短腿模型的骨长是恒定的吗？
+
+The short-leg setting requests 0.50 in the rest pose. A nonuniform parent scale stretches the rotated shin as the knee bends. We measured the knee-to-ankle distance in each uncorrected walk frame. A rigid rig would need a separate test with fixed lengths.
+
+这是姿态骨骼缩放实验。父骨非均匀缩放会影响转动中的子骨。Xbot 左小腿的逐帧长度比在 0.588 与 0.952 之间。要验证刚性比例，应单独改变静止骨架并逐帧检查骨长。
+
+依据　Report section 3, scripts/defense/geometry_audit.py, segments.csv.
+
+## 5. What does zero overlap mean here?
+
+开发集零命中是否代表不再穿模？
+
+At a 125 mm wrist limit, the selected arm and torso surfaces cleared all 249 development frames. Peak wrist shift reached 107.04 mm. Sprint retained 3 hits in 39 frames. Idle had none in 144. The test excludes other body regions and cannot identify deliberate touches.
+
+分母拆开看，Sprint 为 3/39，Idle 为 0/144。开发集放宽手腕预算后局部无相交，代价是可能破坏握手、抱臂等有意接触。
+
+依据　Report Table 8, results/defense/checks/mesh_guard.csv and holdout.csv.
+
+## 6. What transferred to the VRoid avatars?
+
+跨角色验证做到了哪一步？
+
+We mapped 22 joint rotations and scaled hip travel. Using visible shoes instead of hidden clothing reduced A’s mean gap from 51.43 mm to below 0.1 mm. Shins or shoes still intersected in 30, 38 and 29 of 121 Salsa frames on A, B and C. The six walking tests used Xbot and Soldier.
+
+原版角色做旋转迁移和可见鞋底落地。51.43 mm 来自旧落地算法。平移整个角色无法分开相交的双腿。六组步行上的滚动收益没有在 VRoid 上验证。
+
+依据　Report Table 8. results/defense/checks/avatars.csv and shoe_A/B/C.csv.
+
+## Further questions — short answers
 
 - **Isn't m2 ≈ 0 at L3/L4 by construction?** Yes — m2 is measured at the ankle
   the lock pins. We state this in the report (Section 6). L3 still has informative
@@ -122,13 +144,3 @@ Use [the timed bilingual guide](defense_guide.md). At 0:30 on slide 2 play `tran
 - **Can the source cues disagree?** Yes. At Xbot walk frame 20 the foot is 7.56 mm above zero and the support detector fires. We retain both flags and suppress lift.
 - **What about tuning?** At limits of 25, 50 and 75 mm the mean drift was 2.204, 1.208 and 1.137 mm per pair. A temporal weight of 8 reduced knee RMS to 6.48 degrees per frame squared but raised end-effector error to 0.624% of height. These are in-sample checks.
 - **Is the film a live solver?** We prepared the comparison offline from Blender poses and deformed surfaces. The interactive lab replays results. The separate browser viewer changes avatar proportions and root height in real time.
-
-### Why did the shoes look like one foot on slide 9?
-
-The old still showed salsa frame 70. On Avatar A, 67 left–right shin triangle pairs intersected. We now show frame 92, from the same camera before and after grounding. At that instant the lowest sole moved from 55.19 mm above the floor to zero. The mean original gap across all 121 frames was 51.43 mm.
-
-**Does grounding also fix leg collisions?** No. Both legs move up or down together, so the distance between them stays the same. A separate check found left–right surface intersections in 30 of 121 frames for A and 38 of 121 for B. We checked shoes and the lower part of the shins only. We did not estimate penetration depth.
-
-**中文提示**　旧图第 70 帧相交的是左右小腿，67 指三角面配对数。新图第 92 帧和封面 B 的第 50 帧在该局部检查中均无命中。它们说明鞋底如何落地。全段计数包含有问题的帧，原视频也保留了这些动作。不要把 E8 的手臂实验和这里的双腿问题混在一起。
-
-[Avatar A](../results/defense/checks/shoe_A.csv) · [Avatar B](../results/defense/checks/shoe_B.csv)

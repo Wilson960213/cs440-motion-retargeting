@@ -10,19 +10,20 @@
 
 | 总计时 | 谁讲 | 现场动作 |
 |---|---|---|
-| 0:00–3:35 | Wang，第 1–5 页 | 第 2 页在 0:30 播放 `transfer.mp4`，7 秒后回到原页。看同一个萨尔萨舞步如何从 Mixamo 骨架传到原版 VRoid A 和 B。 |
-| 3:35–6:25 | Luo，第 6–9 页 | 第 8 页看跑步腾空。第 9 页对照同一帧的鞋底与阴影，说明落地修正的适用范围。 |
-| 6:25–9:10 | Luo，第 10–12 页 | 先指高亮行，6:40 播放 [contact.mp4](../results/defense/contact.mp4)，7:00 回到第 10 页。最后解释 84.6% 与 5.8% 为何不同。 |
+| 0:00–3:35 | Wang，第 1–5 页 | 第 2 页在 0:25 播放 [transfer.mp4](../results/defense/transfer.mp4)，0:32 返回。跟着骨架看 A，再看三名角色的同一段舞步。说明动作迁移、落脚和测量方法。 |
+| 3:35–7:05 | Luo，第 6–9 页 | 第 6 页看脚踝和鞋底。第 7 页在 4:35 播放 [contact.mp4](../results/defense/contact.mp4)，4:55 返回。第 8 页解释两种接触判定，第 9 页讲腾空。 |
+| 7:05–9:10 | Luo，第 10–12 页 | 限制手腕位移的代价、鞋底高度与双腿相交、两种接触判定的共同帧和新增帧。 |
 
-- **单文件放映**　[生成离线包](../scripts/README.md)并完整解压。打开 `CS440_Stage.html`，空格翻页或播放，V 重播，方向键直接翻页。它内置两段影片。用 PowerPoint 时需另开两个 MP4。
-- **备份**　投影排版异常时打开 PDF。视频无法播放时，第 2、4、8、9 页保留了可指读的对照图。第 10 页可以直接讲六组数据。
-- **问答**　准备 [双语问答](cs440_qa_prep.md)、[逐页讲稿](defense_guide.md)和[现场核对清单](rehearsal_checklist.md)。问到膝角变化时再打开离线包中的 `CS440_Lab.html`，保持 `showcase.mp4` 在同一目录。
+- **放映**　[生成离线包](../scripts/README.md)后完整解压，在 Chrome 中打开 `CS440_Stage.html`。空格播放或翻页，方向键直接翻页，V 重播，S 切换半速，暂停后用逗号和句号逐帧查看。8 处动图和两段影片都在页面内。
+- **备份**　PPTX 内嵌 8 幅 GIF，放映时另开两段 MP4。若设备不支持，直接用 [投影 PDF](CS440_Slides.pdf) 第 6–8 页讲单帧对、六组均值和接触窗口。
+- **排练**　第二台设备打开 `CS440_Prompter.html`，保留同目录的 `rehearsal.mp3`。R 遮稿，Q 查看问答。按[逐页讲稿](defense_guide.md)练习，参考双声线合成示范。用[现场核对清单](rehearsal_checklist.md)记录真人时间。
+- **问答**　[6 页备片](CS440_QA.pptx)和[备片 PDF](CS440_QA.pdf)独立于主讲版。[双语回答](cs440_qa_prep.md)包含数字与边界。膝角追问可打开 `CS440_Lab.html`，保留同目录的 `showcase.mp4`。
 
 ## 交给课程组
 
 按[课程说明](course_requirements.md)和主分支记录的[12 月 14 日通知](https://github.com/Wilson960213/cs440-motion-retargeting/blob/4595aa5/docs/course_requirements.md)，答辩后由一位组员提交全组的一份材料。截止时间为 **12 月 20 日 23:59，UTC+8**。以 Moodle 原通知中的提交入口为准。
 
-1. 核对 [PPTX](CS440_Defense.pptx) 与 [A4 报告](cs440_final_report.pdf)。报告为 8 页，表 4 在第 6 页，表 5–7 在第 7 页。
+1. 核对 [PPTX](CS440_Defense.pptx) 与 [A4 报告](cs440_final_report.pdf)。报告为 8 页，表 4 在第 6 页，表 5–7 在第 7 页，表 8 在第 8 页。
 2. `CS440_Submission.zip` 将以上两份文件放在一起，方便交接。若课程入口要求单独上传文件，请先解压。演示视频可选。内部离线包还含手卡、复核数据和采集工具。
 3. 两位组员共同核对姓名、学号、引用、AI 使用说明和[素材出处](asset_provenance.md)。保存实际提交回执。仓库中未收录两人组队批准的原始记录。
 

@@ -92,7 +92,7 @@ def shot(name,models,width,height,span,alt,theta=.5,tilt=.15):
         if dev.use:print('OptiX',dev.name,flush=True)
     assert any(d.use for d in prefs.devices)
     scene.cycles.device='GPU'
-    scene.cycles.samples=6 if preview else 48
+    scene.cycles.samples=5 if preview else (14 if 'motion' in args else 48)
     scene.cycles.max_bounces=4
     scene.cycles.use_denoising=True
     scene.render.resolution_x,scene.render.resolution_y=width,height
@@ -136,15 +136,20 @@ def shot(name,models,width,height,span,alt,theta=.5,tilt=.15):
     bpy.ops.render.render(write_still=True)
 
 
-poses=study()
-shot('cover',[('standard',ice,-.54,-.35),('chibi',mint,.44,.25)],1600,1600,2.42,.90,.68,.17)
-shot('height',[('floating',orange,-.68,0),('chibi',blue,.68,0)],1920,1260,3.22,.89)
+if 'motion' in args:
+    from scripts.defense.motion_plates import render
+    poses={}
+    render(poses,shot,out,preview,orange,blue,mint)
+else:
+    poses=study()
+    shot('cover',[('standard',ice,-.54,-.35),('chibi',mint,.44,.25)],1600,1600,2.42,.90,.68,.17)
+    shot('height',[('floating',orange,-.68,0),('chibi',blue,.68,0)],1920,1260,3.22,.89)
 # These two plates share the same camera and floor. Keep the full vertical offset.
-shot('short_before',[('raw_run',orange,0,0)],1200,1500,2.04,.864,.38,.11)
-shot('short_after',[('fit_run',blue,0,0)],1200,1500,2.04,.864,.38,.11)
-shot('ratios',[('standard',ice,-1.12,0),('chibi',blue,0,0),('longleg',mint,1.12,0)],2080,1410,3.88,1.06,.62)
-shot('flight',[('floor',blue,-.7,0),('lift',mint,.7,0)],1920,1250,2.94,.79,.20,.072)
-shot('shoe',[('chibi',blue,0,0)],1500,1120,.98,.177,.27,.17)
-shot('roll',[('rolling',mint,0,0)],1500,1120,.98,.177,.27,.17)
-shot('std_floor',[('normal_floor',blue,0,0)],1250,1450,2.12,.86,.71,.088)
-shot('std_lift',[('normal_lift',mint,0,0)],1250,1450,2.12,.86,.71,.088)
+    shot('short_before',[('raw_run',orange,0,0)],1200,1500,2.04,.864,.38,.11)
+    shot('short_after',[('fit_run',blue,0,0)],1200,1500,2.04,.864,.38,.11)
+    shot('ratios',[('standard',ice,-1.12,0),('chibi',blue,0,0),('longleg',mint,1.12,0)],2080,1410,3.88,1.06,.62)
+    shot('flight',[('floor',blue,-.7,0),('lift',mint,.7,0)],1920,1250,2.94,.79,.20,.072)
+    shot('shoe',[('chibi',blue,0,0)],1500,1120,.98,.177,.27,.17)
+    shot('roll',[('rolling',mint,0,0)],1500,1120,.98,.177,.27,.17)
+    shot('std_floor',[('normal_floor',blue,0,0)],1250,1450,2.12,.86,.71,.088)
+    shot('std_lift',[('normal_lift',mint,0,0)],1250,1450,2.12,.86,.71,.088)
