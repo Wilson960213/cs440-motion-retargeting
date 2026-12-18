@@ -1,0 +1,1 @@
+{"clip": "wave", "total_frames": 481, "window_start": 10, "window_end": 87, "frames": 78, "recentre": [-0.006, -0.028], "lift_min": 0.0, "lift_max": 0.074, "treatment": "raw+grounding+recentre+skin_arm_clearance"}

@@ -1,0 +1,1 @@
+{"clip": "macarena", "total_frames": 248, "window_start": 6, "window_end": 83, "frames": 78, "recentre": [0.002, 0.006], "lift_min": 0.005, "lift_max": 0.023, "treatment": "raw+grounding+recentre+skin_arm_clearance"}

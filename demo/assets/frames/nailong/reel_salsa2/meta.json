@@ -1,0 +1,1 @@
+{"clip": "salsa2", "total_frames": 136, "window_start": 49, "window_end": 126, "frames": 78, "recentre": [-0.009, -0.006], "lift_min": 0.0, "lift_max": 0.015, "treatment": "raw+grounding+recentre+skin_arm_clearance"}
