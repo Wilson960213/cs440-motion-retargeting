@@ -1,0 +1,1 @@
+{"clip": "robot", "total_frames": 464, "window_start": 253, "window_end": 330, "frames": 78, "recentre": [0.371, 0.025], "lift_min": 0.0, "lift_max": 0.052, "treatment": "raw+grounding+recentre+skin_arm_clearance"}
