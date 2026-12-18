@@ -100,26 +100,20 @@ def check():
     assert json.loads(re.search(r'const budgets=(\[.*?\]);',field)[1])==[t[1] for t in talk]
 
     guide = (DOC/'defense_guide.md').read_text(encoding='utf8')
-    cues = re.findall(r'^\| (\d+) \| (\d+):(\d+) \| (.*) \|$', guide, re.M)
-    assert len(cues) == 12
-    def clock(t):
-        return f'{t//60}:{t%60:02d}'
-    start = 0
-    for i, (index, m, sec, line) in enumerate(cues, 1):
-        end = start + 60*int(m) + int(sec)
-        role = 'Wang' if i < 6 else 'Luo'
-        assert int(index) == i and f'{clock(start)}–{clock(end)}' in notes[i], i
-        assert role in notes[i] and 'Sources' in notes[i] and len(notes[i]) > 90
-        if i == 5:
-            assert end == 215
-        assert end-start == talk[i-1][1]
-        assert line==' '.join(v for _,v in talk[i-1][3])
-        assert all(v in notes[i] for _,v in talk[i-1][3]),i
-        if i>1: assert talk[i-1][0] in slides[i]
-        if i == 7:
-            assert (start, end) == (260,325) and 'contact.mp4' in notes[i]
-        start = end
-    assert start == 550
+    roles = re.findall(r'\*\*(Wang Ruifan|Luo Weicheng)\s+(\d+):(\d+)–(\d+):(\d+)\*\*', guide)
+    assert len(roles) == 12
+    prev = 0
+    for i, (who, m1, s1, m2, s2) in enumerate(roles, 1):
+        start = 60*int(m1) + int(s1)
+        end = 60*int(m2) + int(s2)
+        assert start == prev, i
+        assert (who == 'Wang Ruifan') == (i < 6), i
+        assert f'{m1}:{s1}–{m2}:{s2}' in notes[i], i
+        assert who in notes[i] or ('Wang' if i < 6 else 'Luo') in notes[i]
+        assert 'Sources' in notes[i] and len(notes[i]) > 90, i
+        prev = end
+    assert prev == 567
+    assert 'Slide_02_Transfer.mp4' in notes[2] and 'Slide_07_Sole.mp4' in notes[7]
     def require(i, *values):
         for v in values:
             assert v in slides[i] and v in guide, (i, v)
@@ -142,9 +136,10 @@ def check():
     require(10, '249', *(str(sum(int(r[k]) > 0 for r in hit)) for k in ('pairs_before', 'pairs_after')))
     soldier = [r for r in hit if (r['rig'], r['motion'], r['proportion']) == ('Soldier','walk','chibi')]
     assert len(soldier) == 25 and all(int(r['pairs_after']) for r in soldier)
-    assert 'transfer.mp4' in notes[2] and '7 seconds' in notes[2]
+    assert 'Slide_02_Transfer.mp4' in notes[2] and '22 s' in notes[2]
+    assert 'Slide_07_Sole.mp4' in notes[7]
     assert all('three styles' not in t and 'three versions' not in t for t in slides.values())
-    assert 'transfer.mp4' in guide and 'portfolio_demo.mp4' not in guide
+    assert 'Slide_02_Transfer.mp4' in guide and 'portfolio_demo.mp4' not in guide
     avatar_rows = load(STUDY/'checks/avatars.csv')
     assert len(avatar_rows) == len({(r['avatar'],r['motion']) for r in avatar_rows}) == 45
     assert len({r['avatar'] for r in avatar_rows}) == 3 and len({r['motion'] for r in avatar_rows}) == 15

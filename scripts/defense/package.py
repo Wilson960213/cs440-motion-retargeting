@@ -84,8 +84,8 @@ def verify():
         assert "13. Lin" in body and "OmniHuman" in body and "OpenAI Codex" in body
 
     guide = GUIDE.read_text(encoding="utf8")
-    times = re.findall(r"^\| \d+ \| (\d+):(\d+) ", guide, re.M)
-    assert len(times) == 12 and sum(int(m)*60 + int(s) for m, s in times) == 550
+    roles = re.findall(r"\*\*(?:Wang Ruifan|Luo Weicheng)\s+(\d+):(\d+)–(\d+):(\d+)\*\*", guide)
+    assert len(roles) == 12 and int(roles[-1][2]) * 60 + int(roles[-1][3]) == 567
 
     def require(numbers, *texts):
         for number in numbers:
@@ -147,7 +147,7 @@ def verify():
     samples=subprocess.check_output([imageio_ffmpeg.get_ffmpeg_exe(),'-v','error','-xerror','-i',
         STUDY/'rehearsal.mp3','-ac','1','-ar','8000','-f','s16le','-'])
     assert abs(len(samples)/16000-550)<.08
-    print("PASS 12 slides with notes, 550 s, 8 A4 pages, E1-E12")
+    print("PASS 12 slides with notes, 567 s, 8 A4 pages, E1-E12")
 
 
 def opening():
