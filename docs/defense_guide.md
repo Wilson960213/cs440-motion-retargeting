@@ -1,51 +1,170 @@
 # One motion, different bodies
 
-Wang 负责第 1–5 页，3:35 交给 Luo。第 12 页结束为 9:10。10 分钟按组内排练预算计算，保留 50 秒。两段短片已经包含在时间内，边播边讲。
+解压后在 Chrome 或 Edge 中打开 CS440_Stage.html。使用扩展桌面，只让观众看到课件窗口。选择“演讲者模式”或按 P，在本机保留讲稿窗口。若只有镜像显示，改用普通放映，避免将备注投到大屏。
 
-解压离线包。投影端打开 CS440_Stage.html，在第 2 页总时间 0:25 按空格播放 transfer.mp4，0:32 回到原页。第 7 页总时间 4:35 按空格播放 contact.mp4，4:55 回到原页。两片静音。箭头直接翻页，V 重播，S 切换半速，空格暂停，暂停后按逗号或句号逐帧看。PPTX 内置八幅 GIF，若用幻灯片放映请单独打开两个 MP4。
+在课件窗口按 F 全屏，在讲稿窗口按 T 开始计时。方向键翻页。第 2 页和第 7 页按空格播放 22 秒短片，M 静音，V 重播。视频结束后回到原页。计时提示不会自动翻页。
 
-在第二台设备打开 CS440_Prompter.html，保持 rehearsal.mp3 同目录。用 R 遮稿回忆，Q 打开双语追问。计时器按计划走，投影页由人操作。合成音频只用于排练。计时与验收的真实记录请在 CS440_Field.html 单独保存。
+Wang 讲第 1–5 页，3:50 交接。Luo 讲第 6–12 页，9:27 收尾。第 2 页在 0:25 开播，第 7 页在 4:50 开播。
 
-| 页 | 时长 | 英文讲稿 |
-|---|---|---|
-| 1 | 0:20 | Watch the dancer’s shoes as she turns. If we hold her ankle still, can her shoe still slide? We transferred one dance to three avatars. Then we measured how the shoe moves on two test rigs. |
-| 2 | 0:45 | Here is the same salsa step on three different bodies. Follow the skeleton, then watch all three dancers change direction together. We start with joint rotations from a Mixamo clip. We map twenty-two joints and adjust the distance the hips travel to match the new leg length. Each avatar keeps its own model and clothing. We checked fifteen motions on each of three original avatars, covering three thousand eight hundred and seven frames. To isolate the effect of proportions, we need a more controlled test. |
-| 3 | 0:45 | Look at the orange runner and the shadow below it. Both runners use the same short-leg rig. Blue shows what happens when we correct its height. Copying the rotations leaves a gap. Across five clips, the short legs float by about forty-four centimetres on average. Making the legs longer reverses the error. The feet sink about forty-seven centimetres. These settings let us stress the solver in both directions. The blue runner shows the corrected height. But how do we recover forward travel? |
-| 4 | 0:55 | Start at the hips. We map the rotations and set bone scales. A parent’s scale can stretch a moving shin as the knee bends. We then look for a low foot that changes little in height. That foot gives us a support interval. For a clip that runs in place, we estimate forward travel from how far the supporting foot moves backwards. Then we rotate the thigh and shin to bring the ankle closer to its target. Finally we shift the body vertically until the lowest foot vertex meets the floor. That step almost guarantees a small height error. It says little about sideways movement, or about a runner in the air. |
-| 5 | 0:50 | Our contributions are a retargeting pipeline, a rolling anchor for the sole, and a way to test how contact timing affects the score. The first four experiments cover a hundred and forty-two runs and ninety-four distinct settings. For ankle travel, we add horizontal movement only when the same foot supports the body in two consecutive frames. We divide that total by character height. A run without such a pair gets no score. Standard Xbot averaged about a fifth of its height before correction. A tiny final value tells us the lock works. Luo will show why the sole can still move. |
-| 6 | 0:45 | Think of a shoe turning around the ankle. The ankle is near the centre of rotation, while the heel and toe travel in arcs. We can measure that difference directly. From frame seven to eight, the blue ankle moves less than a tenth of a millimetre. Yet the sole slips by fourteen millimetres. Watch the green ankle move to compensate for the rotation. It travels about twelve millimetres, and the remaining sole drift falls to about one and a half. This is one frame pair. How often does it work? |
-| 7 | 1:05 | We tested two rigs at three sets of proportions. The highlighted row shows short-leg Xbot. Its detector selects eight pairs of consecutive frames. Watch the left foot as the clip slows down. The blue side holds the ankle still. In green, the ankle moves as the foot rolls. Watch the close-up and compare the lower bars for the sole. Even when the green ankle moves farther, the surface can slide less. We fit and score different vertex numbers on the same skin. Some points share a position. All six walks improve. Giving each walk equal weight, drift drops from seven point eight seven to one point two one millimetres per pair. That sounds like a large improvement. But the detector also chooses which steps count. What if we change that choice? |
-| 8 | 0:55 | Keep every pose exactly the same. Now replace the target detector with timing from the standard rig. We count a pair when the heel or forefoot stays near the floor in both frames. With a twenty millimetre band, we score a hundred and sixty-five pairs instead of eighty. The measured improvement falls from eighty-four point six percent to five point eight percent. Narrowing or widening the band changes the answer again. Why? The larger set includes moments near the edge of contact. Some may belong to swing. Both detectors use geometry. We need independent observers to tell us which moments really belong to support. |
-| 9 | 0:45 | There is a second trap. If we put the shoe on the floor in every frame, our height score looks excellent. But the blue runner never leaves the ground. In green, we transfer sustained clearance from the source and suppress isolated peaks. On the selected run frames, both rigs retain about ninety-four percent of the original height. This measures height transfer. We also tested smoother releases in walking. The knee angle changes less abruptly, but the hands and feet deviate a little farther from their original positions. |
-| 10 | 0:45 | We also checked whether the forearm or hand passes through the torso. Instead of relying only on a simplified arm shape, we tested intersections between selected triangles. With a forty millimetre wrist limit, the mesh search leaves seventy-four flagged frames. A wider limit clears all selected hits in the development set. But one wrist moves more than ten centimetres. That much movement could break an intentional touch. On two held-out motions we still find three hits, all in the sprint. We cannot claim a general collision solution. |
-| 11 | 0:45 | Now look back at the dancer. On the left you can see space between the shoes and their shadows. The solver found a lower point on a transparent piece of clothing. When we use visible shoe vertices instead, the mean gap falls from about fifty-one millimetres to less than a tenth of a millimetre. That is exactly what the constraint enforces. Lowering the body cannot separate the legs. Out of a hundred and twenty-one frames each, we found intersections in thirty for A, thirty-eight for B and twenty-nine for C. |
-| 12 | 0:35 | On the seventy-one pairs both detectors select, allowing ankle motion makes the sole steadier. On the extra ninety-four pairs from source timing, drift actually increases. Measure the sole and report which frames count as support. Our next test is to have independent observers label heel and toe contact on new walks. Thank you. We welcome your questions. |
+CS440_Defense.pptx 每页原生备注含英文讲稿和中文提醒。用 PowerPoint 放映时启用演示者视图。两段短片另附 Slide_02_Transfer.mp4 和 Slide_07_Sole.mp4。PDF 只含观众页。
 
-## 两人分工与记忆线索
+defense_guide.md 提供完整双人台词和核对读数。CS440_QA.pptx 与 PDF 用于追问。CS440_Lab.html 和 showcase.mp4 保持同目录。
 
-**1　0:00–0:20　Wang**　开场只问一个问题。让观众盯着鞋，再看脚踝。
+## 第 12 页的项目分工
 
-**2　0:20–1:05　Wang**　第 5 秒播放 7 秒原版角色对照。结束后解释 22 根骨骼的旋转与髋部位移。
+项目提案第 6 节规定，Wang Ruifan 准备素材、映射骨骼并归一化骨长。Luo Weicheng 负责 IK 锁脚、接地修正、指标和数据分析。两人共同完成实验、报告和幻灯片。
 
-**3　1:05–1:50　Wang**　橙色看离地，蓝色看接地。长腿使误差反向，两个大数都是五段动作均值。
+## 双人讲稿
 
-**4　1:50–2:45　Wang**　先找低且高度变化小的脚，再用支撑脚后移的中位数估计前进，最后用双骨 CCD 锁踝、用最低点落地。
+### 1　One motion, different bodies
 
-**5　2:45–3:35　Wang**　解释总次数和独立配置数。H 是身高，缺少连续支撑时分数未定义。最后一句交给 Luo。
+**Wang Ruifan　0:00–0:20**　开场先指舞者的鞋，再看脚踝。提问后停一拍。
 
-**6　3:35–4:20　Luo**　指向同一只左脚。先讲蓝色，再讲绿色。读的是第 7 到 8 帧，非整段均值。
+**0:00**　We’re Group 23. I’m Wang Ruifan, and my teammate is Luo Weicheng.
 
-**7　4:20–5:25　Luo**　指表中第二行。页内第 15 秒放 20 秒实验片。蓝色固定踝，绿色允许踝移动。视频结束后指回六行表。
+**0:06**　Watch the dancer’s shoe as she turns. If the ankle stays still, can the sole still slide?
 
-**8　5:25–6:20　Luo**　强调只是换评分窗口，没有重新优化动作。80 对和 165 对来自不同窗口，不能混为一组。
+**0:15**　We transferred the same dance to three avatars to explore that question.
 
-**9　6:20–7:05　Luo**　蓝色强制接地，绿色保留持续腾空。两个百分数指保留高度。再用膝角解释平滑的代价。
+### 2　One dance drives three VRoid avatars
 
-**10　7:05–7:50　Luo**　图示标准 Soldier，数据表汇总 249 帧。区分胶囊深度和网格命中。手腕位移会破坏有意接触。
+**Wang Ruifan　0:20–1:20**　第 5 秒播放第 2 页短片，边播边讲。短片结束后回到三人对照。
 
-**11　7:50–8:35　Luo**　A 的旧算法把透明衣物当作接地点。两侧同机位。鞋或小腿相交仍有 A 30 帧、B 38 帧、C 29 帧，分母各 121。
+播放文件为 Slide_02_Transfer.mp4。
 
-**12　8:35–9:10　Luo**　最后解释 71 对与新增 94 对。不要把 84.6% 说成通用提升。留 50 秒机动。
+**0:20**　Let’s start with the same salsa step on three different bodies.
+
+**0:25**　Follow the skeleton on the left. Now watch all three dancers change direction together.
+
+**0:33**　On this shorter character, the ring marks where the foot landed. Watch the dot slide away.
+
+**0:40**　Moving the arm out of the belly helps, but correcting the pose can lift the foot.
+
+**0:47**　Back to our three dancers. We map twenty-two joint rotations from a Mixamo clip and scale hip travel to match each avatar’s leg length.
+
+**1:01**　Each model keeps its own skeleton, clothing and skin weights. We tested fifteen motions on each avatar, covering 3,807 frames in total.
+
+**1:14**　To isolate the effect of leg length, we changed just one rig.
+
+### 3　Leg length changes where the feet land
+
+**Wang Ruifan　1:20–2:05**　先指橙色人物脚下的空隙，再指蓝色。两个高度值来自五段动作的平均。
+
+**1:20**　Look at the orange runner and the space between the feet and the floor. We shortened the legs but kept the same animation and skin weights.
+
+**1:34**　Across five clips, the short legs leave a gap of about forty-four centimetres on average. Longer legs reverse the error. The feet sink about forty-seven centimetres below the floor.
+
+**1:51**　The blue runner shows the height correction. That takes care of vertical position. What keeps a planted foot from sliding backwards?
+
+### 4　How we place the foot
+
+**Wang Ruifan　2:05–3:00**　按支撑、髋部前进、锁踝的顺序指图。最后区分垂直误差和水平滑动。
+
+**2:05**　First, we map the rotations and scale the bones. Scaling a parent bone can also change how far the shin reaches as the knee bends.
+
+**2:18**　We look for a foot that stays low and changes little in height. That gives us a likely support interval.
+
+**2:29**　For motion recorded in place, we estimate forward travel from the median backward movement of the supporting foot.
+
+**2:40**　Then inverse kinematics rotates the thigh and shin to bring the ankle towards its target. We shift the body vertically until the lowest foot vertex meets the floor.
+
+**2:54**　That last step controls height. We still need to measure sliding.
+
+### 5　What did the 142 runs test?
+
+**Wang Ruifan　3:00–3:50**　区分 142 次运行和 94 种配置。H 表示身高。最后一句交给 Luo。
+
+**3:00**　We ran 142 tests across 94 distinct configurations. The four experiments vary body proportions, correction stages, lock strength and support thresholds.
+
+**3:13**　To measure ankle travel, we need the same foot to support the body in two consecutive frames. We add its horizontal movement across those pairs and divide by the character’s height.
+
+**3:29**　Only 121 runs had a valid score. Without a pair, the score is undefined. A missing score does not mean zero sliding.
+
+**3:41**　The corrected ankle barely moves on standard Xbot. Luo will show why the shoe can still slide.
+
+### 6　A fixed ankle can hide a sliding sole
+
+**Luo Weicheng　3:50–4:35**　Luo 接讲。同一只左脚，第 7 到 8 帧。先指蓝色，再指绿色。
+
+**3:50**　Imagine turning a shoe around the ankle. The heel and toe sweep through an arc, even if the centre of rotation hardly moves.
+
+**4:02**　Look at the blue foot from frame seven to eight. The ankle moves just 0.07 millimetres. The sole slides more than fourteen.
+
+**4:14**　In green, the rolling anchor allows the ankle to move about twelve millimetres as the foot rotates. That compensation cuts sole drift to 1.44 millimetres.
+
+**4:29**　That’s one pair of frames. Does the pattern hold across walks?
+
+### 7　The rolling anchor reduces drift in six walks
+
+**Luo Weicheng　4:35–5:42**　第 15 秒播放第 7 页短片。看蓝、绿两侧的鞋底读数。播完回到表格第二行。
+
+播放文件为 Slide_07_Sole.mp4。
+
+**4:35**　We tested two rigs with three sets of proportions each. In the highlighted row, the detector found eight consecutive support pairs for short-legged Xbot. Watch the left foot.
+
+**4:50**　Compare the blue and green shoes.
+
+**4:54**　With the ankle fixed, the sole slides fourteen millimetres here. The rolling anchor cuts that to about one and a half.
+
+**5:05**　Across six walks, the improvement depends on which frames we count.
+
+**5:12**　Back in the table, the highlighted row averages all eight pairs. Sole drift falls from 7.65 to 1.10 millimetres. We see a reduction in every row.
+
+**5:26**　Giving each walk equal weight, the mean falls from 7.87 to 1.21 millimetres. The target detector chose those frames. What happens if we change that choice?
+
+### 8　Contact timing changes the measured gain
+
+**Luo Weicheng　5:42–6:37**　强调姿势完全相同，只换评分帧。先指 80 对，再指 165 对。
+
+**5:42**　We kept every pose exactly the same. Then we used the standard rig to decide when the foot was supporting the body.
+
+**5:54**　We count a pair if the heel or forefoot stays within twenty millimetres of the floor in both frames. That gives us 165 pairs instead of 80.
+
+**6:08**　The measured reduction in drift falls from 84.6 percent to 5.8 percent. Changing the threshold again changes the score.
+
+**6:20**　The wider window includes moments near the edge of contact. Some may belong to swing. Both rules infer contact from geometry, so we still need independent labels.
+
+### 9　The solver can erase a runner’s flight
+
+**Luo Weicheng　6:37–7:22**　蓝色强制接地，绿色保留腾空。94% 指保留的高度。
+
+**6:37**　If we put the shoe on the floor in every frame, the height error looks excellent. But the blue runner loses the flight phase.
+
+**6:49**　For the green runner we preserve sustained clearance from the source and suppress isolated peaks. On the selected running frames, Xbot and Soldier each retain about ninety-four percent of the source height.
+
+**7:07**　We also smoothed the release during walking. The knee angle changes less abruptly, but the hands and feet move a little farther from their original positions.
+
+### 10　More arm clearance costs wrist motion
+
+**Luo Weicheng　7:22–8:07**　先读 40 mm 限制下的 74 帧，再读 125 mm 那行。开发集与留出集分开讲。
+
+**7:22**　We checked whether selected triangles on the hand or forearm intersect the torso. With a forty-millimetre wrist limit, the mesh search leaves seventy-four flagged frames out of 249.
+
+**7:37**　Increasing the limit clears every selected hit in the development set. But one wrist moves more than ten centimetres. That could break an intentional touch.
+
+**7:52**　On two held-out motions, three of 183 frames still have intersections. All three occur during the sprint. We still need to protect intentional contact.
+
+### 11　The solver grounded the wrong surface
+
+**Luo Weicheng　8:07–8:52**　对照鞋面与影子。51.43 mm 是 A 的整段均值。左右腿相交是另一项检查。
+
+**8:07**　Look at the dancer’s shoes again. On the left, a transparent part of the clothing extends below the visible sole. The solver chose that lower point.
+
+**8:21**　When we fit visible shoe vertices instead, the mean gap falls from 51.43 millimetres to under a tenth of a millimetre. That’s what the height constraint directly enforces.
+
+**8:36**　Lowering the whole body cannot separate the legs. Across 121 frames per avatar, we found shoe or shin intersections in thirty frames for A, thirty-eight for B and twenty-nine for C.
+
+### 12　Which frames should count as contact?
+
+**Luo Weicheng　8:52–9:27**　先说 71 对和 94 对的差异，再指分工。说完留在本页，邀请提问。
+
+**8:52**　On the 71 pairs both detectors select, the sole slides less. On the extra 94 pairs selected by source timing, drift increases slightly.
+
+**9:04**　That’s why we report which frames count. Next, we’d ask independent observers to label contact.
+
+**9:12**　Wang prepared the assets and mapped the skeletons. I handled foot locking, grounding and evaluation. We ran the experiments and wrote the report and slides together.
+
+**9:24**　Thank you. We welcome your questions.
 
 ## 追问时核对的读数
 
