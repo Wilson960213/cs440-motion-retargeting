@@ -1,13 +1,36 @@
-# Motion Retargeting to Anime-Proportioned Characters — Project Framework
+# Motion retargeting for VRoid avatars
 
-CS440 Final Project, Group 23 (Wang Ruifan 1230027498 / Luo Weicheng 1230024266).
-This scaffold implements the submitted proposal end-to-end. **Every module maps
-to a numbered item in the proposal; nothing is simplified away.**
+**CS440 Computer Graphics · Group 23 · Wang Ruifan and Luo Weicheng**
+
+[Final release](https://github.com/Wilson960213/cs440-motion-retargeting/releases/tag/cs440-final) · [A4 report](https://github.com/Wilson960213/cs440-motion-retargeting/releases/download/cs440-final/cs440_final_report.pdf) · [PowerPoint](https://github.com/Wilson960213/cs440-motion-retargeting/releases/download/cs440-final/CS440_Defense.pptx) · [Report and slides ZIP](https://github.com/Wilson960213/cs440-motion-retargeting/releases/download/cs440-final/CS440_Submission.zip) · [实验与提交说明](https://github.com/Wilson960213/cs440-motion-retargeting/tree/cs440-final/docs)
+
+## Try the interactive demo
+
+**[Download Anime Motion Lab](https://github.com/Wilson960213/cs440-motion-retargeting/releases/download/cs440-final/Anime_Motion_Lab.html)** and open the saved HTML in desktop Chrome or Edge with WebGL 2. No server, Python or Blender is required. Select **Salsa** and switch between **A**, **B** and **C** to compare the same movement. Drag to orbit, scroll to zoom and press Space to pause. Expand **骨骼比例实验** to test changes in leg length.
+
+[![Anime Motion Lab with avatar A performing Salsa](https://github.com/Wilson960213/cs440-motion-retargeting/raw/refs/tags/cs440-final/docs/interactive_viewer.jpg)](https://github.com/Wilson960213/cs440-motion-retargeting/releases/download/cs440-final/Anime_Motion_Lab.html)
+
+The viewer replays rotations and hip translations exported from Blender. The sliders affect only the preview. For measured contact windows, download the separate **[contact lab](https://github.com/Wilson960213/cs440-motion-retargeting/releases/download/cs440-final/CS440_Lab.html)**, select **E7 Contact** and switch the foot band between 10, 20 and 30 mm.
+
+| Material | What to open |
+|---|---|
+| Interactive presentation | [12 slides with two videos](https://github.com/Wilson960213/cs440-motion-retargeting/releases/download/cs440-final/CS440_Stage.html). Press Space on slides 2 and 7. Press P on an extended desktop for speaker notes. |
+| Every Body Dances | [Full edit · 104 s](https://github.com/Wilson960213/cs440-motion-retargeting/releases/download/cs440-final/Every_Body_Dances_104s.mp4) · [Short edit · 44 s](https://github.com/Wilson960213/cs440-motion-retargeting/releases/download/cs440-final/Every_Body_Dances_44s.mp4) · [Side Step soundtrack](https://github.com/Wilson960213/cs440-motion-retargeting/releases/download/cs440-final/Side_Step_BGM.mp3) |
+| Evidence and source | [E1–E12 results](https://github.com/Wilson960213/cs440-motion-retargeting/tree/cs440-final/results) · [Reproduction](https://github.com/Wilson960213/cs440-motion-retargeting/tree/cs440-final/scripts) · [Viewer source](https://github.com/Wilson960213/cs440-motion-retargeting/tree/cs440-final/assets/web) · [Asset credits](https://github.com/Wilson960213/cs440-motion-retargeting/tree/cs440-final/docs/asset_provenance.md) |
+| Original film | [Team video](results/demo/cs440_demo_every_body_dances.mp4) · [Render scripts and assets](demo/) |
+
+## Repository guide
+
+The [cs440-final snapshot](https://github.com/Wilson960213/cs440-motion-retargeting/tree/cs440-final) includes the measured foot-contact study, updated viewer and report. [PR #9](https://github.com/Wilson960213/cs440-motion-retargeting/pull/9) tracks the study separately from the baseline. Use the release links above for course materials.
+
+## Original implementation and baseline
+
+The following guide describes the earlier project setup. Its local paths, slides and seven-page report are retained for reproducibility.
 
 Everything (venv, caches, assets, results) lives under this project directory on
 **D drive**. Nothing is written to C drive except the shared managed Python base.
 
-**Final deliverables** (Dec 2026): `docs/cs440_final_slides.pptx` (12 slides,
+**Baseline deliverables** (Dec 2026): `docs/cs440_final_slides.pptx` (12 slides,
 speaker notes on every slide), `docs/cs440_final_report.pdf` (A4, 7 pages; HTML
 source in `docs/cs440_final_report.html`), `docs/build_slides.py` regenerates the
 deck (reads the CSVs / metrics.json / GLBs directly; needs `python-pptx` and
