@@ -3,16 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nailong · Motion Lab · CS440</title>
+<title>Nailong · Motion Lab 2.0 · CS440</title>
 <link rel="stylesheet" href="./nailong.css">
 <script type="importmap">
-{"imports":{"three":"./vendor/three.module.min.js","controls":"./vendor/controls/OrbitControls.js","gltf":"./vendor/loaders/GLTFLoader.js","skin":"./clearance.mjs"}}
+{"imports":{"three":"./vendor/three.module.min.js","controls":"./vendor/controls/OrbitControls.js","gltf":"./vendor/loaders/GLTFLoader.js","skin":"./clearance.mjs","rig-fit":"./nailong_rig.mjs"}}
 </script>
 </head>
 <body>
 <header>
  <svg width="36" height="36" viewBox="0 0 36 36" fill="none"><path d="M5 24 12 9l6 15 6-15 7 15" stroke="#ffbe43" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="18" cy="30" r="2" fill="#fff"/></svg>
- <b>Motion Lab</b><span class="split"></span><span class="sub" data-zh="非人形角色动作重定向">Character retargeting</span>
+ <b>Motion Lab</b><span class="version">2.0</span><span class="split"></span><span class="sub" data-zh="非人形角色动作重定向">Character retargeting</span>
  <span class="course">CS440 <i>/</i> Group 23</span>
  <button id="language">中文</button>
 </header>
@@ -46,13 +46,19 @@
  <aside>
   <section><div class="section"><h2 data-zh="动作库">Motion library</h2><span class="count">10</span></div><div id="library"></div></section>
   <section><div class="section"><h2 data-zh="骨骼比例">Proportions</h2><button id="reset" data-zh="重置">Reset</button></div>
+   <div id="compare" role="group" aria-label="Compare proportions">
+    <button id="original" aria-pressed="false" data-zh="原比例">Original</button>
+    <button id="edited" aria-pressed="true" data-zh="调整后">Adjusted</button>
+   </div>
    <div id="ratios"></div>
   </section>
   <section class="grounding">
+    <div class="section"><h2 data-zh="肢体避碰">Limb clearance</h2><button id="avoid" role="switch" aria-label="Limb clearance" aria-checked="true" title="Toggle limb correction (C)"></button></div>
+    <div id="corrections" class="rows"><span data-zh="最大关节调整">Peak adjustment</span><output id="angle"></output></div>
     <div class="section"><h2 data-zh="接地修正">Grounding</h2><button id="ground" role="switch" aria-label="Grounding" aria-checked="true"></button></div>
-    <div class="rows"><span data-zh="原始最低点">Raw minimum</span><output id="raw"></output>
+    <div class="rows"><span data-zh="接地前最低点">Before grounding</span><output id="raw"></output>
      <span data-zh="当前最低点">Shown minimum</span><output id="shown"></output></div>
-    <p data-zh="相对地面的最低网格顶点。开启时垂直移动全身，使最低点贴地。">Lowest mesh vertex relative to the floor. Grounding shifts the body vertically to place that point at zero.</p>
+    <p data-zh="拖动滑杆时暂停。按空格继续，C 对比避碰，G 切换接地。局部仍可能相交。">Adjustments pause playback. Space resumes. C toggles clearance, G toggles grounding. Some overlaps can remain.</p>
   </section>
   <footer>Model by 78HongMi　·　Motion by Mixamo<br><span data-zh="交互预览与报告 E12 实验分开。">Interactive preview separate from E12.</span></footer>
  </aside>
