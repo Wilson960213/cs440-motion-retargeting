@@ -8,13 +8,13 @@
 
 | 入口 | 怎样复看 |
 |---|---|
-| [奶龙 3D 交互演示](https://github.com/Wilson960213/cs440-motion-retargeting/releases/download/cs440-nailong/Nailong_Motion_Lab.html) | 点击右上角「中文」。选择行走，空格暂停，左右键逐帧。可调腿长、臂长和头部比例。B 显示骨骼，G 对比接地修正，R 复位视角。 |
-| [接触实验](https://github.com/Wilson960213/cs440-motion-retargeting/releases/download/cs440-nailong/CS440_Lab.html) | 在 E7 Contact 切换 10、20、30 mm，观察同一步里哪些帧会算作支撑。E6 和 E8 分别展示膝盖和手臂数据。 |
-| [答辩放映页](https://github.com/Wilson960213/cs440-motion-retargeting/releases/download/cs440-nailong/CS440_Stage.html) | 第 2、7 页按空格播片。扩展桌面按 P 打开讲稿，T 开始计时。 |
+| [奶龙 3D 交互演示](https://github.com/Wilson960213/cs440-motion-retargeting/releases/download/cs440-lab-v2/Nailong_Motion_Lab.html) | 点击右上角「中文」。选行走，拖动腿长、臂长或头部滑杆可暂停。用「原比例」与「调整后」对比同一帧。C 切换肢体避碰，G 切换接地，B 显示骨骼，R 复位视角。 |
+| [接触实验](https://github.com/Wilson960213/cs440-motion-retargeting/releases/download/cs440-lab-v2/CS440_Lab.html) | 在 E7 Contact 切换 10、20、30 mm，观察同一步里哪些帧会算作支撑。E6 和 E8 分别展示膝盖和手臂数据。 |
+| [答辩放映页](https://github.com/Wilson960213/cs440-motion-retargeting/releases/download/cs440-lab-v2/CS440_Stage.html) | 第 2、7 页按空格播片。扩展桌面按 P 打开讲稿，T 开始计时。 |
 
-[发布页](https://github.com/Wilson960213/cs440-motion-retargeting/releases/tag/cs440-nailong)含 104 秒完整版、44 秒短版和配乐。[原片与制作脚本](../demo/)保留组员的制作记录。原片可从[视频目录](../results/demo/)查看。
+[发布页](https://github.com/Wilson960213/cs440-motion-retargeting/releases/tag/cs440-lab-v2)含 104 秒完整版、44 秒短版和配乐。[原片与制作脚本](../demo/)保留组员的制作记录。原片可从[视频目录](../results/demo/)查看。
 
-奶龙页面使用组员上传的两个 GLB 和 10 段动作。预览按最低顶点调整高度，仍可能出现肢体相交。报告 E12 的三位 VRoid 角色及原始实验结果保持不变。
+奶龙页面使用组员上传的两个 GLB 和 10 段动作。预览独立调整关节和最低点高度。极端比例可能改变动作或出现局部相交。报告 E12 的三位 VRoid 角色及原始实验结果保持不变。
 
 ## 答辩记录
 

@@ -31,7 +31,9 @@ py -3.13 -m venv .venv
 
 ### Interactive viewer
 
-Run `python scripts/serve_web.py` to open Nailong Motion Lab. Use `python scripts/nailong.py` to bundle the ten motions into a single offline file. For a browser smoke test, install Playwright, set `CHROME_PATH` to a local Chromium binary and run `node tests/nailong.cjs`. The older VRoid viewer remains at `/vroid.html` on the local server for E12. The demo uses authored GLB clips and a mesh-height adjustment. The sliders do not rerun the Blender solver.
+Run `python scripts/serve_web.py` to open Nailong Motion Lab. Use `python scripts/nailong.py` to bundle the ten motions into a single offline file. For a browser smoke test, install Playwright, set `CHROME_PATH` to a local Chromium binary and run `node tests/nailong.cjs`. The older VRoid viewer remains at `/vroid.html` on the local server for E12. The demo plays authored GLB clips. Its preview solver isolates limb stretch from the child joint basis, blends the central skin seam toward the pelvis and adjusts limb poses against bounds fitted to the skinned mesh. It can change gestures. The sliders do not rerun the Blender solver.
+
+Run `node tests/nailong_geometry.mjs 1` with Node 24 to check 2,017 authored samples across ten clips at each of four leg, arm and head settings (1/1/1, 1.35/1.30/1.20, 1.65/1.45/1.20 and 0.65/0.70/0.80). The test assigns vertices by their largest original skin weight. It checks triangles wholly in each group for forearm or hand against the body, left against right legs, opposing forearms or hands, and forearm or hand against leg. It excludes upper arms, mixed triangles at seams, containment without a surface crossing and interpolated times. Zero flagged samples cannot establish collision-free motion. Set `RAW=1` to switch off joint corrections while retaining the corrected scaling and seam weights.
 
 ### Practice and media
 

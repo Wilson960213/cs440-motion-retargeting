@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'controls';
 import {GLTFLoader} from 'gltf';
+import {prepareRig} from 'rig-fit';
 import {prepareSkin} from 'skin';
 
 const $ = id => document.getElementById(id);
@@ -12,20 +13,23 @@ const clips = [
 const fps = 24;
 const files = ['./models/nailong.glb','./models/nailong_showreel.glb'];
 let zh=false, playing=true, loop=true, grounding=true, index=0, t=0, last=0;
+let solve,avoid=true,original=false;
+const neutral={legs:1,arms:1,head:1};
 let action, duration, skeleton, mesh, minimum, root, model, renderer;
 const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(30,1,.04,70);
 const byName=new Map(), ratios={legs:1,arms:1,head:1};
 const hips=new THREE.Vector3();
 const pad=n=>String(n).padStart(2,'0');
 const bone=name=>mesh.skeleton.bones.find(b=>b.name.endsWith(name));
-let orbit, shadow, rig;
+let orbit, shadow, rig,dirty=true;
 
 function setupScene(){
  renderer=new THREE.WebGLRenderer({canvas:$('canvas'),antialias:true,alpha:true,powerPreference:'high-performance'});
- renderer.setPixelRatio(Math.min(2,window.devicePixelRatio));
+ renderer.setPixelRatio(Math.min(1.65,window.devicePixelRatio));
  renderer.shadowMap.enabled=true;
  renderer.shadowMap.type=THREE.PCFSoftShadowMap;
  orbit=new OrbitControls(camera,$('canvas'));
+ orbit.addEventListener('change',()=>{dirty=true});
  orbit.enableDamping=true; orbit.enablePan=false; orbit.minDistance=1.95; orbit.maxDistance=7;
  orbit.minPolarAngle=.25; orbit.maxPolarAngle=Math.PI*.492;
  resetView();
@@ -33,7 +37,7 @@ function setupScene(){
   const {clientWidth:w,clientHeight:h}=$('viewport');
   camera.aspect=w/h;
   camera.fov=Math.max(30,2*Math.atan(.254/Math.max(.38,camera.aspect))*180/Math.PI);
-  camera.updateProjectionMatrix();renderer.setSize(w,h,false);
+  camera.updateProjectionMatrix();renderer.setSize(w,h,false);dirty=true;
  };
  new ResizeObserver(resize).observe($('viewport'));resize();
  scene.add(new THREE.HemisphereLight(0xfffaff,0xffd2a2,1.4));
@@ -69,7 +73,7 @@ function setupScene(){
  shadow=new THREE.Mesh(new THREE.PlaneGeometry(1.32,.98),mat);shadow.rotation.x=-Math.PI/2;shadow.position.y=.002;scene.add(shadow);
 }
 function resetView(){
- camera.position.set(1.16,1.40,3.72);orbit.target.set(0,.754,0);orbit.update();
+ camera.position.set(1.28,1.49,4.18);orbit.target.set(0,.87,0);orbit.update();
 }
 function paint(){
  // Use the bind coordinates of the supplied, untextured mesh. The face follows the skin.
@@ -120,16 +124,13 @@ function select(n){
  captions();button();pose();
 }
 function pose(){
- // Three.js can skip writes for an unchanged scale track. Restore the base before sampling.
- for (const b of skeleton) b.scale.copy(b.userData.bindScale);
+ dirty=true;
  action.paused=false;action.enabled=true;root.setTime(Math.min(t,duration));
- for(const b of skeleton){
-  const n=b.name;
-  if(/(UpLeg|Leg)$/.test(n))b.scale.y*=Math.sqrt(ratios.legs);
-  if(/(ForeArm|Arm)$/.test(n))b.scale.y*=Math.sqrt(ratios.arms);
-  if(n.endsWith('Head'))b.scale.multiplyScalar(ratios.head);
- }
  model.position.set(0,0,0);
+ const angles=solve(original?neutral:ratios,avoid);
+ $('angle').textContent=avoid ? Math.max(...angles).toFixed(1)+'°' : '—';
+ $('original').setAttribute('aria-pressed',original);
+ $('edited').setAttribute('aria-pressed',!original);
  bone('Hips').getWorldPosition(hips);
  // Keep long lateral translations within the orbit view without changing the pose.
  model.position.x=-hips.x*.85;
@@ -145,6 +146,7 @@ function pose(){
 function mm(x){return (Math.abs(x)<.00005?'0.0':(x*1000).toFixed(1))+' mm'}
 function fill(r){r.style.setProperty('--fill',(100*(+r.value-r.min)/(r.max-r.min))+'%')}
 function animate(ts){
+ if(document.hidden){last=0;requestAnimationFrame(animate);return}
  const dt=last ? Math.min(.14,(ts-last)/1000) : 0;last=ts;
  if(playing){
   t+=dt*Number($('rate').value);
@@ -153,7 +155,9 @@ function animate(ts){
   }
   pose();
  }
- orbit.update();renderer.render(scene,camera);requestAnimationFrame(animate);
+ orbit.update();
+ if(dirty){renderer.render(scene,camera);dirty=false}
+ requestAnimationFrame(animate);
 }
 function captions(){
  $('title').textContent=clips[index][zh?2:1];
@@ -171,19 +175,30 @@ function controls(){
   const b=document.createElement('button');b.dataset.clip=c[0];b.innerHTML='<span>'+pad(i+1)+'</span><b></b>';
   b.onclick=()=>select(i);$('library').appendChild(b);
  });
- for (const [key,name,cn,min,max] of [['legs','Legs','腿长',.65,1.35],['arms','Arms','臂长',.7,1.3],['head','Head','头部',.8,1.2]]){
+ for (const [key,name,cn,min,max] of [['legs','Legs','腿长',.65,1.65],['arms','Arms','臂长',.70,1.45],['head','Head','头部',.8,1.2]]){
   const label=document.createElement('label');
   label.innerHTML='<span data-zh="'+cn+'">'+name+'</span><input type="range" min="'+min+'" max="'+max+'" step=".01" value="1" id="'+key+'"><output>1.00×</output>';
   $('ratios').appendChild(label);const el=$(key);fill(el);
-  el.oninput=()=>{ratios[key]=Number(el.value);fill(el);el.nextElementSibling.textContent=ratios[key].toFixed(2)+'×';pose()};
+  el.oninput=()=>{pause();ratios[key]=Number(el.value);compare(false)};
  }
- $('reset').onclick=()=>{for(const k of Object.keys(ratios)){$(k).value=1;$(k).oninput()}};
+ function compare(before){
+  pause();original=before;
+  for(const k of Object.keys(ratios)){
+   const el=$(k);el.value=(before?neutral:ratios)[k];fill(el);
+   el.nextElementSibling.textContent=(+el.value).toFixed(2)+'×';
+  }
+  pose();
+ }
+ $('original').onclick=()=>compare(true);
+ $('edited').onclick=()=>compare(false);
+ $('reset').onclick=()=>{Object.assign(ratios,neutral);compare(false)};
+ $('avoid').onclick=()=>{avoid=!avoid;$('avoid').setAttribute('aria-checked',avoid);pose()};
  $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
  $('play').onclick=()=>{if(t>=duration){action.reset().play();t=0}playing=!playing;button()};
  $('loop').onclick=()=>{loop=!loop;$('loop').setAttribute('aria-pressed',loop)};
  $('seek').oninput=()=>{pause();t=Number($('seek').value);pose()};
  $('ground').onclick=()=>{grounding=!grounding;$('ground').setAttribute('aria-checked',grounding);pose()};
- $('rig').onclick=()=>{rig.visible=!rig.visible;$('rig').setAttribute('aria-pressed',rig.visible)};
+ $('rig').onclick=()=>{dirty=true;rig.visible=!rig.visible;$('rig').setAttribute('aria-pressed',rig.visible)};
  $('resetView').onclick=resetView;
  $('expand').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen?.().catch(()=>{})};
  const labels=[...document.querySelectorAll('[data-zh]')];labels.forEach(el=>el.dataset.en=el.textContent);
@@ -195,7 +210,7 @@ function controls(){
   if(e.altKey||e.metaKey||e.ctrlKey||e.target.matches('select'))return;
   const k=e.key.toLowerCase();
   if(e.target.matches('input')&&k.startsWith('arrow'))return;
-  const id={' ':'play','arrowleft':'prev','arrowright':'next',r:'resetView',b:'rig',f:'expand',g:'ground'}[k];
+  const id={' ':'play','arrowleft':'prev','arrowright':'next',r:'resetView',b:'rig',f:'expand',g:'ground',c:'avoid'}[k];
   if(id){e.preventDefault();$(id).click()}
  });
 }
@@ -206,7 +221,7 @@ async function main(){
  model.traverse(o=>{if(o.isSkinnedMesh)mesh=o});
  paint();
  skeleton=mesh.skeleton.bones;eyes();
- for(const b of skeleton)b.userData.bindScale=b.scale.clone();
+ solve=prepareRig(THREE,mesh);
  for(const set of sets)for(const clip of set.animations)byName.set(clip.name,clip);
  if(!clips.every(([name])=>byName.has(name)))throw new Error('Motion bank incomplete');
  minimum=prepareSkin(model,THREE); root=new THREE.AnimationMixer(model);

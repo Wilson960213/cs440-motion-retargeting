@@ -4,7 +4,7 @@ This inventory lists every third-party asset and vendored library committed to t
 
 ## Nailong interactive viewer
 
-The team supplied the [model and animation files](../demo/README.md) used in the display film. The model is credited to 78HongMi on Sketchfab. The two GLBs contain ten Mixamo clips. The browser adds lighting, a yellow material, eye meshes, a skeleton overlay and an optional vertical floor adjustment. The standalone HTML embeds the supplied files. This record does not establish additional rights to reuse the source model.
+The team supplied the [model and animation files](../demo/README.md) used in the display film. The model is credited to 78HongMi on Sketchfab. The two GLBs contain ten Mixamo clips. The browser adds lighting, a yellow material, eye meshes, a skeleton overlay, preview skin adjustments, limb clearance and an optional vertical floor adjustment. The standalone HTML embeds the supplied files. This record does not establish additional rights to reuse the source model.
 
 ## 1. Motion clips — `assets/motions/mixamo_glb/`
 

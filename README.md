@@ -2,27 +2,29 @@
 
 **CS440 Computer Graphics · Group 23 · Wang Ruifan and Luo Weicheng**
 
-[Final release](https://github.com/Wilson960213/cs440-motion-retargeting/releases/tag/cs440-nailong) · [A4 report](https://github.com/Wilson960213/cs440-motion-retargeting/releases/download/cs440-nailong/cs440_final_report.pdf) · [PowerPoint](https://github.com/Wilson960213/cs440-motion-retargeting/releases/download/cs440-nailong/CS440_Defense.pptx) · [Report and slides ZIP](https://github.com/Wilson960213/cs440-motion-retargeting/releases/download/cs440-nailong/CS440_Submission.zip) · [实验与提交说明](https://github.com/Wilson960213/cs440-motion-retargeting/tree/cs440-nailong/docs)
+[Final release](https://github.com/Wilson960213/cs440-motion-retargeting/releases/tag/cs440-lab-v2) · [A4 report](https://github.com/Wilson960213/cs440-motion-retargeting/releases/download/cs440-lab-v2/cs440_final_report.pdf) · [PowerPoint](https://github.com/Wilson960213/cs440-motion-retargeting/releases/download/cs440-lab-v2/CS440_Defense.pptx) · [Report and slides ZIP](https://github.com/Wilson960213/cs440-motion-retargeting/releases/download/cs440-lab-v2/CS440_Submission.zip) · [实验与提交说明](https://github.com/Wilson960213/cs440-motion-retargeting/tree/cs440-lab-v2/docs)
 
-## [Download Nailong Motion Lab](https://github.com/Wilson960213/cs440-motion-retargeting/releases/download/cs440-nailong/Nailong_Motion_Lab.html)
+## [Download Nailong Motion Lab 2.0](https://github.com/Wilson960213/cs440-motion-retargeting/releases/download/cs440-lab-v2/Nailong_Motion_Lab.html)
 
 Open the downloaded HTML file in Chrome or Edge with WebGL 2. It works offline. Click **中文** to switch languages.
 
-[![Nailong performing Salsa in Motion Lab](docs/interactive_viewer.jpg)](https://github.com/Wilson960213/cs440-motion-retargeting/releases/download/cs440-nailong/Nailong_Motion_Lab.html)
+[![Nailong performing Salsa in Motion Lab](docs/interactive_viewer.jpg)](https://github.com/Wilson960213/cs440-motion-retargeting/releases/download/cs440-lab-v2/Nailong_Motion_Lab.html)
 
 1. Select **Walk**, press **Space** to pause and use the arrow keys to inspect individual frames.
-2. Change **Legs**, **Arms** or **Head**. Press **B** to see the skeleton. Drag to orbit and scroll to zoom.
-3. Toggle **Grounding** with **G**. Compare the lowest mesh vertex before and after the vertical correction. Press **R** to reset the camera.
+2. Move **Legs**, **Arms** or **Head** to pause playback. Click **Original** and **Adjusted** to compare the same frame. Drag to orbit and scroll to zoom.
+3. Press **C** to toggle limb clearance, **G** to toggle grounding, **B** for the skeleton and **R** to reset the camera. The ground readouts show the minimum mesh height before and after vertical correction.
 
-The preview uses [two GLBs with ten Mixamo clips](demo/README.md) on the Nailong model by 78HongMi. It shows how changing proportions can change ground clearance. It does not remove self-intersections. E12 uses three separate VRoid avatars. For measured support windows, open the [contact lab](https://github.com/Wilson960213/cs440-motion-retargeting/releases/download/cs440-nailong/CS440_Lab.html) and select **E7 Contact**.
+The preview uses [two GLBs with ten Mixamo clips](demo/README.md) on the Nailong model by 78HongMi. The solver adjusts shoulders, elbows and hips at the requested limb lengths. Large rotations can change gestures and some intersections can remain. E12 uses three separate VRoid avatars. For measured support windows, open the [contact lab](https://github.com/Wilson960213/cs440-motion-retargeting/releases/download/cs440-lab-v2/CS440_Lab.html) and select **E7 Contact**.
 
 Run `python scripts/serve_web.py` for a local server or `python scripts/nailong.py` to build the standalone HTML in `dist/`. Both commands use only the Python standard library.
 
+[Offline review ZIP](https://github.com/Wilson960213/cs440-motion-retargeting/releases/download/cs440-lab-v2/CS440_Offline_Review.zip) contains the viewer, report, slides and 104-second film. [Geometry test](tests/nailong_geometry.mjs) checks limb lengths and selected mesh regions.
+
 | Material | What to open |
 |---|---|
-| Interactive presentation | [12 slides with two videos](https://github.com/Wilson960213/cs440-motion-retargeting/releases/download/cs440-nailong/CS440_Stage.html). Press Space on slides 2 and 7. Press P on an extended desktop for speaker notes. |
-| Every Body Dances | [Full edit · 104 s](https://github.com/Wilson960213/cs440-motion-retargeting/releases/download/cs440-nailong/Every_Body_Dances_104s.mp4) · [Short edit · 44 s](https://github.com/Wilson960213/cs440-motion-retargeting/releases/download/cs440-nailong/Every_Body_Dances_44s.mp4) · [Side Step soundtrack](https://github.com/Wilson960213/cs440-motion-retargeting/releases/download/cs440-nailong/Side_Step_BGM.mp3) |
-| Evidence and source | [E1–E12 results](https://github.com/Wilson960213/cs440-motion-retargeting/tree/cs440-nailong/results) · [Reproduction](https://github.com/Wilson960213/cs440-motion-retargeting/tree/cs440-nailong/scripts) · [Viewer source](https://github.com/Wilson960213/cs440-motion-retargeting/tree/cs440-nailong/assets/web) · [Asset credits](https://github.com/Wilson960213/cs440-motion-retargeting/tree/cs440-nailong/docs/asset_provenance.md) |
+| Interactive presentation | [12 slides with two videos](https://github.com/Wilson960213/cs440-motion-retargeting/releases/download/cs440-lab-v2/CS440_Stage.html). Press Space on slides 2 and 7. Press P on an extended desktop for speaker notes. |
+| Every Body Dances | [Full edit · 104 s](https://github.com/Wilson960213/cs440-motion-retargeting/releases/download/cs440-lab-v2/Every_Body_Dances_104s.mp4) · [Short edit · 44 s](https://github.com/Wilson960213/cs440-motion-retargeting/releases/download/cs440-lab-v2/Every_Body_Dances_44s.mp4) · [Side Step soundtrack](https://github.com/Wilson960213/cs440-motion-retargeting/releases/download/cs440-lab-v2/Side_Step_BGM.mp3) |
+| Evidence and source | [E1–E12 results](https://github.com/Wilson960213/cs440-motion-retargeting/tree/cs440-lab-v2/results) · [Reproduction](https://github.com/Wilson960213/cs440-motion-retargeting/tree/cs440-lab-v2/scripts) · [Viewer source](https://github.com/Wilson960213/cs440-motion-retargeting/tree/cs440-lab-v2/assets/web) · [Asset credits](https://github.com/Wilson960213/cs440-motion-retargeting/tree/cs440-lab-v2/docs/asset_provenance.md) |
 | Original film | [Team video](results/demo/cs440_demo_every_body_dances.mp4) · [Render scripts and assets](demo/) |
 
 ## What changes when the foot rolls?
@@ -36,7 +38,7 @@ We transfer 22 joint rotations and scale hip travel for 3 original VRoid avatars
 ## Course files and presentation
 
 - The [eight-page report](docs/cs440_final_report.pdf) links to the demos on page 1. [Projection PDF](docs/CS440_Slides.pdf) · [PowerPoint with speaker notes](docs/CS440_Defense.pptx) · [Course requirements](docs/course_requirements.md).
-- The [offline presentation ZIP](https://github.com/Wilson960213/cs440-motion-retargeting/releases/download/cs440-nailong/CS440_Defense.zip) includes the [slide 2](results/defense/Slide_02_Transfer.mp4) and [slide 7](results/defense/Slide_07_Sole.mp4) films as separate MP4s for PowerPoint. The [speaker guide](docs/defense_guide.md) budgets 9 min 27 s. The archive folder contains an earlier rehearsal.
+- The [offline presentation ZIP](https://github.com/Wilson960213/cs440-motion-retargeting/releases/download/cs440-lab-v2/CS440_Defense.zip) includes the [slide 2](results/defense/Slide_02_Transfer.mp4) and [slide 7](results/defense/Slide_07_Sole.mp4) films as separate MP4s for PowerPoint. The [speaker guide](docs/defense_guide.md) budgets 9 min 27 s. The archive folder contains an earlier rehearsal.
 - [Six Q&A slides](docs/CS440_QA.pptx) · [Bilingual Q&A](docs/cs440_qa_prep.md) · [Evidence and limitations](docs/closeout.md) · [Project log](xx.md).
 
 ## Rebuild from recorded evidence
