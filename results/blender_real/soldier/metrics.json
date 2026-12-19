@@ -11,7 +11,8 @@
   },
   "target": {
     "proportions": "chibi: legs x0.55, arms x0.74, head x1.38",
-    "height_m": 1.9
+    "height_m": 1.9,
+    "vertical_extent_m": 1.532
   },
   "naive": {
     "grounding_error_m": 0.3514,

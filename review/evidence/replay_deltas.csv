@@ -1,0 +1,5 @@
+table,rows,m2_undefined,max_abs_diff,row_field
+real_e1.csv,45,6,9.90592792978381e-10,9/m1_ground_penetration_m
+real_e2.csv,75,10,3.1789143123406305e-09,14/m3_grounding_m
+real_e3.csv,10,5,0,
+real_e4.csv,12,0,0,

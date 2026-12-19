@@ -1,0 +1,37 @@
+<!doctype html><html lang="zh-CN"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CS440 讲者手卡</title>
+<style>
+*{box-sizing:border-box}body{background:#09121e;color:#edf7fd;margin:0 auto;padding:3vh 4vw;font:18px/1.55 Arial,'Microsoft YaHei',sans-serif;max-width:1480px}
+header,nav{display:flex;gap:.6em;align-items:center;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid #2c4a60;padding-bottom:14px}strong,summary{color:#64f1c1}#elapsed{font-size:1.55em;font-variant-numeric:tabular-nums}button,select{cursor:pointer;border:none;border-radius:6px;padding:.6em .8em;color:#e5f6ff;background:#1b374e;font:inherit}button:hover,button:focus-visible{outline:2px solid #64f1c1}button:first-child{background:#64f1c1;color:#041e23}#now{font-size:clamp(29px,3.1vw,53px);line-height:1.26;margin:.6em 0}#next{color:#98aec4;font-size:1.2em}h2{color:#83d7ff;font-weight:400;margin:.65em 0}#hint{color:#64f1c1;border-top:1px solid #315068;padding-top:1em}input{width:100%;accent-color:#64f1c1;margin:20px 0}summary{cursor:pointer}details{border-bottom:1px solid #345060;padding:14px}small{color:#b3cadc}#film{color:#ffbc83;font-weight:bold}body.hide #now,body.hide #next{visibility:hidden}audio{width:100%}#question{max-width:1000px;margin:2em auto}
+</style>
+<header><strong id="who"></strong><span id="film"></span><span id="elapsed"></span></header>
+<main id="talk"><h2 id="title"></h2><p id="now"></p><p id="next"></p><p id="hint"></p>
+<input id="seek" aria-label="进度" type="range" min="0" max="550" step=".1" value="0">
+<nav><button id="go">开始计时</button><button id="prev">上一页</button><button id="after">下一页</button><select id="jump" aria-label="跳页"></select><button id="listen">开启配音</button><button id="recall">遮住英文</button><button id="q">双语问答</button></nav>
+<p><small>空格暂停或继续，左右键翻页，R 遮稿练习，Q 问答。计时按计划翻页，独立于台上放映页。合成双声线仅供排练。两人实讲用现场记录页计时。</small></p>
+<audio id="audio" preload="metadata" muted src="rehearsal.mp3"></audio></main>
+<section hidden id="question"><button id="back">回到讲稿</button><h2>答辩追问</h2></section>
+<script>
+const talk=__TALK__,questions=__QA__, $=id=>document.getElementById(id),a=$('audio'),fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+const starts=[],lines=[];let t=0,page=0;
+talk.forEach(([title,d,h,c],i)=>{starts.push(t);$('jump').add(new Option((i+1)+'　'+fmt(t),i));c.forEach(([x,line])=>lines.push([t+x,line,i]));t+=d});
+questions.forEach(([en,cn,n,m,why,limit,ans])=>{const r=document.createElement('details');for(const [tag,v] of [['summary',cn],['h3',en],['p',why+' '+limit],['p',ans]]){const node=document.createElement(tag);node.textContent=v;r.append(node)}$('question').append(r)});
+function draw(){
+ const x=Math.min(550,a.currentTime),i=Math.max(0,lines.findLastIndex(c=>c[0]<=x)); page=lines[i][2];
+ $('who').textContent=(page<5?'Wang Ruifan':'Luo Weicheng')+'　'+(page+1)+' / 12';$('elapsed').textContent=fmt(x)+' / 9:10';
+ $('title').textContent=talk[page][0];$('hint').textContent=talk[page][2];$('now').textContent=lines[i][1];$('next').textContent=lines[i+1]?'Next   '+lines[i+1][1]:'';
+ $('seek').value=x;$('jump').value=page;$('go').textContent=a.paused?'开始计时':'暂停';
+ const cue=[[25,32,'舞蹈迁移'],[275,295,'鞋底演示']].find(([s,e])=>x>=s-5&&x<e);
+ $('film').textContent=cue?cue[2]+(x<cue[0]?'　'+Math.ceil(cue[0]-x)+' 秒后播放':'　播放中'):(x>=210&&x<215?'准备交给 Luo':'本页剩余 '+Math.ceil(starts[page]+talk[page][1]-x)+' 秒');
+}
+function jump(i){a.currentTime=starts[Math.min(11,Math.max(0,i))];draw()}
+$('listen').onclick=()=>{a.muted=!a.muted;$('listen').textContent=a.muted?'开启配音':'关闭配音'};
+$('go').onclick=()=>{if(a.paused)a.play().catch(()=>{$('film').textContent='请把 rehearsal.mp3 与本页放在同一目录'});else a.pause()};
+$('seek').oninput=e=>{a.currentTime=Number(e.target.value);draw()};
+$('jump').onchange=e=>jump(+e.target.value);$('prev').onclick=()=>jump(page-1);$('after').onclick=()=>jump(page+1);
+$('recall').onclick=()=>{$('recall').textContent=document.body.classList.toggle('hide')?'显示英文':'遮住英文'};
+$('q').onclick=$('back').onclick=()=>{a.pause();$('question').hidden=!$('question').hidden;$('talk').hidden=!$('question').hidden};
+document.onkeydown=e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||['INPUT','SELECT'].includes(e.target.tagName))return;
+const key=e.key.toLowerCase();if(key==='q')$('q').click();if($('talk').hidden)return;
+const op={' ':'go',arrowleft:'prev',arrowright:'after',r:'recall'}[key];if(op){e.preventDefault();$(op).click()}};
+a.ontimeupdate=a.onpause=a.onplay=draw;draw();
+</script></html>

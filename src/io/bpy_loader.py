@@ -27,6 +27,13 @@ def _bpy():
         raise RuntimeError("bpy not available - run with the framework .venv (see README)") from e
 
 
+def _rest_basis(arm, bone):
+    """Bone local coordinates to the synthetic rig's Y-up rest axes."""
+    from mathutils import Quaternion
+    return (Quaternion((1, 0, 0), -np.pi / 2) @ arm.matrix_world.to_quaternion()
+            @ bone.matrix_local.to_quaternion())
+
+
 def load_bvh(path: str, root_name: str = "Hips") -> dict:
     """Load a Mixamo BVH motion into a per-frame pose sequence.
 
@@ -37,10 +44,10 @@ def load_bvh(path: str, root_name: str = "Hips") -> dict:
     bpy = _bpy()
     bpy.ops.object.select_all(action='SELECT')
     bpy.ops.object.delete(use_global=False)
-    bpy.ops.import_anim.bvh(filepath=path)
+    bpy.ops.import_anim.bvh(filepath=path, update_scene_fps=True)
     obj = bpy.context.selected_objects[0]
 
-    fps = bpy.context.scene.render.fps or 30
+    fps = bpy.context.scene.render.fps / bpy.context.scene.render.fps_base
     action = obj.animation_data.action
     frame_start, frame_end = int(action.frame_range[0]), int(action.frame_range[1])
 
@@ -53,10 +60,15 @@ def load_bvh(path: str, root_name: str = "Hips") -> dict:
         frame_pose: dict[str, np.ndarray] = {}
         for pb in obj.pose.bones:
             name = pb.name.split(":")[-1]
-            frame_pose[name] = np.asarray(pb.rotation_euler[:], dtype=float)
+            # The math pipeline consumes rotation vectors, independent of BVH Euler order.
+            basis = _rest_basis(obj, pb.bone)
+            q = basis @ pb.matrix_basis.to_quaternion() @ basis.inverted()
+            if q.w < 0:
+                q.negate()
+            frame_pose[name] = np.asarray(q.axis[:], dtype=float) * q.angle
         angles.append(frame_pose)
         root_bone = next((pb for pb in obj.pose.bones if root_name in pb.name), None)
-        root_y.append(float(root_bone.location[1]) if root_bone else 0.0)
+        root_y.append(float((obj.matrix_world @ root_bone.head).z) if root_bone else 0.0)
 
     motion = {"name": path.split("/")[-1], "angles": angles, "root_y": root_y,
               "fps": fps, "bone_names": bone_names}
@@ -75,25 +87,36 @@ def load_fbx_rig(path: str) -> Skeleton:
     bpy.ops.import_scene.fbx(filepath=path)
     arm = next(o for o in bpy.context.selected_objects if o.type == 'ARMATURE')
     sk = Skeleton(name=arm.name, root="Hips")
+    if not any(b.name.split(":")[-1] == "Hips" and b.parent is None for b in arm.data.bones):
+        raise ValueError("The FBX fallback requires a Mixamo rig with Hips as its root.")
     for b in arm.data.bones:
         name = b.name.split(":")[-1]
         parent = b.parent.name.split(":")[-1] if b.parent else None
-        sk.add(name, parent, np.asarray(b.head_local[:], dtype=float) -
-               (np.asarray(b.parent.head_local[:], float) if b.parent else np.zeros(3)))
+        v = arm.matrix_world @ b.head_local
+        if b.parent:
+            v -= arm.matrix_world @ b.parent.head_local
+        sk.add(name, parent, np.array([v.x, v.z, -v.y]))
     return sk
 
 
-def apply_pose_to_armature(arm, sk: Skeleton, motion: dict, frame: int) -> None:
+def apply_pose_to_armature(arm, motion: dict, frame: int) -> None:
     """Write one retargeted frame onto a Blender armature (for rendering)."""
     fr = motion["angles"][frame]
     for pb in arm.pose.bones:
         name = pb.name.split(":")[-1]
         if name in fr:
-            pb.rotation_mode = 'XYZ'
-            pb.rotation_euler = tuple(float(x) for x in fr[name])
+            from mathutils import Matrix
+            pb.rotation_mode = 'QUATERNION'
+            q = Matrix(rotvec_to_matrix(fr[name]).tolist()).to_quaternion()
+            basis = _rest_basis(arm, pb.bone)
+            pb.rotation_quaternion = basis.inverted() @ q @ basis
     root_bone = next((pb for pb in arm.pose.bones if 'Hips' in pb.name), None)
     if root_bone is not None:
-        root_bone.location.y = float(motion["root_y"][frame])
+        # Replace world height, preserving the rest horizontal position.
+        rest = root_bone.bone.matrix_local
+        point = arm.matrix_world @ rest.translation
+        point.z = float(motion["root_y"][frame])
+        root_bone.location = (arm.matrix_world @ rest).inverted() @ point
 
 
 def _ensure_camera(scene) -> None:
@@ -128,8 +151,9 @@ def render_offscreen(arm, motion: dict, out_dir: str, params: dict) -> list[str]
     out: list[str] = []
     step = max(1, int(params.get("render_step", 6)))
     for f in range(0, len(motion["angles"]), step):
-        apply_pose_to_armature(arm, motion, f)
         scene.frame_set(f)
+        apply_pose_to_armature(arm, motion, f)
+        bpy.context.view_layer.update()
         path = f"{out_dir}/frame_{f:04d}.png"
         scene.render.filepath = path
         bpy.ops.render.render(write_still=True)

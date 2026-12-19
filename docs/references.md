@@ -15,7 +15,7 @@ Tags: `[cited]` = already in the report / proposal reference list;
 | Foot-skate cleanup | Kovar et al. 2002; Ikemoto et al. 2006; Mourot et al. 2022 | contact detection + IK foot-skate fixes | stance-based two-bone lock + grounding, measured on the deformed skin (m2/m3) |
 | Geometry-aware retargeting | SAME 2023; MeshRet 2024; adaptive anchors 2026 | learned / geometry-aware retargeting that avoids interpenetration | honest negative result: our stages do not touch arm-into-torso penetration (m1) |
 | Anime-specific | UniRig 2025; Anime-Ready 2026 | auto-rigging; anime body models (Anime-SMPL) | retargeting + metrics on anime-proportioned rigs; VRoid showcase |
-| IK foundations | CCD (Wang & Chen 1991); FABRIK 2011; IK survey 2018 | solvers and taxonomy | analytic two-bone CCD with a world→local pose-channel write-back |
+| IK foundations | CCD (Wang & Chen 1991); FABRIK 2011; IK survey 2018 | solvers and taxonomy | iterative two-bone CCD with a world→local pose-channel write-back |
 
 ## 1. Classical motion retargeting
 
@@ -74,8 +74,8 @@ https://doi.org/10.1111/cgf.14635 · arXiv:2208.04598
 Learned contact detection outperforms height/velocity heuristics — our heuristic is
 the classic baseline; cite in the threshold / limitations discussion.
 
-**[candidate] PadFoot 2025** — *PadFoot: Synthesizing detailed foot motion from
-body motion capture.* ACM TOG 2025. https://doi.org/10.1145/3829340.3842178
+**[candidate] PadFoot 2026** — J. Lee and J. Won. *PadFoot: Synthesizing detailed foot motion from
+body motion capture.* [SIGGRAPH Asia 2026 Conference Papers](https://jiyewise.github.io/projects/PadFoot/). https://doi.org/10.1145/3829340.3842178
 Kinematic optimisation for foot motion detail beyond contact; future-work direction.
 
 ## 3. Geometry-aware / skinned-mesh retargeting
@@ -107,7 +107,7 @@ Classic position-based iterative IK alternative.
 **[candidate] IK survey 2018** — A. Aristidou, J. Lasenby, Y. Chrysanthou,
 A. Shamir. *Inverse kinematics techniques in computer graphics: A survey.*
 Computer Graphics Forum 37(6):35–58, 2018. https://doi.org/10.1111/cgf.13310
-Taxonomy (analytic / numerical / data-driven / hybrid) to place our analytic
+Taxonomy (analytic / numerical / data-driven / hybrid) to place our iterative
 two-bone CCD.
 
 ## 5. Learning-based and recent (2024–2026)
@@ -181,7 +181,7 @@ hub.baai.ac.cn/view/58298; arXiv:2604.07823.
 production line (逆熵/鹿鸣) plus an adjacent video-performance model (LPM 1.0,
 Anuttacon). What this project offers that they do not publish is the opposite:
 an open, reproducible, *measured* retargeting pipeline for anime-proportioned
-rigs (4 metrics on the deformed mesh, 142 cells, honest caveats) + a VRoid showcase.
+rigs (4 metrics on the deformed mesh, 142 runs over 94 configurations, honest caveats) + a VRoid showcase (not part of E1–E8).
 
 ## 6c. Industry labs — other vendors (papers / technical reports; weights mostly closed)
 
@@ -237,7 +237,7 @@ project. All arXiv IDs verified 2026-12-16.
 
 ## 7. Related Work additions — incorporated in the report (2026-12-16)
 
-Now cited in `docs/cs440_final_report.html` (refs [6]–[11], rebuilt PDF stays 7 pages):
+Now cited in `docs/cs440_final_report.html` (refs [6]–[11] in the updated eight-page report):
 
 1. **Kovar 2002** [6] — anchor the foot-lock / foot-skate-cleanup family.
 2. **Ikemoto 2006** [7] — stance detection from velocity/height thresholds.

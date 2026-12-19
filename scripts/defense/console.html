@@ -1,0 +1,30 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>演讲者视图 · CS440</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}body{background:#081523;color:#eef5fc;font:16px/1.45 system-ui,"Microsoft YaHei",sans-serif;margin:0}
+main{max-width:1720px;margin:auto;padding:18px 24px;height:100vh;display:flex;flex-direction:column}
+header,nav,.bar,.clocks,.tools,.time,.lefthead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,.bar,nav,.lefthead{justify-content:space-between}
+header{padding-bottom:12px;border-bottom:1px solid #2d4255}header strong{font-size:21px}small,.hint,.clocks{color:#adc5da;font-size:14px}#speaker{color:#73ebb9}
+button,select{font:600 15px/1.45 system-ui,"Microsoft YaHei";padding:7px 13px;cursor:pointer;border:1px solid #344c61;border-radius:6px;background:#172e43;color:#edf6ff}button:hover{background:#284962}button:focus-visible,select:focus-visible{outline:3px solid #f9c54c}button.primary{background:#65efc0;border-color:#65efc0;color:#112439}
+button:disabled{opacity:.48;cursor:default}#plan,#nxt,#previewtitle{color:#8fd6ff}h1{font-size:clamp(21px,2.25vw,33px);font-weight:660;line-height:1.13;margin:15px 0 14px}
+section{display:grid;grid-template-columns:minmax(278px,34%) minmax(0,1fr);gap:24px;flex:1;min-height:0}
+article{display:flex;min-height:0;flex-direction:column}aside{display:flex;flex-direction:column;min-height:0;gap:7px}figure{margin:0;aspect-ratio:16/9;min-height:0;margin-bottom:7px;position:relative;background:#030b12;border:1px solid #284259;border-radius:5px;overflow:hidden}figure img,figure video{width:100%;height:100%;object-fit:contain;display:block}
+figure video{position:absolute;inset:0;background:#000}#upcoming{max-width:87%}.hint{line-height:1.45}#prompt{color:#cce7fa;background:#142c41;padding:13px 15px;border-left:3px solid #69caff;font-size:17px;line-height:1.55}
+#media{color:#ffda89;font-size:15px;margin:7px 2px 0}#speech{overflow:auto;min-height:0;flex:1;scrollbar-color:#485f70 transparent;margin:9px 0 0;scroll-padding:8px}
+.line{display:grid;grid-template-columns:53px auto;gap:9px;border-left:3px solid transparent;color:#d6e3ec;padding:8px 12px 9px 7px;line-height:1.36;font-family:Arial,sans-serif}.line.active{border-color:#66ecbf;color:white;background:#103431}.line.active b{color:#68f2c8}.line b{font:600 15px/1.75 Consolas,monospace;color:#9abaD4;text-align:center}
+nav{border-top:1px solid #2d4255;padding:13px 0 2px;margin-top:10px}#progress{width:100%;height:4px;background:#283f55;margin-top:8px}#elapsed{font:700 23px Consolas,monospace;color:white}#remaining{font:700 19px Consolas,monospace;color:#65efc0}#progress div{height:100%;width:0;background:#65efc0}
+[hidden]{display:none!important}#mode{font-size:13px;color:#b1c7dc}#counter{font-size:14px;font-weight:600;padding-right:7px}
+@media(max-width:730px){main{height:auto;padding:12px}section{display:flex;flex-direction:column;gap:14px}article{order:-1}#speech{max-height:54vh}aside{display:grid;grid-template-columns:1fr 1fr}aside .hint{display:none}#upcoming{max-width:100%}.tools{gap:6px}nav{position:sticky;bottom:0;background:#081523}#mode{display:none}}
+</style></head><body><main>
+<header><div class="time"><strong id="speaker"></strong><span id="plan"></span><span id="mode">演讲者专用</span></div>
+<div class="clocks">总用时 <span id="elapsed">0:00</span> / 9:27　 本页剩余 <span id="remaining">0:20</span><button id="timer" class="primary">开始计时</button><button id="reset">重置</button></div></header>
+<div id="progress"><div id="fill"></div></div>
+<h1 id="heading"></h1>
+<section><aside><div class="lefthead"><strong id="previewtitle">当前投影</strong><small id="counter"></small></div>
+<figure><img id="current" alt="当前页"><video id="minivideo" muted playsinline hidden></video></figure>
+<div class="lefthead"><strong id="nxt">下一页</strong><small id="nextspeaker"></small></div><figure id="upcoming"><img id="nextpic" alt="下一页"></figure>
+<div class="hint">仅投影课件窗口。请在扩展桌面中将两个窗口分开放置，按 F 可将课件全屏。</div></aside>
+<article><div id="prompt"></div><div id="media" hidden></div><div id="speech" lang="en"></div></article></section>
+<nav><div class="tools"><button id="back">上一页</button><select id="jump" aria-label="跳到指定页"></select><button id="forward">下一页</button><button class="primary" id="play" hidden>播放短片</button><button id="sound">静音</button></div>
+<div class="tools"><button id="smaller">A−</button><button id="bigger">A+</button><button id="auto">自动跟读</button><button id="screenbtn">投影全屏</button></div></nav>
+</main></body></html>

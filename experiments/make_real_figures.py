@@ -90,10 +90,17 @@ def e1_bars():
                 if math.isnan(v):
                     continue
                 ax.text(b.get_x() + b.get_width() / 2, b.get_height(),
-                        f"{v:.3f}" if v < 1 else f"{v:.2f}",
+                        f"{v:.4f}" if metric == "m2_foot_sliding" else f"{v:.3f}",
                         ha="center", va="bottom", fontsize=7.5)
         ax.set_xticks(x)
-        ax.set_xticklabels([f"{p}\n(avg of 5 clips)" for p in PROPS])
+        counts = []
+        for prop in PROPS:
+            ns = {sum(np.isfinite(f(r, metric)) for r in rows
+                      if r["proportion"] == prop and r["level"] == m) for m in methods}
+            if len(ns) != 1:
+                raise ValueError("Coverage differs by method. Label bars individually.")
+            counts.append(ns.pop())
+        ax.set_xticklabels([f"{p}\n({n} valid clips)" for p, n in zip(PROPS, counts)])
         ax.set_ylabel(ylabel)
         ax.set_title(title, fontsize=11)
         ax.legend(frameon=False, fontsize=9)
@@ -147,7 +154,7 @@ def e2_ablation():
         ax.set_ylabel(ylabel)
         ax.set_xlabel("cumulative stage")
         style(ax)
-    fig.suptitle("E2 cumulative ablation on the real rig (avg of 5 clips x 3 proportions)",
+    fig.suptitle("E2 cumulative ablation (13 valid ankle scores per stage, 15 for other metrics)",
                  fontsize=11)
     save(fig, "real_e2_ablation.png")
 
@@ -169,8 +176,7 @@ def e3_strength():
     ax.set_xlabel("foot-lock strength (fraction of stance drift corrected)")
     ax.set_ylabel("m2 foot sliding / height")
     ax.set_title("E3 lock-strength sweep, walk on the chibi target\n"
-                 "run is omitted: its 17-frame crop yields no consecutive stance "
-                 "pair on this proportion, so m2 is undefined there",
+                 "Run has no consecutive support pair on this rig",
                  fontsize=10)
     ax.legend(frameon=False, fontsize=9)
     style(ax)
@@ -224,8 +230,8 @@ def summary_md():
     e1, e2, e3, e4 = (read("real_e1.csv"), read("real_e2.csv"),
                       read("real_e3.csv"), read("real_e4.csv"))
     lines = ["# Real-asset experiment summary (generated)", "",
-             f"Source: {SRC}. Metrics measured on the deformed skinned mesh.", "",
-             "## E1 main comparison (mean over 5 clips, 24-62 frames each; m2 over defined clips only)", "",
+             f"Source: {SRC}. Joint tracks, an arm capsule test and deformed foot vertices.", "",
+             "## E1 main comparison (17-62 frames per clip, m2 uses 5/4/4 valid clips)", "",
              "| proportion | method | m2 sliding | m3 grounding (m) | m1 penetration (m) |",
              "|---|---|---|---|---|"]
     for p in PROPS:
@@ -233,7 +239,7 @@ def summary_md():
             lines.append(f"| {p} | {m} | {mean_metric(e1, 'm2_foot_sliding', proportion=p, level=m):.4f} "
                          f"| {mean_metric(e1, 'm3_grounding_m', proportion=p, level=m):.4f} "
                          f"| {mean_metric(e1, 'm1_penetration', proportion=p, level=m):.4f} |")
-    lines += ["", "## E2 cumulative ablation (mean over 5 clips x 3 proportions; m2 over defined cells)", "",
+    lines += ["", "## E2 cumulative ablation (mean over 5 clips x 3 proportions; m2 over 13 defined cells per stage)", "",
               "| stage | m2 sliding | m3 grounding (m) | m4 fidelity |", "|---|---|---|---|"]
     for l in LEVELS:
         lines.append(f"| {l} | {mean_metric(e2, 'm2_foot_sliding', level=l):.4f} "

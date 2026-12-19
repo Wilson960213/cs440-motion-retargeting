@@ -5,8 +5,8 @@ __pycache__/
 .pytest_cache/
 *.egg-info/
 
-# ---- Bundled local tools (installed by setup_env.bat, ~970 MB) ----
-# Blender itself is never committed; setup_env.bat fetches it on demand.
+# ---- Optional Blender GUI ----
+# Blender itself is never committed; scripts/install_blender_gui.py can fetch a local copy.
 blender_gui/
 tools/
 
@@ -24,12 +24,32 @@ results/**/_work/
 results/**/_work_blend/
 results/**/preview_*.png
 results/**/overview_*.png
+results/**/frames/
 
 # ---- Web viewer models ----
-# Copied from assets/rigs/anime/ on launch by start_web_demo.bat (same files).
+# The local server reads assets/rigs/anime/ directly. Ignore old copied models.
 assets/web/models/
 
 # ---- Scratch ----
 .cache/
 *.log
+
+# Local builds, isolated numerical replays, packaged hand-ins and temporary exports
 /dist/
+/work/
+/--help/
+.pip-cache/
+.temp/
+CS440_Defense.zip
+CS440_Submission.zip
+CS440_Stage.html
+~$*
+*.blend@
+*.blend[0-9]*
+
+# Anonymous field responses stay local even if exported into a subdirectory.
+/responses/
+observe-*-*.json
+blind-*-*.json
+clock-*-*.json
+site-*-*.json
