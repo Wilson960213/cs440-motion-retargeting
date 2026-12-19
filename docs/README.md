@@ -2,22 +2,23 @@
 
 [项目首页](../README.md) ｜ [实验数据](../results/README.md) ｜ [复现与重建](../scripts/README.md) ｜ [整理和复核记录](../xx.md)
 
-## 上台用哪一份
+## 老师查看前端
 
-**主讲用 [CS440_Defense.pptx](CS440_Defense.pptx)**，共 12 页，含讲者备注。[投影 PDF](CS440_Slides.pdf) 的每页与主讲版对应。[早期底稿](archive/)仅用于追溯 E1–E4。
+下载 HTML 后，用桌面版 Chrome 或 Edge 打开本地文件。三个页面均可离线运行。3D 页面需要浏览器支持 WebGL 2。
 
-场次为 12 月 18 日 15:30–18:20，N319，Group 23，第 19 顺位。组内规划 9 分 10 秒，两段视频已经计入，另留 50 秒。现场时长以老师安排为准。
+| 入口 | 怎样复看 |
+|---|---|
+| [Anime Motion Lab 三维交互演示](https://github.com/Wilson960213/cs440-motion-retargeting/releases/download/cs440-final/Anime_Motion_Lab.html) | 右侧选 Salsa，再切换 A、B、C。拖动旋转，滚轮缩放，空格暂停。展开骨骼比例实验可调腿长。这里回放 Blender 导出的动作，调整比例只改变预览。 |
+| [接触实验](https://github.com/Wilson960213/cs440-motion-retargeting/releases/download/cs440-final/CS440_Lab.html) | 在 E7 Contact 切换 10、20、30 mm，观察同一步里哪些帧会算作支撑。E6 和 E8 分别展示膝盖和手臂数据。 |
+| [答辩放映页](https://github.com/Wilson960213/cs440-motion-retargeting/releases/download/cs440-final/CS440_Stage.html) | 第 2、7 页按空格播片。扩展桌面按 P 打开讲稿，T 开始计时。 |
 
-| 总计时 | 谁讲 | 现场动作 |
-|---|---|---|
-| 0:00–3:35 | Wang，第 1–5 页 | 第 2 页在 0:25 播放 [transfer.mp4](../results/defense/transfer.mp4)，0:32 返回。跟着骨架看 A，再看三名角色的同一段舞步。说明动作迁移、落脚和测量方法。 |
-| 3:35–7:05 | Luo，第 6–9 页 | 第 6 页看脚踝和鞋底。第 7 页在 4:35 播放 [contact.mp4](../results/defense/contact.mp4)，4:55 返回。第 8 页解释两种接触判定，第 9 页讲腾空。 |
-| 7:05–9:10 | Luo，第 10–12 页 | 限制手腕位移的代价、鞋底高度与双腿相交、两种接触判定的共同帧和新增帧。 |
+[发布页](https://github.com/Wilson960213/cs440-motion-retargeting/releases/tag/cs440-final)含 104 秒完整版、44 秒短版和配乐。[原片与制作脚本](../demo/)保留组员的制作记录。原片可从[视频目录](../results/demo/)查看。
 
-- **放映**　[生成离线包](../scripts/README.md)后完整解压，在 Chrome 中打开 `CS440_Stage.html`。空格播放或翻页，方向键直接翻页，V 重播，S 切换半速，暂停后用逗号和句号逐帧查看。8 处动图和两段影片都在页面内。
-- **备份**　PPTX 内嵌 8 幅 GIF，放映时另开两段 MP4。若设备不支持，直接用 [投影 PDF](CS440_Slides.pdf) 第 6–8 页讲单帧对、六组均值和接触窗口。
-- **排练**　第二台设备打开 `CS440_Prompter.html`，保留同目录的 `rehearsal.mp3`。R 遮稿，Q 查看问答。按[逐页讲稿](defense_guide.md)练习，参考双声线合成示范。用[现场核对清单](rehearsal_checklist.md)记录真人时间。
-- **问答**　[6 页备片](CS440_QA.pptx)和[备片 PDF](CS440_QA.pdf)独立于主讲版。[双语回答](cs440_qa_prep.md)包含数字与边界。膝角追问可打开 `CS440_Lab.html`，保留同目录的 `showcase.mp4`。
+## 答辩记录
+
+[主讲课件](CS440_Defense.pptx)有 12 页，每页含演讲备注，末页说明两人分工。另有[投影 PDF](CS440_Slides.pdf)、[逐页讲稿](defense_guide.md)、[问答备片](CS440_QA.pptx)和[双语问答](cs440_qa_prep.md)。
+
+按讲稿计时，Wang 负责第 1–5 页，0:25 播放[动作迁移](../results/defense/Slide_02_Transfer.mp4)。Luo 从 3:50 接手，4:50 播放[鞋底对照](../results/defense/Slide_07_Sole.mp4)，9:27 结束。两片各 22 秒。离线包 archive 目录保留旧版排练录音。
 
 ## 交给课程组
 

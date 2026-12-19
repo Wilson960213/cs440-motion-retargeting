@@ -1,5 +1,18 @@
 # Evidence for the defense
 
+## Interactive review and films
+
+[Anime Motion Lab](https://github.com/Wilson960213/cs440-motion-retargeting/releases/download/cs440-final/Anime_Motion_Lab.html) · [Contact lab](https://github.com/Wilson960213/cs440-motion-retargeting/releases/download/cs440-final/CS440_Lab.html) · [Slide player](https://github.com/Wilson960213/cs440-motion-retargeting/releases/download/cs440-final/CS440_Stage.html). Download the HTML files before opening them. See [review instructions](../docs/README.md).
+
+| Film | Use |
+|---|---|
+| [Original](demo/cs440_demo_every_body_dances.mp4) | [Group 23 render scripts and source frames](../demo/). The [review](demo/Every_Body_Dances_Review.html) concerns this earlier cut. |
+| [104 seconds](demo/Every_Body_Dances_104s.mp4) | Standalone film with [Side Step](demo/Side_Step_BGM.mp3). [Regenerate the score](../scripts/defense/side_step.py). |
+| [44 seconds](demo/Every_Body_Dances_44s.mp4) | Two 22-second sections for [slide 2](defense/Slide_02_Transfer.mp4) and [slide 7](defense/Slide_07_Sole.mp4). |
+
+The 550-second rehearsal and the older transfer and contact videos preserve the previous timeline. The current [presenter notes](../docs/presenter.json) cover 567 seconds.
+
+
 [Project home](../README.md) · [12 slides](../docs/CS440_Defense.pptx) · [A4 report](../docs/cs440_final_report.pdf) · [How to rerun](../scripts/README.md)
 
 ## Which number belongs to which experiment?

@@ -2,9 +2,9 @@
 
 2026 年 12 月 18 日 · [草稿 PR #9](https://github.com/Wilson960213/cs440-motion-retargeting/pull/9) · `codex/defense-motion-lab`
 
-**答辩主文件为 [CS440_Defense.pptx](CS440_Defense.pptx)**，12 页，含备注。另有[投影备用 PDF](CS440_Slides.pdf)、[8 页 A4 报告](cs440_final_report.pdf)和[逐页手卡](defense_guide.md)。第 2 页播放离线包中的 `transfer.mp4`，共 7 秒，先看骨架和 A，再看三名角色。第 7 页播放 [20 秒鞋底对照](../results/defense/contact.mp4)。两片均计入 9 分 10 秒。第二台设备可用提词器。两位组员尚需实测。
+**提交版本**　[8 页 A4 报告](cs440_final_report.pdf)首页可下载交互演示。[课件](CS440_Defense.pptx)共 12 页，含双语讲者备注与末页分工。另有[投影版](CS440_Slides.pdf)和[讲稿](defense_guide.md)。两个 22 秒片段的播放时间已计入 9 分 27 秒的计划。旧 550 秒合成音频和手卡仅作历史记录。
 
-**本次复核**　WPS 打开主课件并导出 12 页投影 PDF。在副本的 5 张表各改两格，重开后十处值均保留。离线 Chrome 已验证 8 处动画、两片播放和回页、慢放、逐帧、提词器换人及模拟统计。完整排练视频为 550 秒、16,500 帧，使用双声线合成示范。Microsoft PowerPoint 实机放映、教室投影和真人数据仍待验收。
+**核对范围**　以下记录保留了答辩前的检查结果。项目已完成展示，未在仓库中登记真人计时、投影记录或独立观察者数据。
 
 ## 一　四项问题的复测结果
 

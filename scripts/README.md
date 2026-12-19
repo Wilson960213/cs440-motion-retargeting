@@ -31,12 +31,16 @@ py -3.13 -m venv .venv
 
 ### Practice and media
 
-After extraction, open `CS440_Prompter.html` next to `rehearsal.mp3`. For the full 550-second MP4, run `python scripts/defense/rehearsal.py` with the package dependencies. The player, audio, slides, two films and Q&A travel in the defense ZIP. The video is a separate file in `dist/`. Run `node tests/offline.cjs path/to/extracted/folder` with Playwright and Chromium installed for the offline interaction test. Set `CHROME_PATH` to use an installed browser. All sample ballots stay in memory.
+Run `python scripts/defense/viewers.py` to build the standalone 3D viewer and contact lab in `dist/`. The browser uses the checked-in JavaScript, models and motion data without network requests. The release also includes both edits of *Every Body Dances*. Run `python scripts/defense/side_step.py` with NumPy to synthesize the two soundtrack arrangements into `dist/music/`.
+
+After extracting the defense bundle, open `CS440_Stage.html`. The 567-second schedule is in [presenter.json](../docs/presenter.json). Use `node tests/offline.cjs path/to/extracted/folder` with Playwright and Chromium to exercise the stage, archived prompter and synthetic ballots. Set `CHROME_PATH` for a local browser.
+
+The 550-second rehearsal, `docs/talk.json`, voice scripts and `docs/defense.mjs` refer to the earlier presentation. The release uses the checked-in PPTX and projection PDF as the source for the current slides. The previous audio and prompter are in the bundle's archive folder.
 
 The PPTX stores the eight original GIFs. To reuse them, run `python scripts/defense/rehearsal.py --extract work/deck/art` with a new output directory. To render from scratch, use Blender 5.1.2 from the checkout root. Run each script with `blender -b --factory-startup --python-exit-code 1 -P SCRIPT -- work/deck/render ARGS`.
 
 - [Shoe visibility](defense/shoe_visibility.py) takes `motion`, `B motion` and `C motion` in separate runs. [Measured poses](defense/plates.py) takes `motion`. Use `python scripts/defense/loops.py work/deck` with FFmpeg in PATH to regenerate the loops and opening. Work on a copy because this refreshes the tracked MP4.
-- The editorial builders `node docs/defense.mjs work/deck` and `node docs/questions.mjs work/deck` use the local Codex presentation runtime (RUNTIME_NODE_MODULES, RUNTIME_PYTHON and SKILL_DIR). The main builder uses the existing 12-slide deck as a template. Inspect the validated files in `work/deck/final` and export matching PDFs with WPS before replacing the four documents. Package checks use the stored documents directly.
+- The earlier editorial builders `node docs/defense.mjs work/deck` and `node docs/questions.mjs work/deck` use the local Codex presentation runtime (RUNTIME_NODE_MODULES, RUNTIME_PYTHON and SKILL_DIR). The main builder uses the existing 12-slide deck as a template. The earlier timeline omits the current contribution text and speaker cues. Keep its exports separate. Package checks use the stored documents directly.
 - [Voice builder](defense/voice.py) takes a directory with kokoro-v1.0.onnx and voices-v1.0.bin plus a temporary directory. It uses kokoro-onnx, soundfile, NumPy and FFmpeg. `python scripts/defense/voice.py models work/deck` refreshes MP3 and SRT from [the shared script](../docs/talk.json). Both voices are synthetic. The models stay outside Git.
 - With bpy 5.1.2 and NumPy, run `python scripts/defense/geometry_audit.py . work/geometry` in a separate Python process. Compare the new CSVs and summary with [the reference measurements](../results/defense/checks/geometry/). It also exercises BVH translation and two metric edge cases.
 
@@ -63,7 +67,7 @@ The first command reruns all 142 Xbot trials at 24 fps and compares every field 
 | VRoid transfer and lower legs | [Transfer checks](defense/avatar_check.py), [shoe and shin audit](defense/shoe_visibility.py) and stage 27 in [xx.md](../xx.md) |
 | Run a diagnostic | [IK error](diagnostics/probe_ik.py), [stance thresholds](diagnostics/probe_stance.py), [per-frame lock](diagnostics/probe_footlock.py) |
 | Web playback | With Node 24 run `node tests/playback.mjs` and `node tests/web_clearance.mjs`. |
-| Report, slides or film | [Report builder](../docs/build_report.py), [current slide builder](../docs/defense.mjs), [film rebuild](portfolio/rebuild.ps1). See [xx.md](../xx.md) for the required inputs. |
+| Report, slides or film | [Report builder](../docs/build_report.py), [earlier slide builder](../docs/defense.mjs), [film rebuild](portfolio/rebuild.ps1). See [xx.md](../xx.md) for the required inputs. |
 
 ## 5. Keep historical outputs separate
 

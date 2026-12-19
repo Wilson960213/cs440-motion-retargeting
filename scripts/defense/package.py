@@ -25,6 +25,7 @@ PPT = DOC / "CS440_Defense.pptx"
 PDF = DOC / "cs440_final_report.pdf"
 GUIDE = DOC / "defense_guide.md"
 MOVIE = STUDY / "contact.mp4"
+CLIPS = {2: STUDY / "Slide_02_Transfer.mp4", 7: STUDY / "Slide_07_Sole.mp4"}
 FILM = EXT / "showcase.mp4"
 LAB = EXT / "CS440_Lab.html"
 BRANCH = "https://github.com/Wilson960213/cs440-motion-retargeting/blob/codex/defense-motion-lab/"
@@ -65,7 +66,7 @@ def verify():
         slides = list(texts("slide"))
         notes = list(texts("notesSlide"))
         assert all(len(t) > 50 for t in notes)
-        assert "contact.mp4" in notes[6] and "24 fps" in slides[8]
+        assert CLIPS[7].name in notes[6] and "24 fps" in slides[8]
         with pymupdf.open(DOC/'CS440_Slides.pdf') as backup:
             assert len(backup) == 12
             for i, page in enumerate(backup, 1):
@@ -84,8 +85,15 @@ def verify():
         assert "13. Lin" in body and "OmniHuman" in body and "OpenAI Codex" in body
 
     guide = GUIDE.read_text(encoding="utf8")
-    roles = re.findall(r"\*\*(?:Wang Ruifan|Luo Weicheng)\s+(\d+):(\d+)–(\d+):(\d+)\*\*", guide)
-    assert len(roles) == 12 and int(roles[-1][2]) * 60 + int(roles[-1][3]) == 567
+    roles = re.findall(r"\*\*(?:Wang Ruifan|Luo Weicheng)\s+(\d+:\d+–\d+:\d+)\*\*", guide)
+    presenter = json.loads((DOC / "presenter.json").read_text(encoding="utf8"))
+    assert roles == [row["range"] for row in presenter]
+    assert len(presenter) == 12 and sum(p["dur"] for p in presenter) == 567
+    for path in CLIPS.values():
+        decode(path, 660, "30 fps")
+    with pymupdf.open(PDF) as report:
+        links = {item.get("uri", "").rsplit("/", 1)[-1] for item in report[0].get_links()}
+        assert {"Anime_Motion_Lab.html", "CS440_Lab.html", "CS440_Stage.html"} <= links
 
     def require(numbers, *texts):
         for number in numbers:
@@ -150,10 +158,6 @@ def verify():
     print("PASS 12 slides with notes, 567 s, 8 A4 pages, E1-E12")
 
 
-def opening():
-    return (STUDY/"transfer.mp4").read_bytes()
-
-
 def prompts():
     text=Path(__file__).with_name('prompter.html').read_text(encoding='utf8')
     for key,name in [('__TALK__','talk'),('__QA__','questions')]:
@@ -162,13 +166,13 @@ def prompts():
     return text.encode('utf8')
 
 
-def stage(clip):
+def stage():
     def embed(mime,raw):
         return 'data:'+mime+';base64,'+base64.b64encode(raw).decode('ascii')
     with pymupdf.open(DOC/'CS440_Slides.pdf') as pdf:
         assert len(pdf)==12
         slides=[embed('image/jpeg',page.get_pixmap(matrix=pymupdf.Matrix(2,2)).tobytes('jpg',jpg_quality=94)) for page in pdf]
-    films={2:embed('video/mp4',clip),7:embed('video/mp4',MOVIE.read_bytes())}
+    films={i:embed('video/mp4',p.read_bytes()) for i,p in CLIPS.items()}
     loops={}
     with pymupdf.open(DOC/'CS440_Slides.pdf') as pdf, zipfile.ZipFile(PPT) as z:
         for i,page in enumerate(pdf,1):
@@ -181,19 +185,26 @@ def stage(clip):
                     loops[i]=[100*x/w,100*y/h,100*(x1-x)/w,100*(y1-y)/h,embed('image/gif',z.read('ppt/media/'+Path(path).name))]
     assert sorted(loops)==[1,2,3,4,6,9,10,11]
     src=Path(__file__).with_name('stage.html').read_text(encoding='utf8')
-    assert src.count('__SLIDES__')==src.count('__FILMS__')==1
-    return src.replace('__LOOPS__',json.dumps(loops)).replace('__SLIDES__',json.dumps(slides)).replace('__FILMS__',json.dumps(films)).encode('utf8')
+    rows=json.loads((DOC/'presenter.json').read_text(encoding='utf8'))
+    cues=[{k:v for k,v in row.items() if k not in ('cues','src')} for row in rows]
+    console=Path(__file__).with_name('console.html').read_text(encoding='utf8')
+    for key, obj in [('SLIDES', slides), ('FILMS', films), ('LOOPS', loops),
+                     ('CUES', cues), ('CONSOLE', console)]:
+        token = '__'+key+'__'
+        assert src.count(token) == 1
+        src=src.replace(token,json.dumps(obj,ensure_ascii=False).replace('</script',r'<\/script'))
+    return src.encode('utf8')
 
 
 def package(target):
     # Keep the two files referenced by the live demo together at the root.
-    files = [STUDY/"CS440_Field.html", GUIDE, PPT, DOC/"CS440_Slides.pdf", PDF, MOVIE, FILM, LAB, STUDY / "comparison.jpg",
+    files = [STUDY/"CS440_Field.html", GUIDE, PPT, DOC/"CS440_Slides.pdf", PDF, *CLIPS.values(), FILM, LAB, STUDY / "comparison.jpg",
              STUDY / "findings.png", EXT / "knee.jpg", EXT / "windows.png",
              STUDY / "probe/CS440_Contact_Lab.html", STUDY / "probe/CS440_Knee.png",
              PORTFOLIO / "source_target.jpg"]
     files.extend([DOC / "rehearsal_checklist.md", DOC / "asset_provenance.md",
                   DOC / "closeout.md", ROOT / "review/CS440_Window_Check.html"])
-    files.extend([DOC/'CS440_QA.pptx',DOC/'CS440_QA.pdf',STUDY/'rehearsal.mp3',STUDY/'rehearsal.srt'])
+    files.extend([DOC/'CS440_QA.pptx',DOC/'CS440_QA.pdf'])
     entries = {p.name: p for p in files}
     for i in range(1,5):
         name = f"real_e{i}.csv"
@@ -214,26 +225,16 @@ def package(target):
     for folder, stems in evidence.items():
         for stem in stems:
             entries[f"data/{folder.name}/{stem}.csv"] = folder / f"{stem}.csv"
-    start = """CS440  Group 23  动态答辩
-完整解压后双击 CS440_Stage.html。单文件可断网放映，内置 8 个动图与两段静音视频。
-第 2 页 0:25 空格播放 7 秒，第 7 页 4:35 空格播放 20 秒。播完停在原页，再按一次空格翻页。
-左右键直接翻页，V 重播，S 半速，空格暂停，逗号和句号逐帧看，F 全屏，H 查看帮助。
-Wang 讲 1–5 页，3:35 交给 Luo，9:10 结束。两个播放时间均已计入。
-备用路线为 CS440_Defense.pptx 放映模式，动图内置，transfer.mp4 和 contact.mp4 需另开。静态备用 CS440_Slides.pdf。
-第二台设备打开 CS440_Prompter.html，保持 rehearsal.mp3 同目录。默认静音，Q 显示双语问答，R 遮稿。合成配音仅供练习。
-追问用 CS440_QA.pptx 或同名 PDF。CS440_Lab.html 和 showcase.mp4 保持同目录。
-用 CS440_Field.html 收集真人标注、盲评、彩排和投影记录。个人 JSON 仅本地保存。
-数据在 data 目录，manifest.json 记录校验值。课程交接另用两文件提交包。此离线包供组内使用。
-"""
+    for name in ("rehearsal.mp3", "rehearsal.srt", "transfer.mp4", "contact.mp4"):
+        entries["archive/"+name] = STUDY/name
+    start = Path(__file__).with_name("start.txt").read_text(encoding="utf8")
     docs = [ROOT / "xx.md", DOC / "xx-contact.md", DOC / "cs440_qa_prep.md", DOC / "validation.md"]
     entries.update({p.name:p for p in docs})
     lookup = {p.resolve(): name for name, p in entries.items()}
     assert len(lookup) == len(entries)
-    lookup[(STUDY / "transfer.mp4").resolve()] = "transfer.mp4"
     assert all(p.is_file() for p in entries.values())
-    clip = opening()
-    payload = {"CS440_Prompter.html":prompts(),"START_HERE.txt": start.encode("utf-8-sig"), "CS440_Stage.html": stage(clip),
-               "transfer.mp4": clip}
+    payload = {"archive/CS440_Prompter.html":prompts(), "START_HERE.txt": start.encode("utf-8-sig"),
+               "CS440_Stage.html": stage()}
     for name, p in entries.items():
         if p.suffix == '.md':
             def link(match):
@@ -245,7 +246,7 @@ Wang 讲 1–5 页，3:35 交给 Luo，9:10 结束。两个播放时间均已计
             payload[name] = md.encode("utf8")
         else:
             payload[name] = p.read_bytes()
-    manifest = dict(file_count=len(payload)+1, presentation_seconds=550, handover_seconds=215,
+    manifest = dict(file_count=len(payload)+1, presentation_seconds=567, handover_seconds=230,
                     sha256={n:hashlib.sha256(data).hexdigest() for n,data in payload.items()})
     payload["manifest.json"] = json.dumps(manifest, indent=2, sort_keys=True).encode("utf8")
     with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_DEFLATED) as z:
@@ -261,9 +262,9 @@ Wang 讲 1–5 页，3:35 交给 Luo，9:10 结束。两个播放时间均已计
         assert not {"portfolio_demo.mp4", "avatar_trio.jpg"}.intersection(z.namelist())
         playback = z.read("CS440_Stage.html")
         assert playback.count(b'data:image/gif;base64,')==8 and b'__LOOPS__' not in playback
-        assert b'__TALK__' not in z.read('CS440_Prompter.html')
-        for film in ("transfer.mp4", "contact.mp4"):
-            assert base64.b64encode(z.read(film)) in playback
+        assert b'__TALK__' not in z.read('archive/CS440_Prompter.html')
+        for film in CLIPS.values():
+            assert base64.b64encode(z.read(film.name)) in playback
         return len(z.namelist())
 
 

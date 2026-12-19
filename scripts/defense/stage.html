@@ -3,13 +3,13 @@
 <style>
 *{box-sizing:border-box}body{margin:0;color:#eff6ff;background:#050d17;font:18px/1.6 system-ui,"Microsoft YaHei",sans-serif}main{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}img,video{width:100vw;height:100vh;object-fit:contain;display:block}video{position:absolute;inset:0;background:#000}aside{z-index:3;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#050e19e8;overflow:auto}article{max-width:780px;padding:30px}h1{font-size:clamp(23px,4vw,42px);margin:.45em 0}small{color:#72dafa;letter-spacing:.12em}button{font:inherit;border:none;border-radius:8px;padding:12px 22px;background:#6ff1c3;color:#09212c;font-weight:700;margin:10px 12px 0 0;cursor:pointer}button+button{background:#233e56;color:#fff}[hidden]{display:none}kbd{background:#263a50;padding:4px 7px;border-radius:5px}footer{position:absolute;bottom:12px;right:15px;font-size:14px;padding:7px 12px;border-radius:5px;background:#122b40}strong{color:#71ecc8}p{margin:13px 0}
 #screen{position:relative;width:min(100vw,177.77778vh);aspect-ratio:16/9}#slide{width:100%;height:100%}#loop{position:absolute;object-fit:fill}#movie{z-index:2}footer{z-index:4}</style>
-<main id="stage"><div id="screen"><img id="slide" alt="CS440"><img id="loop" hidden alt=""></div><video id="movie" hidden playsinline muted preload="none"></video>
+<main id="stage"><div id="screen"><img id="slide" alt="CS440"><img id="loop" hidden alt=""></div><video id="movie" hidden playsinline preload="none"></video>
 <aside id="help"><article><small>CS440　 /　 GROUP 23</small><h1>One motion, different bodies</h1>
-<p>12 页课件、八幅动图和两段短片已内置，可断网放映。</p>
+<p>12 页课件，预计 9 分 27 秒。两段短片各 22 秒，按 <kbd>M</kbd> 开关配乐。</p>
 <p><kbd>空格</kbd> 下一步。第 <strong>2</strong>、<strong>7</strong> 页第一次按空格播放视频，结束后停在原页，再按一次翻页。点击画面也可操作。</p>
 <p><kbd>←</kbd> <kbd>→</kbd> 直接翻页　 <kbd>V</kbd> 重播　 <kbd>F</kbd> 全屏　 <kbd>?</kbd> 帮助</p>
 <p>S 切换半速，空格暂停或继续，暂停后用逗号和句号逐帧看，按 <kbd>Esc</kbd> 返回课件。第 5 页结束时由 Wang 交给 Luo。</p>
-<button id="start">全屏放映</button><button id="normal">窗口放映</button></article></aside><footer hidden id="msg"></footer></main>
+<p><strong>双屏讲解</strong>　用扩展桌面，按 <kbd>P</kbd> 打开独立讲稿窗口。只把课件窗口拖到投影屏。准备好后在讲稿窗口按 <kbd>T</kbd> 开始计时。</p><p id="blocked" hidden>浏览器拦截了演讲者窗口，请允许此文件打开弹窗后重试。</p><button id="presenter">演讲者模式</button><button id="start">全屏放映</button><button id="normal">窗口放映</button></article></aside><footer hidden id="msg"></footer></main>
 <script>
 const slides=__SLIDES__,films=__FILMS__,loops=__LOOPS__;
 const $=id=>document.getElementById(id),mv=$('movie'),help=$('help');
@@ -17,10 +17,10 @@ let page=1,played=false;
 function animate(n){const g=$('loop'),v=loops[n];g.hidden=!v;g.removeAttribute('src');if(!v)return;const [x,y,w,h,url]=v;Object.assign(g.style,{left:x+'%',top:y+'%',width:w+'%',height:h+'%'});g.src=url}
 function show(n){
  mv.pause();mv.hidden=true;mv.removeAttribute('src');mv.load();$('msg').hidden=true;
- n=Math.max(1,Math.min(12,n));if(page!==n)played=false;page=n;
- animate(n);$('slide').src=slides[n-1];$('slide').alt='CS440 '+n+' / 12';document.title='CS440　'+n+' / 12';
+ n=Math.max(1,Math.min(12,n));if(page!==n){played=false;entered=now()}page=n;
+ animate(n);$('slide').src=slides[n-1];$('slide').alt='CS440 '+n+' / 12';document.title='CS440　'+n+' / 12';tick();
 }
-function fail(){show(page);$('msg').textContent='视频无法播放，请用同一交付包中的 MP4 文件。';$('msg').hidden=false}
+function fail(){show(page);$('msg').textContent='请使用单独的 44 秒 MP4 现场版。';$('msg').hidden=false}
 function play(){
  if(!films[page])return;
  played=true;mv.src=films[page];mv.playbackRate=1;mv.hidden=false;mv.play().catch(e=>{if(e.name!=='AbortError')fail()})
@@ -32,22 +32,135 @@ function step(){
 function full(){if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else document.documentElement.requestFullscreen?.().catch(()=>{})}
 $('start').onclick=()=>{help.hidden=true;if(!document.fullscreenElement)full()};
 $('normal').onclick=()=>{help.hidden=true};
-mv.onended=()=>show(page);
+mv.onended=()=>{if(cueData[page-1].video&&started)entered=now()-cueData[page-1].video.stop;show(page)};
 $('stage').onclick=e=>{if(help.hidden&&(e.target===mv||e.target===$('slide')||e.target===$('loop')))step()};
 document.addEventListener('keydown',e=>{
  if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;
  const k=e.key.toLowerCase();
- if(k==='?'||k==='h'){mv.pause();help.hidden=!help.hidden;return}
+ if(k==='p'){openDesk();return} if(k==='?'||k==='h'){mv.pause();help.hidden=!help.hidden;return}
  if(!help.hidden)return;
  if([' ','enter','arrowright','arrowleft','pageup','pagedown','home','end','f','v','escape'].includes(k))e.preventDefault();
  if(k===' '||k==='enter')step();
  if(k==='arrowright'||k==='pagedown')show(page+1);
  if(k==='arrowleft'||k==='pageup')show(page-1);
  if(k==='home')show(1);if(k==='end')show(12);
+ if(k==='m'){mv.muted=!mv.muted;$('msg').hidden=false;$('msg').textContent=mv.muted?'静音':'开启配乐';setTimeout(()=>{$('msg').hidden=true},1200)}
  if(k==='s'&&!mv.hidden)mv.playbackRate=mv.playbackRate===1?.5:1;
- if(!mv.hidden&&mv.paused&&[',','.'].includes(k))mv.currentTime=Math.max(0,Math.min(mv.duration-.001,mv.currentTime+(k===','?-1:1)/(page===2?30:24)));
+ if(!mv.hidden&&mv.paused&&[',','.'].includes(k))mv.currentTime=Math.max(0,Math.min(mv.duration-.001,mv.currentTime+(k===','?-1:1)/30));
  if(k==='v'){if(films[page])play();else animate(page)}if(k==='escape'&&!mv.hidden)show(page);
  if(k==='f')full()
 });
+const cueData=__CUES__,deskHtml=__CONSOLE__;
+let desk=null,attached=false,deskPage=0,started=0,baseSec=0,entered=0,autoFollow=true,point=23,prevLine=-1,markId=0;
+const good=()=>desk&&!desk.closed&&desk.document.getElementById('speaker');
+const ctrl=id=>desk.document.getElementById(id);
+const now=()=>baseSec+(started?(performance.now()-started)/1000:0);
+const clock=t=>Math.floor(Math.max(0,t)/60)+':'+String(Math.floor(Math.max(0,t)%60)).padStart(2,'0');
+function tick(force=false){
+ if(!good())return;
+ const row=cueData[page-1];
+ const pass=now(),spent=Math.max(0,pass-entered),left=row.dur-spent;
+ ctrl('timer').textContent=started?'暂停计时':baseSec?'继续计时':'开始计时';
+ ctrl('elapsed').textContent=clock(pass);
+ ctrl('remaining').textContent=(left<0?'−':'')+clock(Math.abs(left)+.8);
+ ctrl('remaining').style.color=left<0?'#ff9869':'#65efc0';
+ ctrl('fill').style.width=Math.min(100,pass/5.67)+'%';
+ if(page!==deskPage||force){
+  deskPage=page;prevLine=-1;
+  ctrl('speaker').textContent=row.who;
+  ctrl('plan').textContent='计划 '+row.range;
+  ctrl('jump').value=page;
+  ctrl('counter').textContent=page+' / 12';
+  ctrl('heading').textContent=row.publicTitle;
+  ctrl('prompt').textContent=row.tip;
+  ctrl('current').src=slides[page-1];
+  ctrl('back').disabled=page===1;ctrl('forward').disabled=page===12;
+  ctrl('upcoming').hidden=page===12;
+  ctrl('nxt').textContent=page===12?'答辩提问':'下一页';
+  ctrl('nextspeaker').textContent=page===12?'':(page===5?'交给 ':'')+cueData[page].who;
+  if(page!==12)ctrl('nextpic').src=slides[page];
+  ctrl('speech').replaceChildren();
+  for(const [sec,words] of row.lines){
+    let line=desk.document.createElement('div');
+    line.className='line';
+    let timing=desk.document.createElement('b');timing.textContent=clock(row.offset+sec);
+    let message=desk.document.createElement('span');message.textContent=words;
+    line.append(timing,message);ctrl('speech').append(line)
+  }
+  ctrl('speech').scrollTop=0;
+ }
+ ctrl('play').hidden=!row.video;
+ ctrl('media').hidden=!row.video;
+ ctrl('sound').textContent=mv.muted?'开启配乐':'静音';
+ ctrl('auto').textContent=autoFollow?'停止跟读':'自动跟读';
+ ctrl('speech').style.fontSize=point+'px';
+ let local=spent;
+ if(row.video){
+   ctrl('play').textContent=mv.hidden?(played?'重播短片':'播放短片'):mv.paused?'继续短片':'暂停短片';
+   if(!mv.hidden)local=row.video.start+mv.currentTime;
+   ctrl('media').textContent=mv.hidden?(played?'短片已结束，继续本页讲解。':clock(row.offset+row.video.start)+' 播放短片，时长 22 秒。按空格开始。'):('视频 '+clock(mv.currentTime)+' / 0:22　'+(mv.paused?'暂停中':'播放中'));
+   if(mv.hidden&&!played)local=Math.min(local,row.video.start-.01);
+   if(mv.hidden&&played)local=Math.max(local,row.video.stop);
+ }
+ const small=ctrl('minivideo');
+ if(mv.hidden&&!small.hidden){small.hidden=true;small.srcObject=null}
+ if(!mv.hidden&&small.hidden&&mv.readyState>=2&&mv.captureStream){
+    try{small.muted=true;const stream=mv.captureStream();small.srcObject=new MediaStream(stream.getVideoTracks());small.hidden=false;small.play().catch(()=>{small.hidden=true})}catch{}
+ }
+ const next=Math.max(0,row.lines.findLastIndex(a=>a[0]<=local));
+ if(next!==prevLine||force){
+   Array.from(ctrl('speech').children).forEach((c,j)=>c.classList.toggle('active',j===next));
+   prevLine=next;
+   if(autoFollow){
+     const currentLine=ctrl('speech').children[next],wrap=ctrl('speech');
+     const pos=currentLine.getBoundingClientRect().top-wrap.getBoundingClientRect().top+wrap.scrollTop;
+     wrap.scrollTop=Math.max(0,pos-46)
+   }
+ }
+}
+function timerToggle(){
+ if(started){baseSec=now();started=0}else started=performance.now();
+ tick();
+}
+function projectFull(){
+ if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+ else document.documentElement.requestFullscreen?.().catch(()=>{if(good())ctrl('mode').textContent='在投影窗口按 F 全屏'});
+}
+function openDesk(){
+ if(good()){help.hidden=true;desk.focus();return}
+ desk=window.open('','_blank','popup=yes,width=1190,height=820,resizable=yes,scrollbars=yes');
+ if(!desk){help.hidden=false;$('blocked').hidden=false;return}
+ desk.document.open();desk.document.write(deskHtml);desk.document.close();
+ help.hidden=true;deskPage=0;
+ for(let i=1;i<=12;i++){
+   const op=desk.document.createElement('option');op.value=i;op.textContent='第 '+i+' 页';ctrl('jump').append(op)
+ }
+ ctrl('back').onclick=()=>show(page-1);
+ ctrl('forward').onclick=()=>show(page+1);
+ ctrl('jump').onchange=e=>{show(Number(e.target.value));e.target.blur()};
+ ctrl('play').onclick=()=>{if(mv.hidden)play();else step()};
+ ctrl('sound').onclick=()=>{mv.muted=!mv.muted;tick()};
+ ctrl('screenbtn').onclick=projectFull;
+ ctrl('timer').onclick=timerToggle;
+ ctrl('reset').onclick=()=>{started=0;baseSec=0;entered=0;prevLine=-1;tick(true)};
+ ctrl('smaller').onclick=()=>{point=Math.max(16,point-2);prevLine=-1;tick()};
+ ctrl('bigger').onclick=()=>{point=Math.min(39,point+2);prevLine=-1;tick()};
+ ctrl('auto').onclick=()=>{autoFollow=!autoFollow;prevLine=-1;tick()};
+ desk.addEventListener('keydown',e=>{
+   if(e.repeat||e.metaKey||e.ctrlKey||e.altKey||e.target.tagName==='SELECT')return;
+   const k=e.key.toLowerCase();
+   if(k==='t'){e.preventDefault();timerToggle();return}
+   if(k==='f'){e.preventDefault();projectFull();return}
+   if([' ','arrowright','arrowleft','pageup','pagedown','home','end','v','escape','m','s',',','.'].includes(k)){
+     e.preventDefault();document.dispatchEvent(new KeyboardEvent('keydown',{key:e.key,cancelable:true}));tick()
+   }
+ });
+ desk.addEventListener('pagehide',()=>{deskPage=0});
+ tick(true);desk.focus();
+}
+$('presenter').onclick=openDesk;
+window.addEventListener('pagehide',()=>{if(good())desk.close()});
+setInterval(tick,180);
+
 show(1)
 </script></html>

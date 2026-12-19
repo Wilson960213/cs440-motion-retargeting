@@ -62,10 +62,10 @@ for name + email).
 |---|---|
 | Final slides (12 slides, speaker notes on every slide) | `docs/CS440_Defense.pptx` |
 | Final report (A4, 8 pages) + HTML source | `docs/cs440_final_report.pdf`, `docs/cs440_final_report.html` |
-| Report / slide builders | `docs/build_report.py`, `docs/defense.mjs` |
+| Report builder and presenter data | [PDF builder](build_report.py) · [Notes and timing](presenter.json) |
+| Interactive demo | [3D viewer](https://github.com/Wilson960213/cs440-motion-retargeting/releases/download/cs440-final/Anime_Motion_Lab.html) · [Contact lab](https://github.com/Wilson960213/cs440-motion-retargeting/releases/download/cs440-final/CS440_Lab.html) · [Interactive slides](https://github.com/Wilson960213/cs440-motion-retargeting/releases/download/cs440-final/CS440_Stage.html) |
 | Presentation runbook and Q&A prep | [Timed guide](defense_guide.md), [Q&A](cs440_qa_prep.md) |
-| Opening on slide 2 | Play `transfer.mp4` (7 seconds) from the [offline package](README.md). |
-| Live demo on slide 7 | [20-second film](../results/defense/contact.mp4), played separately |
+| Films on slides 2 and 7 | [Transfer](../results/defense/Slide_02_Transfer.mp4) and [sole drift](../results/defense/Slide_07_Sole.mp4), 22 seconds each |
 | Optional follow-up | [60-second film](../results/defense/extension/showcase.mp4) and [offline lab](../results/defense/extension/CS440_Lab.html) in the same folder |
 | Reproduction and verification | [Stage log](../xx.md), [offline packaging](../scripts/defense/package.py) |
 | Submitted proposal (checkpoint 1) | `docs/cs440_project_proposal.pdf`, `docs/cs440_project_proposal.md` |

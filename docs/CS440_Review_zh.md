@@ -1,14 +1,6 @@
 # CS440 动作重定向项目复核与交付记录
 
-2026 年 12 月 18 日　|　Group 23　|　[提交 3a36b6e](https://github.com/Wilson960213/cs440-motion-retargeting/commit/3a36b6e64772d351177a855701d0e7875de504cc)　|　[草稿 PR #9](https://github.com/Wilson960213/cs440-motion-retargeting/pull/9)　|　[GitHub 检查](https://github.com/Wilson960213/cs440-motion-retargeting/actions/runs/50182342531)
-
-**建议用离线放映页上台，PPTX 用于编辑和课程交接，PDF 留作投影备份。** 已完成本地复核与草稿分支同步。真人彩排、独立标注、观众盲评、教室投影和课程提交仍待组员完成。没有合并主分支。
-
-## 上台前的 3 分钟
-
-1. 解压 `CS440_Defense.zip`，用 Chrome 打开 `CS440_Stage.html`。空格翻页。第 2 页总时间 0:25 和第 7 页 4:35，按空格分别播放 7 秒和 20 秒的静音片。播放结束留在原页，再按空格翻页。方向键可跳过影片。V 重播，S 半速，空格暂停后用逗号与句号逐帧查看。两段视频需边播边讲。
-2. 另一台设备打开 `CS440_Prompter.html`，同目录保留 `rehearsal.mp3`。Wang 讲 1–5 页，3:35 由 Luo 接下第 6 页，9:10 结束。R 遮稿，Q 看双语追问。提词器跟随计划时间，投影需手动翻页。排练用合成示范，不代表两位同学实测语速。
-3. 投影视窗异常时用 `CS440_Slides.pdf`。PPTX 有 8 处内嵌 GIF，切换到 PPT 放映时另开 `transfer.mp4` 和 `contact.mp4`。第 6–8 页可直接口述单帧对、六组均值及接触窗口。追问时再开独立的 `CS440_QA.pdf` 或同名 PPTX。
+此页记录提交 3a36b6e 的历史复核，保留下文的旧版本文件清单和测试边界供追溯。答辩已结束。[提交报告与交互演示](README.md)汇总当前版本，讲稿以 [9 分 27 秒版本](defense_guide.md)为准。
 
 ## 交付范围
 
@@ -54,4 +46,3 @@
 - **断网测试**　Chrome 逐页检查 8 个动画区域变化、两片播放、暂停、慢放、步进和自动回页，验证提词器换人和遮稿。模拟标注完全一致时 κ 为 1，排除缺失和不确定后构造的 4 项样例为 50% 一致、κ 0.333，单一类别时 κ 未定义。随机交换左右后票数归属正确。上述数字仅验证程序。
 - **复现**　仓库根目录按 [重建说明](https://github.com/Wilson960213/cs440-motion-retargeting/blob/3a36b6e64772d351177a855701d0e7875de504cc/scripts/README.md) 配置环境。几何复核使用 Python 3.13、bpy 5.1.2、NumPy，执行 `python scripts/defense/geometry_audit.py . work/geometry`，指定尚不存在的输出目录。
 - **仍需组员执行**　两人分开标注并保留原始 JSON，观众独立投票，按整场计时记录交接与结束时间，到教室检查后排可读性、切换和声音。最后核对课程限时、署名、引用、素材使用依据与 AI 使用披露，按课程入口要求提交并保存回执。
-

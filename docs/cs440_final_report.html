@@ -24,7 +24,9 @@ h1, h2, h3, .kicker, .authors, .affil, table, figcaption, .abstract-label, #refs
 .kicker { font-size: 7.8pt; letter-spacing: 1.2px; text-transform: uppercase; color: #666; margin: 0 0 7px 0; }
 h1 { font-size: 18.5pt; line-height: 1.16; margin: 0 0 8px 0; letter-spacing: -0.2px; }
 .authors { font-size: 10pt; margin: 0 0 2px 0; }
-.affil { font-size: 8.4pt; color: #555; margin: 0 0 10px 0; }
+.affil { font-size: 8.4pt; color: #555; margin: 0 0 6px 0; }
+.demos { font: 8.5pt Arial, sans-serif; margin: 0 0 6px; color: #273b50; }
+.demos a, .demo-link { color: #005b79; text-decoration: underline; }
 .rule { border-top: 1.6px solid #111; margin: 8px 0 12px 0; }
 .abstract { background: #f4f4f2; border-left: 3px solid #111; padding: 8px 12px 8px 12px; margin: 0 0 10px 0; font-size: 9.25pt; line-height: 1.36; }
 .abstract .abstract-label { display: block; font-size: 7.6pt; font-weight: 700; letter-spacing: 1.1px; text-transform: uppercase; margin-bottom: 3px; }
@@ -63,6 +65,7 @@ code { font-family: "SFMono-Regular", Menlo, monospace; font-size: 8.4pt; }
 <h1>Motion Retargeting for VRoid Avatars<br>and Foot Contact on Two Test Rigs</h1>
 <div class="authors">Wang Ruifan (1230027498) &nbsp;·&nbsp; Luo Weicheng (1230024266)</div>
 <div class="affil">Faculty of Innovation Engineering, Macau University of Science and Technology &nbsp;·&nbsp; December 2026</div>
+<div class="demos"><b>Interactive demos</b> &nbsp; <a href="https://github.com/Wilson960213/cs440-motion-retargeting/releases/download/cs440-final/Anime_Motion_Lab.html">3D avatar viewer</a> &nbsp;·&nbsp; <a href="https://github.com/Wilson960213/cs440-motion-retargeting/releases/download/cs440-final/CS440_Lab.html">Foot contact lab</a> &nbsp;·&nbsp; <a href="https://github.com/Wilson960213/cs440-motion-retargeting/releases/download/cs440-final/CS440_Stage.html">Presentation</a> &nbsp;·&nbsp; <a href="https://github.com/Wilson960213/cs440-motion-retargeting/releases/tag/cs440-final">Files and instructions</a></div>
 <div class="rule"></div>
 
 <div class="abstract">
@@ -222,6 +225,7 @@ We transferred 15 Mixamo motions to three original VRoid avatars. Watching a dan
 <tr><td>E12 &nbsp; VRoid</td><td>22 joints, 3 avatars, 15 clips each, 3,807 frames</td><td>On Salsa, A’s mean shoe gap fell from 51.43 mm with the old solver to below 0.1 mm. Shin or shoe intersections remained on 30/121 frames for A, 38/121 for B and 29/121 for C.</td></tr>
 </table>
 <p>E9 suppresses isolated peaks and source support frames, then weights positive source height with a smoothstep from 5 to 20 mm. This checks height transfer. E10 searches four upper-arm axes with a temporal penalty. On short-leg Soldier, increasing the wrist budget from 40 to 125 mm cleared 25 of 25 flagged walk frames. A deliberate touch could also disappear. E12 grounds visible shoe vertices because hidden clothing can extend below them.</p>
+<p><b>Interactive replay.</b> Download either HTML viewer from the first page and open it locally in Chrome or Edge. In the <a class="demo-link" href="https://github.com/Wilson960213/cs440-motion-retargeting/releases/download/cs440-final/Anime_Motion_Lab.html">3D viewer</a>, select Salsa and switch among avatars A, B and C. The browser replays rotations and hip translations exported from Blender. The proportion sliders change the preview only. In the <a class="demo-link" href="https://github.com/Wilson960213/cs440-motion-retargeting/releases/download/cs440-final/CS440_Lab.html">contact lab</a>, select E7 and vary the foot band to inspect how the support frames change on a recorded walk.</p>
 <h2>6. Discussion and Limitations</h2>
 <p><b>Measurement.</b> L3 targets the ankle it scores. L4 and the avatar shoe fit target height directly. E9 takes its reference from the same source used for scoring. None measures perceived realism. At 24 fps two stylized Xbot runs lack consecutive support. We omit six undefined E1 scores. Human contact labels and blind judgements remain pending.</p>
 <p><b>Robustness.</b> With a 12 mm scoring patch, offset limits of 25, 50 and 75 mm gave 2.20, 1.21 and 1.14 mm of drift. Increasing the temporal weight from 0.5 to 8 lowered knee RMS from 7.32 to 6.48 degrees per frame squared but raised pose error from 0.339% to 0.624% of height. The same six walks informed development.</p>

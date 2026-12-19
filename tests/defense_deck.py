@@ -97,23 +97,35 @@ def check():
     srt=(STUDY/'rehearsal.srt').read_text(encoding='utf8')
     assert [s.splitlines()[2] for s in srt.strip().split('\n\n')]==[v for t in talk for _,v in t[3]]
     field=(STUDY/'CS440_Field.html').read_text(encoding='utf8')
-    assert json.loads(re.search(r'const budgets=(\[.*?\]);',field)[1])==[t[1] for t in talk]
-
     guide = (DOC/'defense_guide.md').read_text(encoding='utf8')
-    roles = re.findall(r'\*\*(Wang Ruifan|Luo Weicheng)\s+(\d+):(\d+)–(\d+):(\d+)\*\*', guide)
-    assert len(roles) == 12
-    prev = 0
-    for i, (who, m1, s1, m2, s2) in enumerate(roles, 1):
-        start = 60*int(m1) + int(s1)
-        end = 60*int(m2) + int(s2)
-        assert start == prev, i
-        assert (who == 'Wang Ruifan') == (i < 6), i
-        assert f'{m1}:{s1}–{m2}:{s2}' in notes[i], i
-        assert who in notes[i] or ('Wang' if i < 6 else 'Luo') in notes[i]
-        assert 'Sources' in notes[i] and len(notes[i]) > 90, i
-        prev = end
-    assert prev == 567
-    assert 'Slide_02_Transfer.mp4' in notes[2] and 'Slide_07_Sole.mp4' in notes[7]
+    roles = re.findall(r'\*\*(Wang Ruifan|Luo Weicheng)\s+(\d+:\d+–\d+:\d+)\*\*', guide)
+    current = json.loads((DOC/'presenter.json').read_text(encoding='utf8'))
+    assert len(current) == 12 and roles == [(row['who'],row['range']) for row in current]
+    assert json.loads(re.search(r'const budgets=(\[.*?\]);',field)[1])==[t['dur'] for t in current]
+    def clock(t):
+        return f'{t//60}:{t%60:02d}'
+    start = 0
+    for i, row in enumerate(current, 1):
+        end = start + row['dur']
+        assert start == row['offset'] and f'{clock(start)}–{clock(end)}' == row['range']
+        assert row['who'] == ('Wang Ruifan' if i < 6 else 'Luo Weicheng')
+        assert row['range'] in notes[i] and row['range'] in guide and row['who'] in notes[i]
+        assert all(t in notes[i] for t in row['cues'] + row['src']), i
+        for second, line in row['lines']:
+            assert 0 <= second < row['dur'] and line in notes[i] and line in guide, i
+        if i == 5:
+            assert end == 230
+        if i in (2, 7):
+            film = row['video']
+            assert start + film['start'] == (25 if i == 2 else 290)
+            assert film['stop'] - film['start'] == 22 and film['stop'] < row['dur']
+            assert film['name'] in notes[i] and film['name'] in guide
+            assert (STUDY/film['name']).is_file()
+        else:
+            assert row['video'] is None
+        start = end
+    assert start == 567
+    assert all(name in slides[12] for name in ('Wang','Luo','Team contributions'))
     def require(i, *values):
         for v in values:
             assert v in slides[i] and v in guide, (i, v)
@@ -137,7 +149,6 @@ def check():
     soldier = [r for r in hit if (r['rig'], r['motion'], r['proportion']) == ('Soldier','walk','chibi')]
     assert len(soldier) == 25 and all(int(r['pairs_after']) for r in soldier)
     assert 'Slide_02_Transfer.mp4' in notes[2] and '22 s' in notes[2]
-    assert 'Slide_07_Sole.mp4' in notes[7]
     assert all('three styles' not in t and 'three versions' not in t for t in slides.values())
     assert 'Slide_02_Transfer.mp4' in guide and 'portfolio_demo.mp4' not in guide
     avatar_rows = load(STUDY/'checks/avatars.csv')

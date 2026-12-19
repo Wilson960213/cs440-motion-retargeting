@@ -17,7 +17,7 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
   }
   if([2,7].includes(n)){
     await key('Space');await p.waitForFunction(()=>document.querySelector('#movie').currentTime>.12);
-    const dur=await p.locator('video').evaluate(v=>v.duration);assert.equal(Math.round(dur),n==2?7:20);
+    const dur=await p.locator('video').evaluate(v=>v.duration);assert.equal(Math.round(dur),22);
     await key('s');await key('Space');assert(await p.locator('video').evaluate(v=>v.paused&&v.playbackRate===.5));
     const old=await p.locator('video').evaluate(v=>v.currentTime);await key('.');assert(await p.locator('video').evaluate(v=>v.currentTime)>old);
     await p.locator('video').evaluate(v=>{v.currentTime=v.duration-.20});await key('Space');await p.waitForSelector('video',{state:'hidden'});
@@ -25,7 +25,7 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
   }
   await key('Space');
  }
- await go('Prompter');await p.click('#go');await p.waitForFunction(()=>document.querySelector('#audio').currentTime>.1);
+ await p.goto(pathToFileURL(path.resolve(process.argv[2],'archive/CS440_Prompter.html')).href);await p.click('#go');await p.waitForFunction(()=>document.querySelector('#audio').currentTime>.1);
  await p.selectOption('#jump','5');assert((await p.textContent('#who')).includes('Luo'));
  await p.click('#recall');assert(!await p.isVisible('#now'));await p.click('#q');assert.equal(await p.locator('details').count(),6);
  console.log('prompter',await p.locator('audio').evaluate(a=>[a.currentTime,a.duration]));
@@ -36,7 +36,7 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
    let dup=false;try{summarize([obs('aa'),obs('aa')])}catch(e){dup=true}
    return [summarize([obs('aa'),obs('bb')]).split('\n').at(-2),summarize([ballot('xx',0),ballot('yy',1)]).split('\n').slice(0,2),dup,budgets.reduce((a,b)=>a+b),budgets.slice(0,5).reduce((a,b)=>a+b)]
  });
- console.log('synthetic checks only',results);assert(results[0].includes('170 / 170')&&results[0].includes('1.000'));assert(results[1][1].includes('2 / 0 / 0 / 0')&&results[1][1].includes('0 / 2 / 0 / 0'));assert(results[2]&&results[3]===550&&results[4]===215);
+ console.log('synthetic checks only',results);assert(results[0].includes('170 / 170')&&results[0].includes('1.000'));assert(results[1][1].includes('2 / 0 / 0 / 0')&&results[1][1].includes('0 / 2 / 0 / 0'));assert(results[2]&&results[3]===567&&results[4]===230);
  assert.deepEqual(errors,[]);console.log('PASS offline controls')
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
