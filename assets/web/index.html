@@ -1,88 +1,61 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
+<!doctype html>
+<html lang="en">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Anime Motion Retargeting · Mixamo → VRoid 实时演示</title>
-<link rel="stylesheet" href="./style.css" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nailong · Motion Lab · CS440</title>
+<link rel="stylesheet" href="./nailong.css">
 <script type="importmap">
-{
-  "imports": {
-    "three": "./vendor/three.module.min.js",
-    "three/addons/": "./vendor/",
-    "three-vrm": "./vendor/three-vrm.module.min.js"
-  }
-}
+{"imports":{"three":"./vendor/three.module.min.js","controls":"./vendor/controls/OrbitControls.js","gltf":"./vendor/loaders/GLTFLoader.js","skin":"./clearance.mjs"}}
 </script>
 </head>
 <body>
-<canvas id="view"></canvas>
-
-<!-- overlay titles (like the rendered film) -->
-<div id="hud">
-  <div class="hud-top">
-    <div class="pill"><span class="dot"></span>CS440 · MOTION RETARGETING · MIXAMO → VROID</div>
-    <div class="counter"><b id="clipIdx">01</b><span> / <i id="clipTotal">11</i></span></div>
+<header>
+ <svg width="36" height="36" viewBox="0 0 36 36" fill="none"><path d="M5 24 12 9l6 15 6-15 7 15" stroke="#ffbe43" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="18" cy="30" r="2" fill="#fff"/></svg>
+ <b>Motion Lab</b><span class="split"></span><span class="sub" data-zh="非人形角色动作重定向">Character retargeting</span>
+ <span class="course">CS440 <i>/</i> Group 23</span>
+ <button id="language">中文</button>
+</header>
+<main>
+ <div id="studio">
+  <div id="viewport">
+   <canvas id="canvas" aria-label="Interactive 3D Nailong model"></canvas>
+   <div class="hud"><div class="eyebrow"><i></i> <span data-zh="奶龙">NAILONG</span></div><h1 id="title">Salsa</h1><div class="mono" id="sample"></div></div>
+   <div class="tools">
+    <button id="rig" aria-pressed="false" data-zh="骨骼" title="Skeleton (B)">Skeleton</button>
+    <button id="resetView" aria-label="Reset camera" title="Reset camera (R)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/><circle cx="12" cy="12" r="3"/></svg></button>
+    <button id="expand" aria-label="Fullscreen" title="Fullscreen (F)"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
+   </div>
+   <div id="hint" data-zh="拖动旋转　·　滚轮缩放　·　空格暂停">Drag to orbit　·　Scroll to zoom　·　Space to pause</div>
+   <div id="loading">Loading Nailong…</div>
   </div>
-  <div class="hud-title">
-    <div class="title-row">
-      <div class="title-en" id="titleEn">SALUTE</div>
-      <div class="title-cn" id="titleCn">敬礼</div>
-    </div>
-    <div class="title-rule"></div>
-    <div class="title-meta" id="titleMeta">clip Salute · Avatar C · 85 frames · contact-aware grounding ON</div>
-  </div>
-  <div class="hud-progress"><div id="progFill"></div></div>
-</div>
-
-<!-- right-side control panel -->
-<aside id="panel">
-  <header class="brand">
-    <div class="brand-kicker">CS440 · GROUP 23</div>
-    <div class="brand-title">Anime Motion Lab</div>
-    <div class="brand-sub">VRoid × Mixamo 实时动作重定向</div>
-  </header>
-
-  <section class="sec">
-    <div class="sec-h"><span>角色</span><em>AVATARS</em></div>
-    <div id="avatars" class="avatars"></div>
-  </section>
-
-  <section class="sec grow">
-    <div class="sec-h"><span>动作</span><em>CLIPS</em></div>
-    <div id="clips" class="clips"></div>
-  </section>
-
-  <section class="player">
+  <section id="timeline">
     <div class="transport">
-      <button id="btnPrev" class="tbtn" title="上一个 (←)">‹</button>
-      <button id="btnPlay" class="tbtn main" title="播放 / 暂停 (空格)">❚❚</button>
-      <button id="btnNext" class="tbtn" title="下一个 (→)">›</button>
-      <div class="time"><b id="tCur">0.00</b> / <span id="tDur">0.00</span></div>
+     <button id="prev" title="Previous frame (←)" aria-label="Previous frame"><svg viewBox="0 0 24 24"><path d="M6 5v14M18 5 8 12l10 7z"/></svg></button>
+     <button id="play" title="Play / pause (Space)" aria-label="Play or pause"></button>
+     <button id="next" title="Next frame (→)" aria-label="Next frame"><svg viewBox="0 0 24 24"><path d="M18 5v14M6 5l10 7-10 7z"/></svg></button>
     </div>
-    <input id="scrub" type="range" min="0" max="1000" value="0" step="1" />
-    <div class="row2">
-      <div class="seg" id="speeds">
-        <button data-s="0.5">0.5×</button>
-        <button data-s="1" class="on">1×</button>
-        <button data-s="1.5">1.5×</button>
-      </div>
-      <button id="btnLoop" class="chip on" title="循环播放">↻ 循环</button>
+    <div id="scrubber">
+     <input aria-label="Timeline" type="range" id="seek" value="0" min="0" max="100" step=".001">
+     <div class="time"><span id="now">0.00 s</span><span id="frame"></span><span id="end"></span></div>
     </div>
+    <select aria-label="Playback speed" id="rate"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option></select>
+    <button id="loop" title="Loop" aria-label="Loop" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M19 8l-3-3m3 3-3 3m3-3H7a4 4 0 0 0-4 4M5 16l3 3m-3-3 3-3m-3 3h12a4 4 0 0 0 4-4"/></svg></button>
   </section>
-
-  <footer class="hint">拖拽旋转 · 滚轮缩放 · 空格 播放/暂停 · ←/→ 切换动作</footer>
-</aside>
-
-<!-- loading overlay -->
-<div id="loading">
-  <div class="load-card">
-    <div class="spinner"></div>
-    <div class="load-text" id="loadText">正在加载角色模型…</div>
-    <div class="load-bar"><div id="loadFill"></div></div>
-  </div>
-</div>
-
-<script type="module" src="./app.js"></script>
-</body>
-</html>
+ </div>
+ <aside>
+  <section><div class="section"><h2 data-zh="动作库">Motion library</h2><span class="count">10</span></div><div id="library"></div></section>
+  <section><div class="section"><h2 data-zh="骨骼比例">Proportions</h2><button id="reset" data-zh="重置">Reset</button></div>
+   <div id="ratios"></div>
+  </section>
+  <section class="grounding">
+    <div class="section"><h2 data-zh="接地修正">Grounding</h2><button id="ground" role="switch" aria-label="Grounding" aria-checked="true"></button></div>
+    <div class="rows"><span data-zh="原始最低点">Raw minimum</span><output id="raw"></output>
+     <span data-zh="当前最低点">Shown minimum</span><output id="shown"></output></div>
+    <p data-zh="相对地面的最低网格顶点。开启时垂直移动全身，使最低点贴地。">Lowest mesh vertex relative to the floor. Grounding shifts the body vertically to place that point at zero.</p>
+  </section>
+  <footer>Model by 78HongMi　·　Motion by Mixamo<br><span data-zh="交互预览与报告 E12 实验分开。">Interactive preview separate from E12.</span></footer>
+ </aside>
+</main>
+<script type="module" src="./nailong.mjs"></script>
+</body></html>

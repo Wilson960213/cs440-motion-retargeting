@@ -32,3 +32,4 @@ assets/web/models/
 # ---- Scratch ----
 .cache/
 *.log
+/dist/
