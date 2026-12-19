@@ -1,8 +1,7 @@
-"""Start the VRM viewer with only Python's standard library and the tracked assets."""
+"""Start Nailong Motion Lab with only Python's standard library and the tracked assets."""
 import argparse
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
-import json
 from pathlib import Path
 from threading import Timer
 from urllib.parse import urlsplit
@@ -13,9 +12,21 @@ WEB = ROOT / 'web'
 MODELS = {f'/models/AvatarSample_{c}.vrm': ROOT / 'rigs/anime' / f'AvatarSample_{c}.vrm' for c in 'ABC'}
 
 
+BANK = ROOT.parent / 'demo/assets/models/nailong'
+RIGS = {f'/models/{file}': BANK / file for file in ('nailong.glb','nailong_showreel.glb')}
+MODELS.update(RIGS)
+
+
 class Viewer(SimpleHTTPRequestHandler):
     extensions_map = {**SimpleHTTPRequestHandler.extensions_map,
                       '.mjs': 'text/javascript', '.js': 'text/javascript', '.vrm': 'application/octet-stream'}
+
+    def do_GET(self):
+        if urlsplit(self.path).path == '/favicon.ico':
+            self.send_response(204)
+            self.end_headers()
+            return
+        super().do_GET()
 
     def translate_path(self, path):
         name = urlsplit(path).path
@@ -29,11 +40,9 @@ if __name__ == '__main__':
     parser.add_argument('--port',type=int,default=8137)
     parser.add_argument('--no-browser',action='store_true')
     args = parser.parse_args()
-    catalog = json.loads((WEB/'data/catalog.json').read_text(encoding='utf8'))
-    for av in catalog['avatars']:
-        for file in (MODELS['/'+av['vrm']], WEB/'data'/('anim_'+av['id']+'.json')):
-            if not file.is_file():
-                raise FileNotFoundError(file)
+    for file in RIGS.values():
+        if not file.is_file():
+            raise FileNotFoundError(file)
     with ThreadingHTTPServer(('127.0.0.1',args.port),partial(Viewer,directory=str(WEB))) as server:
         url = f'http://127.0.0.1:{server.server_port}/'
         print(url,'Press Ctrl+C to stop.',flush=True)

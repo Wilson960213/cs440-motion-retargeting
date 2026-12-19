@@ -17,6 +17,9 @@ import imageio_ffmpeg
 import pymupdf
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts"))
+from nailong import viewer
+
 DOC = ROOT / "docs"
 STUDY = ROOT / "results/defense"
 EXT = STUDY / "extension"
@@ -93,7 +96,7 @@ def verify():
         decode(path, 660, "30 fps")
     with pymupdf.open(PDF) as report:
         links = {item.get("uri", "").rsplit("/", 1)[-1] for item in report[0].get_links()}
-        assert {"Anime_Motion_Lab.html", "CS440_Lab.html", "CS440_Stage.html"} <= links
+        assert {"Nailong_Motion_Lab.html", "CS440_Lab.html", "CS440_Stage.html"} <= links
 
     def require(numbers, *texts):
         for number in numbers:
@@ -234,7 +237,7 @@ def package(target):
     assert len(lookup) == len(entries)
     assert all(p.is_file() for p in entries.values())
     payload = {"archive/CS440_Prompter.html":prompts(), "START_HERE.txt": start.encode("utf-8-sig"),
-               "CS440_Stage.html": stage()}
+               "CS440_Stage.html": stage(), "Nailong_Motion_Lab.html": viewer().encode("utf8")}
     for name, p in entries.items():
         if p.suffix == '.md':
             def link(match):
@@ -260,6 +263,9 @@ def package(target):
         assert all(Path(n).suffix.lower() not in {'.glb','.fbx','.vrm','.blend','.npy','.npz'} for n in z.namelist())
         assert z.testzip() is None
         assert not {"portfolio_demo.mp4", "avatar_trio.jpg"}.intersection(z.namelist())
+        character = z.read("Nailong_Motion_Lab.html")
+        assert character.count(b'data:model/gltf-binary;base64,') == 2
+        assert b'AvatarSample' not in character
         playback = z.read("CS440_Stage.html")
         assert playback.count(b'data:image/gif;base64,')==8 and b'__LOOPS__' not in playback
         assert b'__TALK__' not in z.read('archive/CS440_Prompter.html')

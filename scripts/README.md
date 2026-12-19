@@ -29,9 +29,13 @@ py -3.13 -m venv .venv
 - The **submission ZIP** has exactly the current PPTX and eight-page A4 PDF. A separate slide PDF, speaker notes file, field records, ZIP manifest and demo assets are excluded. This command does not submit anything.
 - Windows shortcuts at the root open [the slides](../open_defense.bat) or [the viewer](../start_web_demo.bat). Run `open_defense.bat pdf` to open the projection PDF.
 
+### Interactive viewer
+
+Run `python scripts/serve_web.py` to open Nailong Motion Lab. Use `python scripts/nailong.py` to bundle the ten motions into a single offline file. For a browser smoke test, install Playwright, set `CHROME_PATH` to a local Chromium binary and run `node tests/nailong.cjs`. The older VRoid viewer remains at `/vroid.html` on the local server for E12. The demo uses authored GLB clips and a mesh-height adjustment. The sliders do not rerun the Blender solver.
+
 ### Practice and media
 
-Run `python scripts/defense/viewers.py` to build the standalone 3D viewer and contact lab in `dist/`. The browser uses the checked-in JavaScript, models and motion data without network requests. The release also includes both edits of *Every Body Dances*. Run `python scripts/defense/side_step.py` with NumPy to synthesize the two soundtrack arrangements into `dist/music/`.
+Run `python scripts/defense/viewers.py` to build the standalone Nailong 3D viewer and contact lab in `dist/`. The browser uses the checked-in JavaScript, models and motion data without network requests. The release also includes both edits of *Every Body Dances*. Run `python scripts/defense/side_step.py` with NumPy to synthesize the two soundtrack arrangements into `dist/music/`.
 
 After extracting the defense bundle, open `CS440_Stage.html`. The 567-second schedule is in [presenter.json](../docs/presenter.json). Use `node tests/offline.cjs path/to/extracted/folder` with Playwright and Chromium to exercise the stage, archived prompter and synthetic ballots. Set `CHROME_PATH` for a local browser.
 

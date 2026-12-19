@@ -2,7 +2,7 @@
 
 ## Interactive review and films
 
-[Anime Motion Lab](https://github.com/Wilson960213/cs440-motion-retargeting/releases/download/cs440-final/Anime_Motion_Lab.html) · [Contact lab](https://github.com/Wilson960213/cs440-motion-retargeting/releases/download/cs440-final/CS440_Lab.html) · [Slide player](https://github.com/Wilson960213/cs440-motion-retargeting/releases/download/cs440-final/CS440_Stage.html). Download the HTML files before opening them. See [review instructions](../docs/README.md).
+[Nailong Motion Lab](https://github.com/Wilson960213/cs440-motion-retargeting/releases/download/cs440-nailong/Nailong_Motion_Lab.html) · [Contact lab](https://github.com/Wilson960213/cs440-motion-retargeting/releases/download/cs440-nailong/CS440_Lab.html) · [Slide player](https://github.com/Wilson960213/cs440-motion-retargeting/releases/download/cs440-nailong/CS440_Stage.html). Download the HTML files before opening them. See [review instructions](../docs/README.md).
 
 | Film | Use |
 |---|---|
