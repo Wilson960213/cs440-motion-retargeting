@@ -1,30 +1,35 @@
 @echo off
-cd /d "%~dp0"
+setlocal
+cd /d "%~dp0" || exit /b 1
+set "PY=%CD%\.venv\Scripts\python.exe"
+if exist "%PY%" goto check
+where py >nul 2>nul
+if errorlevel 1 goto plain
+py -3.13 -c "import sys" >nul 2>nul
+if errorlevel 1 goto plain
+py -3.13 -m venv .venv
+if errorlevel 1 goto fail
+goto check
 
-rem Keep ALL downloads / cache on D drive, never C drive.
-set "PIP_CACHE_DIR=%~dp0.pip-cache"
-set "TEMP=%~dp0.temp"
-set "TMP=%~dp0.temp"
-if not exist "%PIP_CACHE_DIR%" mkdir "%PIP_CACHE_DIR%"
-if not exist "%TEMP%" mkdir "%TEMP%"
+:plain
+python -c "import sys; sys.exit(sys.version_info[:2] != (3,13))"
+if errorlevel 1 goto missing
+python -m venv .venv
+if errorlevel 1 goto fail
 
-set "BASEPY=%USERPROFILE%\.workbuddy\binaries\python\versions\3.13.12\python.exe"
-
-echo === Creating venv on D drive ===
-"%BASEPY%" -m venv .venv
-if errorlevel 1 goto :err
-
-echo === Installing dependencies (cache on D drive) ===
-.venv\Scripts\python.exe -m pip install --cache-dir "%PIP_CACHE_DIR%" -r requirements.txt
-if errorlevel 1 goto :err
-
-echo.
-echo === Done. Verify: ===
-.venv\Scripts\python.exe -c "import bpy,numpy; print('bpy',bpy.app.version_string,'numpy',numpy.__version__)"
-pause
+:check
+"%PY%" -c "import sys; sys.exit(sys.version_info[:2] != (3,13))"
+if errorlevel 1 goto missing
+"%PY%" -m pip install -r requirements.txt
+if errorlevel 1 goto fail
+"%PY%" -c "import bpy,numpy,imageio_ffmpeg,pymupdf; print('bpy',bpy.app.version_string,'numpy',numpy.__version__)"
+if errorlevel 1 goto fail
+echo Ready. See scripts\README.md for commands.
 exit /b 0
 
-:err
-echo !!! install failed !!!
+:missing
+echo Python 3.13 is required for the Blender environment. Check your Python launcher and .venv.
+:fail
+echo Setup stopped. No global Python packages were installed.
 pause
 exit /b 1

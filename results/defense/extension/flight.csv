@@ -1,0 +1,13 @@
+rig,motion,proportion,method,frames,flight_frames,raw_flight_max_mm,raw_flight_mean_mm,retained_mean_mm,retention_pct,stance_frames,stance_abs_mean_mm,stance_abs_max_mm,wrist_rel_max_mm,wrist_rel_max_H
+Xbot,walk,standard,raw,24,2,7.562,7.328,7.328,100.0,22,1.134,7.562,0.0,0.0
+Xbot,walk,standard,travel,24,2,7.562,7.328,7.328,100.0,22,1.134,7.562,0.0001,0.0
+Xbot,walk,standard,ankle,24,2,7.562,7.328,0.0,0.0,22,0.0,0.0,0.0001,0.0
+Xbot,run,standard,raw,17,8,94.354,38.289,38.289,100.0,6,0.945,1.889,0.0,0.0
+Xbot,run,standard,travel,17,8,94.354,38.289,38.289,100.0,6,0.945,1.889,0.0001,0.0
+Xbot,run,standard,ankle,17,8,94.354,38.289,-0.0,-0.0,6,0.0,0.0,0.0002,0.0
+Soldier,walk,standard,raw,25,0,3.012,,,,23,2.031,4.529,0.0,0.0
+Soldier,walk,standard,travel,25,0,3.012,,,,23,2.031,4.529,0.0001,0.0
+Soldier,walk,standard,ankle,25,0,3.012,,,,23,0.0,0.0,0.0001,0.0
+Soldier,run,standard,raw,17,6,64.926,38.973,38.973,100.0,5,2.09,3.102,0.0,0.0
+Soldier,run,standard,travel,17,6,64.926,38.973,38.973,100.0,5,2.09,3.102,0.0001,0.0
+Soldier,run,standard,ankle,17,6,64.926,38.973,-0.0,-0.0,5,0.0,0.0,0.0001,0.0

@@ -6,7 +6,8 @@ actual pose matrices and the deformed skin instead of a synthetic skeleton:
 
 m1 penetration      limb chains vs the torso capsule (chain of spine segments),
                     plus a real-mesh ground penetration term (mesh below z=0)
-m2 foot sliding     horizontal ankle drift during stance, from the pose tracks
+m2 foot sliding     summed horizontal ankle displacement over consecutive stance pairs,
+                    divided by character height, from the pose tracks
 m3 grounding        |lowest foot vertex - ground|, from the deformed mesh
 m4 motion fidelity  deviation from the naive retarget (rotation angle + end-effector
                     displacement), so a method cannot win by discarding the clip

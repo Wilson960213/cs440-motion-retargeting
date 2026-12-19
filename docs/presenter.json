@@ -1,0 +1,479 @@
+[
+  {
+    "who": "Wang Ruifan",
+    "range": "0:00–0:20",
+    "dur": 20,
+    "offset": 0,
+    "tip": "开场先指舞者的鞋，再看脚踝。提问后停一拍。",
+    "lines": [
+      [
+        0,
+        "We’re Group 23. I’m Wang Ruifan, and my teammate is Luo Weicheng."
+      ],
+      [
+        6,
+        "Watch the dancer’s shoe as she turns. If the ankle stays still, can the sole still slide?"
+      ],
+      [
+        15,
+        "We transferred the same dance to three avatars to explore that question."
+      ]
+    ],
+    "video": null,
+    "publicTitle": "One motion,\ndifferent bodies",
+    "cues": [
+      "Wang Ruifan      0:00–0:20      20 s",
+      "开场先指舞者的鞋，再看脚踝。提问后停一拍。",
+      "0:00    We’re Group 23. I’m Wang Ruifan, and my teammate is Luo Weicheng.",
+      "0:06    Watch the dancer’s shoe as she turns. If the ankle stays still, can the sole still slide?",
+      "0:15    We transferred the same dance to three avatars to explore that question."
+    ],
+    "src": [
+      "Group 23. Original VRoid AvatarSample B by pixiv. Mixamo Salsa Dancing, frames 37–55. Blender rendering with scripts/defense/shoe_visibility.py."
+    ]
+  },
+  {
+    "who": "Wang Ruifan",
+    "range": "0:20–1:20",
+    "dur": 60,
+    "offset": 20,
+    "tip": "第 5 秒播放第 2 页短片，边播边讲。短片结束后回到三人对照。",
+    "lines": [
+      [
+        0,
+        "Let’s start with the same salsa step on three different bodies."
+      ],
+      [
+        5,
+        "Follow the skeleton on the left. Now watch all three dancers change direction together."
+      ],
+      [
+        13,
+        "On this shorter character, the ring marks where the foot landed. Watch the dot slide away."
+      ],
+      [
+        20,
+        "Moving the arm out of the belly helps, but correcting the pose can lift the foot."
+      ],
+      [
+        27,
+        "Back to our three dancers. We map twenty-two joint rotations from a Mixamo clip and scale hip travel to match each avatar’s leg length."
+      ],
+      [
+        41,
+        "Each model keeps its own skeleton, clothing and skin weights. We tested fifteen motions on each avatar, covering 3,807 frames in total."
+      ],
+      [
+        54,
+        "To isolate the effect of leg length, we changed just one rig."
+      ]
+    ],
+    "video": {
+      "start": 5,
+      "stop": 27,
+      "name": "Slide_02_Transfer.mp4"
+    },
+    "publicTitle": "One dance drives three VRoid avatars",
+    "cues": [
+      "Wang Ruifan      0:20–1:20      60 s",
+      "第 5 秒播放第 2 页短片，边播边讲。短片结束后回到三人对照。",
+      "0:25–0:47   Slide_02_Transfer.mp4   22 s",
+      "0:20    Let’s start with the same salsa step on three different bodies.",
+      "0:25    Follow the skeleton on the left. Now watch all three dancers change direction together.",
+      "0:33    On this shorter character, the ring marks where the foot landed. Watch the dot slide away.",
+      "0:40    Moving the arm out of the belly helps, but correcting the pose can lift the foot.",
+      "0:47    Back to our three dancers. We map twenty-two joint rotations from a Mixamo clip and scale hip travel to match each avatar’s leg length.",
+      "1:01    Each model keeps its own skeleton, clothing and skin weights. We tested fifteen motions on each avatar, covering 3,807 frames in total.",
+      "1:14    To isolate the effect of leg length, we changed just one rig."
+    ],
+    "src": [
+      "results/defense/checks/avatars.csv and scripts/defense/loops.py. Original pixiv VRoid samples A, B and C.",
+      "Nailong by 78HongMi. Walk and run comparisons from demo/assets/data/nailong_metrics.csv, main 1b88070."
+    ]
+  },
+  {
+    "who": "Wang Ruifan",
+    "range": "1:20–2:05",
+    "dur": 45,
+    "offset": 80,
+    "tip": "先指橙色人物脚下的空隙，再指蓝色。两个高度值来自五段动作的平均。",
+    "lines": [
+      [
+        0,
+        "Look at the orange runner and the space between the feet and the floor. We shortened the legs but kept the same animation and skin weights."
+      ],
+      [
+        14,
+        "Across five clips, the short legs leave a gap of about forty-four centimetres on average. Longer legs reverse the error. The feet sink about forty-seven centimetres below the floor."
+      ],
+      [
+        31,
+        "The blue runner shows the height correction. That takes care of vertical position. What keeps a planted foot from sliding backwards?"
+      ]
+    ],
+    "video": null,
+    "publicTitle": "Leg length changes where the feet land",
+    "cues": [
+      "Wang Ruifan      1:20–2:05      45 s",
+      "先指橙色人物脚下的空隙，再指蓝色。两个高度值来自五段动作的平均。",
+      "1:20    Look at the orange runner and the space between the feet and the floor. We shortened the legs but kept the same animation and skin weights.",
+      "1:34    Across five clips, the short legs leave a gap of about forty-four centimetres on average. Longer legs reverse the error. The feet sink about forty-seven centimetres below the floor.",
+      "1:51    The blue runner shows the height correction. That takes care of vertical position. What keeps a planted foot from sliding backwards?"
+    ],
+    "src": [
+      "config/proportions.json and results/csv/real_e1.csv. The long-leg rig tests the opposite error. These variants share one mesh."
+    ]
+  },
+  {
+    "who": "Wang Ruifan",
+    "range": "2:05–3:00",
+    "dur": 55,
+    "offset": 125,
+    "tip": "按支撑、髋部前进、锁踝的顺序指图。最后区分垂直误差和水平滑动。",
+    "lines": [
+      [
+        0,
+        "First, we map the rotations and scale the bones. Scaling a parent bone can also change how far the shin reaches as the knee bends."
+      ],
+      [
+        13,
+        "We look for a foot that stays low and changes little in height. That gives us a likely support interval."
+      ],
+      [
+        24,
+        "For motion recorded in place, we estimate forward travel from the median backward movement of the supporting foot."
+      ],
+      [
+        35,
+        "Then inverse kinematics rotates the thigh and shin to bring the ankle towards its target. We shift the body vertically until the lowest foot vertex meets the floor."
+      ],
+      [
+        49,
+        "That last step controls height. We still need to measure sliding."
+      ]
+    ],
+    "video": null,
+    "publicTitle": "How we place the foot",
+    "cues": [
+      "Wang Ruifan      2:05–3:00      55 s",
+      "按支撑、髋部前进、锁踝的顺序指图。最后区分垂直误差和水平滑动。",
+      "2:05    First, we map the rotations and scale the bones. Scaling a parent bone can also change how far the shin reaches as the knee bends.",
+      "2:18    We look for a foot that stays low and changes little in height. That gives us a likely support interval.",
+      "2:29    For motion recorded in place, we estimate forward travel from the median backward movement of the supporting foot.",
+      "2:40    Then inverse kinematics rotates the thigh and shin to bring the ankle towards its target. We shift the body vertically until the lowest foot vertex meets the floor.",
+      "2:54    That last step controls height. We still need to measure sliding."
+    ],
+    "src": [
+      "Report sections 3 and 5.2. scripts/defense/motion_plates.py. Two-bone CCD uses up to 20 iterations."
+    ]
+  },
+  {
+    "who": "Wang Ruifan",
+    "range": "3:00–3:50",
+    "dur": 50,
+    "offset": 180,
+    "tip": "区分 142 次运行和 94 种配置。H 表示身高。最后一句交给 Luo。",
+    "lines": [
+      [
+        0,
+        "We ran 142 tests across 94 distinct configurations. The four experiments vary body proportions, correction stages, lock strength and support thresholds."
+      ],
+      [
+        13,
+        "To measure ankle travel, we need the same foot to support the body in two consecutive frames. We add its horizontal movement across those pairs and divide by the character’s height."
+      ],
+      [
+        29,
+        "Only 121 runs had a valid score. Without a pair, the score is undefined. A missing score does not mean zero sliding."
+      ],
+      [
+        41,
+        "The corrected ankle barely moves on standard Xbot. Luo will show why the shoe can still slide."
+      ]
+    ],
+    "video": null,
+    "publicTitle": "What did the 142 runs test?",
+    "cues": [
+      "Wang Ruifan      3:00–3:50      50 s",
+      "区分 142 次运行和 94 种配置。H 表示身高。最后一句交给 Luo。",
+      "3:00    We ran 142 tests across 94 distinct configurations. The four experiments vary body proportions, correction stages, lock strength and support thresholds.",
+      "3:13    To measure ankle travel, we need the same foot to support the body in two consecutive frames. We add its horizontal movement across those pairs and divide by the character’s height.",
+      "3:29    Only 121 runs had a valid score. Without a pair, the score is undefined. A missing score does not mean zero sliding.",
+      "3:41    The corrected ankle barely moves on standard Xbot. Luo will show why the shoe can still slide."
+    ],
+    "src": [
+      "results/csv/real_e1.csv through real_e4.csv. review/evidence/e1_coverage.csv and e4_frozen.csv.",
+      "For Q&A. On the same 22 pairs, L4 drift was 0.04, 19.35 and 32.45 mm for standard, short and long legs. Two pairs belong to all masks. On eight pairs, strict, default and loose gates give 11.074, 0.032 and 6.058 mm. Peak reach was 1.0722."
+    ]
+  },
+  {
+    "who": "Luo Weicheng",
+    "range": "3:50–4:35",
+    "dur": 45,
+    "offset": 230,
+    "tip": "Luo 接讲。同一只左脚，第 7 到 8 帧。先指蓝色，再指绿色。",
+    "lines": [
+      [
+        0,
+        "Imagine turning a shoe around the ankle. The heel and toe sweep through an arc, even if the centre of rotation hardly moves."
+      ],
+      [
+        12,
+        "Look at the blue foot from frame seven to eight. The ankle moves just 0.07 millimetres. The sole slides more than fourteen."
+      ],
+      [
+        24,
+        "In green, the rolling anchor allows the ankle to move about twelve millimetres as the foot rotates. That compensation cuts sole drift to 1.44 millimetres."
+      ],
+      [
+        39,
+        "That’s one pair of frames. Does the pattern hold across walks?"
+      ]
+    ],
+    "video": null,
+    "publicTitle": "A fixed ankle can hide a sliding sole",
+    "cues": [
+      "Luo Weicheng      3:50–4:35      45 s",
+      "Luo 接讲。同一只左脚，第 7 到 8 帧。先指蓝色，再指绿色。",
+      "3:50    Imagine turning a shoe around the ankle. The heel and toe sweep through an arc, even if the centre of rotation hardly moves.",
+      "4:02    Look at the blue foot from frame seven to eight. The ankle moves just 0.07 millimetres. The sole slides more than fourteen.",
+      "4:14    In green, the rolling anchor allows the ankle to move about twelve millimetres as the foot rotates. That compensation cuts sole drift to 1.44 millimetres.",
+      "4:29    That’s one pair of frames. Does the pattern hold across walks?"
+    ],
+    "src": [
+      "results/defense/pairs.csv. Even vertex IDs estimate the shift. Odd IDs score drift. IDs can share positions."
+    ]
+  },
+  {
+    "who": "Luo Weicheng",
+    "range": "4:35–5:42",
+    "dur": 67,
+    "offset": 275,
+    "tip": "第 15 秒播放第 7 页短片。看蓝、绿两侧的鞋底读数。播完回到表格第二行。",
+    "lines": [
+      [
+        0,
+        "We tested two rigs with three sets of proportions each. In the highlighted row, the detector found eight consecutive support pairs for short-legged Xbot. Watch the left foot."
+      ],
+      [
+        15,
+        "Compare the blue and green shoes."
+      ],
+      [
+        19,
+        "With the ankle fixed, the sole slides fourteen millimetres here. The rolling anchor cuts that to about one and a half."
+      ],
+      [
+        30,
+        "Across six walks, the improvement depends on which frames we count."
+      ],
+      [
+        37,
+        "Back in the table, the highlighted row averages all eight pairs. Sole drift falls from 7.65 to 1.10 millimetres. We see a reduction in every row."
+      ],
+      [
+        51,
+        "Giving each walk equal weight, the mean falls from 7.87 to 1.21 millimetres. The target detector chose those frames. What happens if we change that choice?"
+      ]
+    ],
+    "video": {
+      "start": 15,
+      "stop": 37,
+      "name": "Slide_07_Sole.mp4"
+    },
+    "publicTitle": "The rolling anchor reduces drift in six walks",
+    "cues": [
+      "Luo Weicheng      4:35–5:42      67 s",
+      "第 15 秒播放第 7 页短片。看蓝、绿两侧的鞋底读数。播完回到表格第二行。",
+      "4:50–5:12   Slide_07_Sole.mp4   22 s",
+      "4:35    We tested two rigs with three sets of proportions each. In the highlighted row, the detector found eight consecutive support pairs for short-legged Xbot. Watch the left foot.",
+      "4:50    Compare the blue and green shoes.",
+      "4:54    With the ankle fixed, the sole slides fourteen millimetres here. The rolling anchor cuts that to about one and a half.",
+      "5:05    Across six walks, the improvement depends on which frames we count.",
+      "5:12    Back in the table, the highlighted row averages all eight pairs. Sole drift falls from 7.65 to 1.10 millimetres. We see a reduction in every row.",
+      "5:26    Giving each walk equal weight, the mean falls from 7.87 to 1.21 millimetres. The target detector chose those frames. What happens if we change that choice?"
+    ],
+    "src": [
+      "Report Table 4 and results/defense/surface.csv. Film from results/defense/contact.mp4.",
+      "Slide 7 excerpt. Xbot frames 7 and 8 from results/defense/pairs.csv. The 84.6% reduction uses 80 target support pairs.",
+      "We used separate vertex IDs to fit and score the sole. Some vertices share a position."
+    ]
+  },
+  {
+    "who": "Luo Weicheng",
+    "range": "5:42–6:37",
+    "dur": 55,
+    "offset": 342,
+    "tip": "强调姿势完全相同，只换评分帧。先指 80 对，再指 165 对。",
+    "lines": [
+      [
+        0,
+        "We kept every pose exactly the same. Then we used the standard rig to decide when the foot was supporting the body."
+      ],
+      [
+        12,
+        "We count a pair if the heel or forefoot stays within twenty millimetres of the floor in both frames. That gives us 165 pairs instead of 80."
+      ],
+      [
+        26,
+        "The measured reduction in drift falls from 84.6 percent to 5.8 percent. Changing the threshold again changes the score."
+      ],
+      [
+        38,
+        "The wider window includes moments near the edge of contact. Some may belong to swing. Both rules infer contact from geometry, so we still need independent labels."
+      ]
+    ],
+    "video": null,
+    "publicTitle": "Contact timing changes the measured gain",
+    "cues": [
+      "Luo Weicheng      5:42–6:37      55 s",
+      "强调姿势完全相同，只换评分帧。先指 80 对，再指 165 对。",
+      "5:42    We kept every pose exactly the same. Then we used the standard rig to decide when the foot was supporting the body.",
+      "5:54    We count a pair if the heel or forefoot stays within twenty millimetres of the floor in both frames. That gives us 165 pairs instead of 80.",
+      "6:08    The measured reduction in drift falls from 84.6 percent to 5.8 percent. Changing the threshold again changes the score.",
+      "6:20    The wider window includes moments near the edge of contact. Some may belong to swing. Both rules infer contact from geometry, so we still need independent labels."
+    ],
+    "src": [
+      "Report Table 6. results/defense/extension/rescore.csv and results/defense/surface.csv. The 165 pairs include three proportions of 55 source pairs."
+    ]
+  },
+  {
+    "who": "Luo Weicheng",
+    "range": "6:37–7:22",
+    "dur": 45,
+    "offset": 397,
+    "tip": "蓝色强制接地，绿色保留腾空。94% 指保留的高度。",
+    "lines": [
+      [
+        0,
+        "If we put the shoe on the floor in every frame, the height error looks excellent. But the blue runner loses the flight phase."
+      ],
+      [
+        12,
+        "For the green runner we preserve sustained clearance from the source and suppress isolated peaks. On the selected running frames, Xbot and Soldier each retain about ninety-four percent of the source height."
+      ],
+      [
+        30,
+        "We also smoothed the release during walking. The knee angle changes less abruptly, but the hands and feet move a little farther from their original positions."
+      ]
+    ],
+    "video": null,
+    "publicTitle": "The solver can erase a runner’s flight",
+    "cues": [
+      "Luo Weicheng      6:37–7:22      45 s",
+      "蓝色强制接地，绿色保留腾空。94% 指保留的高度。",
+      "6:37    If we put the shoe on the floor in every frame, the height error looks excellent. But the blue runner loses the flight phase.",
+      "6:49    For the green runner we preserve sustained clearance from the source and suppress isolated peaks. On the selected running frames, Xbot and Soldier each retain about ninety-four percent of the source height.",
+      "7:07    We also smoothed the release during walking. The knee angle changes less abruptly, but the hands and feet move a little farther from their original positions."
+    ],
+    "src": [
+      "Report Tables 5 and 8. results/defense/checks/flight_transfer.csv and extension/release.csv. Source height determines both the target and the score.",
+      "Source clearance in frame 5 was 94.35 mm. The fit reduced knee-angle second differences in five of six walks."
+    ]
+  },
+  {
+    "who": "Luo Weicheng",
+    "range": "7:22–8:07",
+    "dur": 45,
+    "offset": 442,
+    "tip": "先读 40 mm 限制下的 74 帧，再读 125 mm 那行。开发集与留出集分开讲。",
+    "lines": [
+      [
+        0,
+        "We checked whether selected triangles on the hand or forearm intersect the torso. With a forty-millimetre wrist limit, the mesh search leaves seventy-four flagged frames out of 249."
+      ],
+      [
+        15,
+        "Increasing the limit clears every selected hit in the development set. But one wrist moves more than ten centimetres. That could break an intentional touch."
+      ],
+      [
+        30,
+        "On two held-out motions, three of 183 frames still have intersections. All three occur during the sprint. We still need to protect intentional contact."
+      ]
+    ],
+    "video": null,
+    "publicTitle": "More arm clearance costs wrist motion",
+    "cues": [
+      "Luo Weicheng      7:22–8:07      45 s",
+      "先读 40 mm 限制下的 74 帧，再读 125 mm 那行。开发集与留出集分开讲。",
+      "7:22    We checked whether selected triangles on the hand or forearm intersect the torso. With a forty-millimetre wrist limit, the mesh search leaves seventy-four flagged frames out of 249.",
+      "7:37    Increasing the limit clears every selected hit in the development set. But one wrist moves more than ten centimetres. That could break an intentional touch.",
+      "7:52    On two held-out motions, three of 183 frames still have intersections. All three occur during the sprint. We still need to protect intentional contact."
+    ],
+    "src": [
+      "review/evidence/surface_check.csv and results/defense/checks/mesh_guard.csv and holdout.csv. A larger correction may erase intentional contact."
+    ]
+  },
+  {
+    "who": "Luo Weicheng",
+    "range": "8:07–8:52",
+    "dur": 45,
+    "offset": 487,
+    "tip": "对照鞋面与影子。51.43 mm 是 A 的整段均值。左右腿相交是另一项检查。",
+    "lines": [
+      [
+        0,
+        "Look at the dancer’s shoes again. On the left, a transparent part of the clothing extends below the visible sole. The solver chose that lower point."
+      ],
+      [
+        14,
+        "When we fit visible shoe vertices instead, the mean gap falls from 51.43 millimetres to under a tenth of a millimetre. That’s what the height constraint directly enforces."
+      ],
+      [
+        29,
+        "Lowering the whole body cannot separate the legs. Across 121 frames per avatar, we found shoe or shin intersections in thirty frames for A, thirty-eight for B and twenty-nine for C."
+      ]
+    ],
+    "video": null,
+    "publicTitle": "The solver grounded the wrong surface",
+    "cues": [
+      "Luo Weicheng      8:07–8:52      45 s",
+      "对照鞋面与影子。51.43 mm 是 A 的整段均值。左右腿相交是另一项检查。",
+      "8:07    Look at the dancer’s shoes again. On the left, a transparent part of the clothing extends below the visible sole. The solver chose that lower point.",
+      "8:21    When we fit visible shoe vertices instead, the mean gap falls from 51.43 millimetres to under a tenth of a millimetre. That’s what the height constraint directly enforces.",
+      "8:36    Lowering the whole body cannot separate the legs. Across 121 frames per avatar, we found shoe or shin intersections in thirty frames for A, thirty-eight for B and twenty-nine for C."
+    ],
+    "src": [
+      "results/defense/checks/avatars.csv and shoe_A.csv, shoe_B.csv and shoe_C.csv. At frame 92 the gap fell from 55.19 mm to zero by construction."
+    ]
+  },
+  {
+    "who": "Luo Weicheng",
+    "range": "8:52–9:27",
+    "dur": 35,
+    "offset": 532,
+    "tip": "先说 71 对和 94 对的差异，再指分工。说完留在本页，邀请提问。",
+    "lines": [
+      [
+        0,
+        "On the 71 pairs both detectors select, the sole slides less. On the extra 94 pairs selected by source timing, drift increases slightly."
+      ],
+      [
+        12,
+        "That’s why we report which frames count. Next, we’d ask independent observers to label contact."
+      ],
+      [
+        20,
+        "Wang prepared the assets and mapped the skeletons. I handled foot locking, grounding and evaluation. We ran the experiments and wrote the report and slides together."
+      ],
+      [
+        32,
+        "Thank you. We welcome your questions."
+      ]
+    ],
+    "video": null,
+    "publicTitle": "Which frames should count as contact?",
+    "cues": [
+      "Luo Weicheng      8:52–9:27      35 s",
+      "先说 71 对和 94 对的差异，再指分工。说完留在本页，邀请提问。",
+      "8:52    On the 71 pairs both detectors select, the sole slides less. On the extra 94 pairs selected by source timing, drift increases slightly.",
+      "9:04    That’s why we report which frames count. Next, we’d ask independent observers to label contact.",
+      "9:12    Wang prepared the assets and mapped the skeletons. I handled foot locking, grounding and evaluation. We ran the experiments and wrote the report and slides together.",
+      "9:24    Thank you. We welcome your questions."
+    ],
+    "src": [
+      "review/evidence/overlap.csv. Report Table 6 and section 7. Each value averages six walk means.",
+      "Group 23 project proposal, section 6, Timeline and Division of Labour. docs/cs440_project_proposal.md."
+    ]
+  }
+]

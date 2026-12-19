@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CS440 · Contact windows</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#081420;color:#eff6ff;font:clamp(15px,1.43vw,26px)/1.38 Arial,"Microsoft YaHei",sans-serif}
+main{width:min(92vw,1650px);margin:0 auto;padding:2.5vh 0}header,nav,section,footer,.legend,.row,.split{display:flex;align-items:center}
+header,section,.row,footer{justify-content:space-between}header{color:#4fdfc9;font-size:.87em;letter-spacing:.09em;font-weight:bold}nav{gap:.3em;letter-spacing:0;color:#acc2d8;font-weight:400}
+button{font:inherit;cursor:pointer;color:inherit;padding:.35em .78em;background:#132536;border:1px solid #355067;border-radius:.43em}
+button:hover{color:white;border-color:#8caaca}button[aria-pressed=true]{color:#082332;background:#7ee1d2;border-color:#7ee1d2;font-weight:700}
+button:focus-visible{outline:2px solid #ffc78a;outline-offset:2px}
+#lang{margin-left:.7em;color:#fff}h1{font-size:2.32em;line-height:1.1;letter-spacing:-.03em;margin:.47em 0 .26em}
+p{margin:.3em 0;color:#bbd0df}section{margin:1.18em 0 .58em;color:#d6e6f3;font-size:1.09em}
+section strong{font-size:1.16em}section b{color:#7ee1d2}.split{gap:.25em;font-size:.93em}
+.split div{white-space:nowrap;font-weight:700;padding:.68em 1em;border-radius:5px;border-left:.29em solid}
+#share{color:#81f1dc;background:#103737}#extra{color:#ffc288;background:#3e2e28}
+.legend{gap:1.4em;margin:1.2em 0 .3em;font-size:.86em;color:#c6d9e8}.legend span:last-child{margin-left:auto}
+i{display:inline-block;width:.71em;height:.71em;margin-right:.4em;border-radius:2px}
+.row{display:grid;grid-template-columns:25% 1fr 19%;gap:1.5em;padding:1em 0;border-top:1px solid #344859}
+.row small{color:#aabed1;display:block;margin-top:.3em;font-size:.84em}.stat{text-align:right;font-variant-numeric:tabular-nums}
+.stat strong{font-size:1.75em;line-height:1.05}.pos{color:#ffc288}.neg{color:#74ecd5}
+.bar{display:flex;align-items:center;gap:.54em;font-weight:600;font-variant-numeric:tabular-nums;font-size:1.03em}
+.bar+.bar{margin-top:.25em}.bar i{margin:0;height:.61em;flex:none;min-width:2px}
+.fixed{background:#74cfff}.roll{background:#63e3c3}
+footer{border-top:1px solid #344859;padding-top:.9em;font-size:.83em;align-items:start;gap:2em;color:#aac2d6}
+footer span:first-child{max-width:72%}footer span:last-child{white-space:nowrap;color:#7c99b3}
+@media(max-width:800px){header,section,footer{display:block}nav{margin-top:.8em;flex-wrap:wrap}section strong{display:block}h1{font-size:1.8em}
+.split div{font-size:.89em;white-space:normal;padding:.5em}.legend{flex-wrap:wrap;gap:.5em}.legend span:last-child{margin:0}.row{grid-template-columns:1fr 7em;gap:.5em}.bars{grid-column:1/-1;grid-row:2}.stat strong{font-size:1.32em}footer span{display:block;margin-bottom:.7em}footer span:first-child{max-width:100%}}
+</style></head>
+<body><main>
+<header>CS440 &nbsp; / &nbsp; E5 × E7 &nbsp; / &nbsp; Q&amp;A<nav><span id="threshold"></span><button data-band="10">10 mm</button><button data-band="20">20 mm</button><button data-band="30">30 mm</button><button id="lang">中文</button></nav></header>
+<h1 id="title"></h1><p id="sub"></p>
+<section id="headline"></section>
+<div class="split"><div id="share"></div><div id="extra"></div></div>
+<div class="legend"><span><i class="fixed"></i><span id="l1"></span></span><span><i class="roll"></i><span id="l2"></span></span><span id="unit"></span></div>
+<div id="rows" aria-live="polite"></div>
+<footer><span id="note"></span><span id="version">Group 23 &nbsp; / &nbsp; ef4a181 &nbsp; / &nbsp; 24 fps</span></footer>
+</main>
+<script>
+const d={"10": {"both": [70, 5.193604691392166, 0.8592678804767558, -83.45526986486094, 6], "source_only": [80, 22.484071287769957, 25.043643706333274, 11.38393659139294, 3], "target": [80, 7.870463441848692, 1.2082328881040902, -84.64851660856849, 6], "source": [150, 15.602449925811914, 14.150653254756119, -9.304927610464663, 6]}, "20": {"both": [71, 5.50259894254785, 0.8666814957379868, -84.24959723965108, 6], "source_only": [94, 39.46714185222888, 40.99807929752916, 3.879017768837545, 3], "target": [80, 7.870463441848692, 1.2082328881040902, -84.64851660856849, 6], "source": [165, 24.410583560104598, 23.00599740816477, -5.7540048089444795, 6]}, "30": {"both": [74, 7.259839601137212, 1.193131226103243, -83.56532249119739, 6], "source_only": [115, 63.57248656501147, 64.87136878907106, 2.0431515176479786, 2], "target": [80, 7.870463441848692, 1.2082328881040902, -84.64851660856849, 6], "source": [189, 39.461344302581075, 38.146878749071874, -3.3310207159445993, 6]}};
+const $=s=>document.getElementById(s);
+let band=20,zh=false;
+function show(){
+ const say=(en,cn)=>zh?cn:en;
+ const x=d[band], a=x.both, b=x.source_only, n=x.source[0],e=x.target[0]-a[0];
+ document.documentElement.lang=zh?'zh-CN':'en';
+ $('lang').textContent=zh?'English':'中文';
+ document.querySelectorAll('[data-band]').forEach(btn=>btn.setAttribute('aria-pressed',Number(btn.dataset.band)===band));
+ $('threshold').textContent=say('Source height band','标准角色触地阈值');
+ $('title').textContent=say('Where does the rolling anchor help?','滚动锚点在哪些帧上有效？');
+ $('sub').textContent=say('We kept the poses fixed and changed which consecutive frames counted as foot contact.','保持两种算法生成的姿势不变，只改变哪些相邻帧被计为足部接触。');
+ $('headline').innerHTML=say('<strong>Source timing · '+n+' pairs</strong><span>Mean sole drift &nbsp; '+x.source[1].toFixed(2)+' → '+x.source[2].toFixed(2)+' mm &nbsp; <b>−'+(-x.source[3]).toFixed(1)+'%</b></span>','<strong>标准角色窗口共 '+n+' 对</strong><span>鞋底平均位移 &nbsp; '+x.source[1].toFixed(2)+' → '+x.source[2].toFixed(2)+' mm &nbsp; <b>−'+(-x.source[3]).toFixed(1)+'%</b></span>');
+ $('share').style.width=(a[0]/n*100)+'%';$('extra').style.flex=1;
+ $('share').textContent=say(a[0]+' also selected by the ankle detector',a[0]+' 对也被目标踝规则选中');
+ $('extra').textContent=say(b[0]+' selected only by source timing',b[0]+' 对仅由标准角色窗口选中');
+ $('l1').textContent=say('Fixed ankle','固定踝');$('l2').textContent=say('Rolling anchor','滚动锚点');$('unit').textContent=say('Sole drift in mm per frame pair  ·  lower is better','每个帧对的鞋底位移（mm），越低越好');
+ let max=Math.ceil(Math.max(...[a[1],a[2],b[1],b[2]])/5)*5;
+ $('rows').innerHTML=[a,b].map((r,i)=>{
+ let bars=[1,2].map(j=>'<div class="bar"><i class="'+(j===1?'fixed':'roll')+'" style="width:'+(r[j]/max*82)+'%"></i>'+r[j].toFixed(2)+'</div>').join('');
+ let label=i?say('Source timing only','仅标准角色窗口'):say('Both rules agree','两套规则均选中');
+ let txt=say(r[4]+' of 6 cases improved',r[4]+' / 6 组改善');
+ return '<div class="row"><div><strong>'+label+'</strong><small>'+say(r[0]+' frame pairs',r[0]+' 个帧对')+'</small></div><div class="bars">'+bars+'</div><div class="stat"><strong class="'+(r[3]>0?'pos':'neg')+'">'+(r[3]>0?'+':'−')+Math.abs(r[3]).toFixed(1)+'%</strong><small>'+txt+'</small></div></div>'
+ }).join('');
+ $('note').textContent=say('The original ankle score used 80 pairs, including '+e+' outside this source window. Each row weights the six rig and proportion combinations equally. Counts include repeated source timings across proportions. Neither rule gives ground truth.','原目标踝规则共选中 80 对，其中 '+e+' 对在本次标准角色窗口之外。每行先分组求均值，再对两个骨架与三种比例的六组结果等权平均。标准角色时序在三种比例间复用。两套规则都缺少独立触地标注。');
+}
+document.querySelectorAll('[data-band]').forEach(btn=>btn.onclick=()=>{band=Number(btn.dataset.band);show()});
+$('lang').onclick=()=>{zh=!zh;show()};show();
+</script></body></html>

@@ -2,7 +2,7 @@
 E1-E4 on the real rigged assets (proposal section 4).
 
 E1 main comparison   5 Mixamo-standard clips x 3 proportions x 3 methods = 45 cells
-E2 ablation          same grid x 4 cumulative levels = 60 cells
+E2 ablation          same grid x 5 cumulative levels = 75 cells
 E3 lock-strength     phase strength sweep on walk/run x chibi = 10 cells
 E4 threshold sweep   stance velocity x height thresholds on walk x chibi = 12 cells
 
@@ -47,6 +47,7 @@ REAL = PARAMS["real"]
 
 def cell_params(lock_strength: float | None = None, stance: dict | None = None) -> dict:
     return {
+        "legacy_scale": True,  # frozen Xbot reference only; see E5 for safe scaling
         "stance": stance or REAL["stance"],
         "foot_lock": {"strength": lock_strength if lock_strength is not None
                       else PARAMS["foot_lock"]["strength"]},

@@ -3,14 +3,14 @@ Compose the annotation layer for the real-model retarget demo.
 
 Blender renders stay clean (no 3D text, no bind-pose hacks); everything the viewer
 needs to read is drawn here with exact pixel geometry taken from
-results/blender_real/metrics.json -> "annot" (computed by world_to_camera_view, so the
+results/blender_real/<rig>/metrics.json -> "annot" (computed by world_to_camera_view, so the
 z=0 tape row and the float arrow are physically accurate, not eyeballed).
 
 Outputs:
-  results/blender_real/seq_annot/*.png        annotated sequence
-  results/blender_real/real_demo.mp4          30 fps H.264
-  results/blender_real/compare_sheet.png      2x2 key frames
-  results/blender_real/foot_contact.png       foot close-up: naive vs planted
+  results/blender_real/<rig>/seq_annot/*.png        annotated sequence
+  results/blender_real/<rig>/real_demo.mp4          30 fps H.264
+  results/blender_real/<rig>/compare_sheet.png      2x2 key frames
+  results/blender_real/<rig>/foot_contact.png       foot close-up: naive vs planted
 
 Run: .venv\Scripts\python.exe scripts\compose_real_demo.py
 """

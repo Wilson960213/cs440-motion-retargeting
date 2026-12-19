@@ -9,6 +9,10 @@ Env:  CHROME=/path/to/chrome   (optional; common macOS/Linux/Windows paths are t
 """
 import os
 import shutil
+from pathlib import Path
+import tempfile
+from e5_report import update
+from extension_report import update_extension
 import subprocess
 import sys
 
@@ -31,20 +35,23 @@ chrome = next((p for p in CANDIDATES if p and os.path.exists(p)), None)
 if not chrome:
     sys.exit("Chrome/Chromium not found; set CHROME=/path/to/chrome")
 
+update(Path(HTML))
+update_extension(Path(HTML))
 cmd = [
     chrome,
     "--headless=new",
     "--disable-gpu",
-    "--no-sandbox",
     "--no-pdf-header-footer",
     f"--print-to-pdf={PDF}",
-    "file://" + HTML.replace(" ", "%20"),
+    Path(HTML).as_uri(),
 ]
-subprocess.run(cmd, check=True)
+with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as profile:
+    cmd.insert(1, f"--user-data-dir={profile}")
+    subprocess.run(cmd, check=True, timeout=90)
 print("wrote", PDF, os.path.getsize(PDF), "bytes")
 try:
-    import fitz
-    d = fitz.open(PDF)
+    import pymupdf
+    d = pymupdf.open(PDF)
     print("pages:", d.page_count)
 except Exception:
     pass

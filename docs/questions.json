@@ -1,0 +1,62 @@
+[
+  [
+    "Can a locked ankle still slide?",
+    "脚踝锁住了，鞋底为什么还会滑？",
+    "14.09 mm",
+    "Sole drift with a fixed ankle",
+    "On frames 7 and 8 of the short-leg Xbot walk, the ankle moved 0.07 mm. The sole still rotated around it.",
+    "Moving the ankle 12.28 mm in the opposite direction cut sole drift to 1.44 mm for this pair.",
+    "踝点和鞋底点相距一段距离，脚绕踝旋转时鞋底仍会位移。短腿 Xbot 左脚第 7 到 8 帧，固定踝移动 0.07 mm，鞋底滑移 14.09 mm。允许踝移动 12.28 mm 后，鞋底滑移为 1.44 mm。",
+    "results/defense/pairs.csv, Xbot walk, chibi, Left, frame_index 7."
+  ],
+  [
+    "Why does the gain fall to 5.8%?",
+    "为什么换个窗口，84.6% 就降到 5.8%？",
+    "80 vs 165",
+    "Scored pairs across six walks",
+    "Target timing selects 80 pairs. At 20 mm, source timing selects 165. We kept the poses fixed and weighted the six walks equally.",
+    "Drift fell from 5.50 to 0.87 mm on the 71 shared pairs. It rose from 39.47 to 41.00 mm on the 94 extra source pairs.",
+    "动作完全相同。目标判断选 80 对，源骨架按 20 mm 门限选 165 对。共有 71 对改善，源独有的 94 对略变差，另有 9 对只在目标窗口。两套判断都需要人工接触标签验证。",
+    "Report Tables 4 and 6, review/evidence/overlap.csv."
+  ],
+  [
+    "Are the test vertices independent?",
+    "奇偶顶点能算独立验证吗？",
+    "1,016 of 6,011",
+    "Scored points near a fit point",
+    "We fit even IDs and score odd IDs in a 12 mm band. We cap cumulative anchor motion at 50 mm.",
+    "At the start of a pair, 16.9% of scored observations lay within 0.001 mm of a fit point. We still need contact labels on unseen clips.",
+    "编号分开可防止直接拿同一编号评分。每帧对起点有约 16.9% 的评分点与拟合点几何重合，仍共享同一张蒙皮。不能把顶点数作为独立样本量。",
+    "scripts/defense/geometry_audit.py, pairs.csv from the geometry audit."
+  ],
+  [
+    "Do the scaled bones keep their length?",
+    "短腿模型的骨长是恒定的吗？",
+    "0.588 to 0.952",
+    "Left shin relative to standard Xbot",
+    "The short-leg setting requests 0.50 in the rest pose. A nonuniform parent scale stretches the rotated shin as the knee bends.",
+    "We measured the knee-to-ankle distance in each uncorrected walk frame. A rigid rig would need a separate test with fixed lengths.",
+    "这是姿态骨骼缩放实验。父骨非均匀缩放会影响转动中的子骨。Xbot 左小腿的逐帧长度比在 0.588 与 0.952 之间。要验证刚性比例，应单独改变静止骨架并逐帧检查骨长。",
+    "Report section 3, scripts/defense/geometry_audit.py, segments.csv."
+  ],
+  [
+    "What does zero overlap mean here?",
+    "开发集零命中是否代表不再穿模？",
+    "3 of 183",
+    "Held-out frames with intersections",
+    "At a 125 mm wrist limit, the selected arm and torso surfaces cleared all 249 development frames. Peak wrist shift reached 107.04 mm.",
+    "Sprint retained 3 hits in 39 frames. Idle had none in 144. The test excludes other body regions and cannot identify deliberate touches.",
+    "分母拆开看，Sprint 为 3/39，Idle 为 0/144。开发集放宽手腕预算后局部无相交，代价是可能破坏握手、抱臂等有意接触。",
+    "Report Table 8, results/defense/checks/mesh_guard.csv and holdout.csv."
+  ],
+  [
+    "What transferred to the VRoid avatars?",
+    "跨角色验证做到了哪一步？",
+    "3,807 frames",
+    "Three original avatars, 15 clips each",
+    "We mapped 22 joint rotations and scaled hip travel. Using visible shoes instead of hidden clothing reduced A’s mean gap from 51.43 mm to below 0.1 mm.",
+    "Shins or shoes still intersected in 30, 38 and 29 of 121 Salsa frames on A, B and C. The six walking tests used Xbot and Soldier.",
+    "原版角色做旋转迁移和可见鞋底落地。51.43 mm 来自旧落地算法。平移整个角色无法分开相交的双腿。六组步行上的滚动收益没有在 VRoid 上验证。",
+    "Report Table 8. results/defense/checks/avatars.csv and shoe_A/B/C.csv."
+  ]
+]

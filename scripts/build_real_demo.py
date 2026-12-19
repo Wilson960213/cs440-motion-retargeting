@@ -334,7 +334,8 @@ def main():
                    "skeleton": "Mixamo standard (mixamorig:*)",
                    "triangles": sum(len(o.data.polygons) for o in naive["meshes"])},
         "target": {"proportions": f"chibi: legs x{CHIBI_LEG}, arms x{CHIBI_ARM}, head x{CHIBI_HEAD}",
-                   "height_m": round(hi_n, 3)},
+                   "height_m": round(hi_n, 3),  # legacy upper Z, retained for readers
+                   "vertical_extent_m": round(hi_n - lo_n, 3)},
         "naive": {"grounding_error_m": round(naive_err, 4),
                   "float_min_m": round(min(lows), 4), "float_max_m": round(max(lows), 4),
                   "body_z_range_m": [round(lo_n, 3), round(hi_n, 3)]},

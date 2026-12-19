@@ -14,7 +14,7 @@
   "foot_lock": {
     "strength": 1.0,
     "ik_chain_length": 2,
-    "_comment": "3.3 two-bone IK pinning the stance foot end-effector in world space. strength in [0,1]; E3 explores phase-adaptive strength."
+    "_comment": "3.3 two-bone IK pinning the stance foot end-effector in world space. strength in [0,1]; E3 holds strength constant within each run."
   },
   "grounding": {
     "enabled": true,

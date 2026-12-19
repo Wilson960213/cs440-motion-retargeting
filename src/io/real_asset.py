@@ -77,7 +77,7 @@ def _is_identity(m: Matrix) -> bool:
                for i in range(3) for j in range(3))
 
 
-def apply_bone_scale(arm, bone_scale: dict) -> None:
+def apply_bone_scale(arm, bone_scale: dict, *, legacy_scale: bool = False) -> None:
     """Proportions through pose-bone scale (the only route that keeps skinning intact).
 
     ``bone_scale`` maps a bone short name to its **world** length multiplier
@@ -133,6 +133,13 @@ def apply_bone_scale(arm, bone_scale: dict) -> None:
                 else:
                     t = (-qb + math.sqrt(disc)) / (2.0 * qa)
                 scale[ax] = 1.0 + t
+                if not legacy_scale and (disc < 0 or scale[ax] < 0.1):
+                    # A diagonal toe offset can make the one-axis quadratic
+                    # infeasible. A zero axis would explode the inherited
+                    # inverse scale at ToeBase. Uniform local scaling instead
+                    # satisfies |acc @ (s*u)| = want with no singularity.
+                    factor = want / max(v.length, 1e-12)
+                    scale = [factor] * 3
 
         pb = arm.pose.bones.get(bone.name)
         if pb is not None:
@@ -164,7 +171,7 @@ class Character:
     """One imported GLB playing one clip, optionally rescaled to target proportions."""
 
     def __init__(self, glb: str, clip_substr: str, bone_scale: dict | None = None,
-                 tag: str = "char"):
+                 tag: str = "char", *, legacy_scale: bool = False):
         self.tag = tag
         path = glb if os.path.isabs(glb) else os.path.join(REAL_DIR, glb)
         before_o, before_a = set(bpy.data.objects), set(bpy.data.actions)
@@ -185,7 +192,7 @@ class Character:
 
         self.muted = mute_scale_channels(self.act)
         if bone_scale:
-            apply_bone_scale(self.arm, bone_scale)
+            apply_bone_scale(self.arm, bone_scale, legacy_scale=legacy_scale)
 
         # controller empty carries the root-height correction
         self.ctrl = bpy.data.objects.new(f"CTRL_{tag}", None)
@@ -217,8 +224,7 @@ class Character:
     def head(self, name: str) -> Vector:
         """Bone head in armature space (unaffected by the controller offset).
 
-        These assets have a scale-only armature transform, so armature space and
-        world space share orientation; anything that has to be compared against
+        Soldier has a rotated armature, so anything compared against
         the ground or across characters must use :meth:`head_world` instead.
         """
         return self.bone(name).matrix.translation.copy()

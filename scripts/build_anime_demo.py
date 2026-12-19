@@ -361,7 +361,7 @@ def render_clip(idx, entry, preview=False):
     dt = time.time() - t_ren
     print("[%s] rendered %d frames in %.1fs (%.2fs/frame)" % (tag, len(pick), dt, dt / max(1, len(pick))), flush=True)
 
-    return dict(idx=idx, clip=clip_name, vrm=vrm, en=en, cn=cn, dir=seq, frames=len(pick),
+    return dict(idx=idx, clip=clip_name, vrm=vrm, en=en, cn=cn, dir=os.path.relpath(seq, OUT).replace(os.sep, "/"), frames=len(pick),
                 hips_scale=round(hips_scale, 3), contact_frames=int(contact.sum()),
                 t0=frames[0] / FPS, t1=frames[-1] / FPS)
 

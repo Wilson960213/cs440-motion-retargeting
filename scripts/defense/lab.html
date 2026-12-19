@@ -1,0 +1,133 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CS440 · Motion lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#eaf4fa;background:#091320;font:16px/1.45 "Segoe UI",sans-serif}
+main{max-width:1340px;margin:auto;padding:20px 3%}header,nav,.control,.play,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.row{justify-content:space-between}small,label,p,footer{color:#afc4d7}small{font-weight:600;letter-spacing:1px}h1{margin:0;font-size:29px}
+button,select{font:inherit;cursor:pointer;background:#15293b;border:1px solid #38516a;border-radius:6px;color:inherit;padding:7px 12px}
+button:hover{border-color:#88c8ff}button[aria-pressed=true],#play{color:#09212a;background:#65ebc6;border-color:#65ebc6;font-weight:600}
+label{font-size:14px}select{margin-left:6px;color:white;font-size:15px}.control{margin:15px 0}
+section{background:#0e1f30;border:1px solid #23394f;padding:12px 20px;border-radius:12px}
+svg{display:block;width:100%;font-family:"Segoe UI",sans-serif}
+input{accent-color:#66f2c7;min-width:115px;flex:1}.play{padding:10px 0 4px;border-top:1px solid #365169}#play{min-width:93px}
+output,td{font-variant-numeric:tabular-nums}output{min-width:70px}#values{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:12px 0}
+.metric{padding-left:14px;border-left:2px solid #38566d;color:#b8cdde;font-size:15px}.metric b{display:block;color:#eff7fc;font-size:23px;line-height:1.4}
+p{margin:10px 0;font-size:15px;max-width:1100px}footer{font-size:13px}a{color:#65ebc6}
+@media(max-width:790px){main{padding:12px}section{padding:8px}header,nav,.control,.play{gap:6px}button,select{font-size:13px;padding:6px 7px}#values{grid-template-columns:1fr;gap:6px}.metric{display:flex;align-items:center;justify-content:space-between;font-size:12px}.metric b{font-size:16px}#chart{overflow:auto}svg{min-width:690px}}
+</style>
+<main>
+<header><div><small>CS440　 /　 GROUP 23</small><h1>Motion retargeting lab</h1></div>
+<nav><button id="knee">E6　Knee motion</button><button id="feet">E7　Contact</button><button id="arms">E8　Arm clearance</button></nav></header>
+<div class="control">
+<label>Rig<select id="rig"><option>Soldier</option><option>Xbot</option></select></label>
+<label>Proportions<select id="prop"><option value="chibi">Short legs</option><option value="standard">Standard</option><option value="longleg">Long legs</option></select></label>
+<label>Clip<select id="clip"><option value="walk">Walk</option><option value="run">Run</option></select></label>
+<label>Side<select id="foot"><option>Left</option><option>Right</option></select></label>
+<label>Method<select id="solver"><option value="fit">Temporal fit</option><option value="center">Center only</option><option value="1">1-frame fade</option><option value="2">2-frame fade</option><option value="3">3-frame fade</option></select></label>
+<label>Foot band<select id="height"><option>20</option><option>10</option><option>30</option></select> mm</label>
+</div>
+<section><div id="chart"></div>
+<div class="play"><button id="play">Play</button><button id="prev" aria-label="Previous frame">−1</button>
+<input aria-label="Frame" type="range" min="1" max="25" id="frame" value="6"><button id="next" aria-label="Next frame">+1</button>
+<output id="number"></output><select aria-label="Playback speed" id="rate"><option value=".25">0.25×</option><option value=".1">0.1×</option><option value="1">1×</option></select></div></section>
+<div id="values"></div><p id="caption"></p>
+<footer>Measured at 24 fps　·　Offline replay　·　Loop restarts at frame 1　·　<a href="showcase.mp4">60 s film</a>　·　<a href="https://github.com/Wilson960213/cs440-motion-retargeting/pull/9">Study files</a></footer>
+</main>
+<script>
+const packed=@@DATA@@, data={};
+for(let [key,t] of Object.entries(packed))data[key]=t.values.map(row=>Object.fromEntries(t.keys.map((k,j)=>[k,row[j]])));
+const $=id=>document.getElementById(id),val=id=>$(id).value;
+const blue='#76ceff',mint='#63f0c6',gray='#aec5db',white='#f2f9fd',navy='#253c52',orange='#ffad7b';
+const dot=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>';
+const line=(xy,c,w=3)=>'<polyline points="'+xy.map(t=>t.join(',')).join(' ')+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linejoin="round" stroke-linecap="round"/>';
+const label=(x,y,t,s=18,c=gray,align='start')=>'<text x="'+x+'" y="'+y+'" font-size="'+s+'" font-weight="600" fill="'+c+'" text-anchor="'+align+'">'+t+'</text>';
+let mode='knee',step=5,len=25,timer,group;
+const fm=(v,n=2)=>Number(v).toFixed(n);
+function metrics(items,desc){
+ $('values').innerHTML=items.map(([n,x])=>'<div class="metric">'+n+'<b>'+x+'</b></div>').join('');
+ $('caption').textContent=desc;
+}
+function reset(){
+ pause();
+ const k=mode==='knee';
+ if(k)$('clip').value='walk';
+ for(const [id,show] of Object.entries({clip:!k,solver:k,foot:mode!=='arms',height:mode==='feet'}))$(id).parentElement.hidden=!show;
+ for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-pressed',String(b.id===mode));
+ group={};
+ for(let [key,t] of Object.entries(data))group[key]=t.filter(r=>r.rig===val('rig')&&r.proportion===val('prop')&&
+   (r.motion===undefined||r.motion===val('clip'))&& (r.foot===undefined||r.foot===val('foot'))&&
+   (r.band_mm===undefined||r.band_mm===+val('height')));
+ len=group.phases.length;
+ $('frame').max=len;step=Math.min(step,len-1);draw();
+}
+function draw(){
+ let svg='';
+ $('number').value=(step+1)+' / '+len;$('frame').value=step+1;
+ if(mode==='knee'){
+  const cuts=['0',val('solver')],lines=cuts.map(m=>group.legs.filter(t=>String(t.release)===m));
+  const summary=cuts.map(m=>group.release.find(t=>String(t.release)===m));
+  const flat=lines.flat();
+  const maxZ=Math.max(...flat.flatMap(f=>[f.hip_z,f.knee_z,f.ankle_z,f.toe_z]));
+  const maxY=Math.max(...flat.flatMap(f=>['knee_y','ankle_y','toe_y'].map(t=>Math.abs(f[t]-f.hip_y))));
+  const scale=Math.min(226/maxZ,136/maxY);
+  const px=i=>673+i*476/(len-1),py=y=>300-y*2;
+  svg+=label(676,37,val('foot')+' knee flexion',21,white);
+  for(let a of [0,45,90])svg+=line([[668,py(a)],[1150,py(a)]],navy,1)+label(654,py(a)+5,a+'°',15,gray,'end');
+  svg+=line([[px(step),80],[px(step),305]],gray,1);
+  for(let j=0;j<2;j++){
+   const f=lines[j][step],c=[blue,mint][j],x=157+j*303;
+   const pts=['hip','knee','ankle','toe'].map(n=>[x+(f[n+'_y']-f.hip_y)*scale,315-scale*f[n+'_z']]);
+   svg+=label(x,36,j?$('solver').selectedOptions[0].text:'Hard release',21,c,'middle');
+   svg+=line([[x-133,315],[x+133,315]],navy,2)+line(pts,navy,23)+line(pts,c,6);
+   pts.forEach(([x,y],n)=>svg+=dot(x,y,n===1?10:7,white));
+   svg+=label(x,363,fm(f.flex,1)+'°',28,c,'middle');
+   svg+=line(lines[j].map((r,t)=>[px(t),py(r.flex)]),c,3)+dot(px(step),py(f.flex),6,c);
+  }
+  svg+=label(675,357,'Detector',16,gray);
+  lines[0].forEach((r,i)=>svg+=dot(780+i*15,351,i===step?7:5,r.support?mint:navy));
+  const pair=(key,n=2,f=1)=>summary.map(r=>fm(r[key]*f,n)).join(' → ');
+  metrics([['Knee RMS · °/frame²',pair('knee_rms')],['Sole · mm per support pair',pair('sole_mm',3)],['End-effector error · % height',pair('ee_fraction',3,100)]],
+   'Side views follow each hip horizontally. The plot shows one knee. The values below it summarize this full walk across both sides. Only the timing of the release or stance offsets changes.');
+ } else if(mode==='feet'){
+  const clr={1:blue,0:navy,both:mint,free:navy,heel:orange,front:'#b8a2ff'};
+  const w=903/len; const f=group.phases[step],s=group.phase_counts[0];
+  svg+=label(24,43,val('foot')+' foot   /   '+val('height')+' mm proximity band',23,white);
+  ['ankle','phase','source_phase'].forEach((key,j)=>{
+   const y=108+j*81;
+   svg+=label(25,y+7,['Ankle detector','Target foot regions','Source foot regions'][j],19,white);
+   group.phases.forEach((r,i)=>svg+=line([[261+w*(i+.5),y-10],[261+w*(i+.5),y+10]],clr[r[key]],w-6));
+  });
+  const x=261+step*w;svg+='<rect x="'+x+'" y="66" width="'+w+'" height="247" stroke="white" stroke-width="2" fill="none"/>';
+  [['Ankle on',blue],['Heel',orange],['Forefoot',clr.front],['Both',mint],['No support detected',navy]].forEach(([t,c],j)=>svg+=dot(39+j*219,355,9,c)+label(59+j*219,362,t,17));
+  metrics([['Heel above estimated floor',fm(f.heel_mm,1)+' mm'],['Forefoot above estimated floor',fm(f.front_mm,1)+' mm'],['Ankle / region / shared pairs',s.ankle_pairs+' / '+s.region_pairs+' / '+s.shared]],
+   'Heights refer to the uncorrected target. Pair counts cover both feet. Source timing comes from the standard-proportion rig. These estimates have no independent labels. Missing support does not prove flight.');
+ }else{
+  const s=group.arms[0],f=group.arm_frames[step];
+  const scl=val('prop')==='chibi'?320:245;
+  for(const [j,name] of ['before','after'].entries()){
+   const r=group.arms_pose.find(p=>p.frame===step+1&&p.phase===name),cx=300+600*j,c=[blue,mint][j];
+   const point=k=>[cx+(r[k+'_x']-r.Spine_x)*scl,233-(r[k+'_z']-r.Spine_z)*scl];
+   const spine=['Hips','Spine','Spine1','Spine2','Neck'].map(point);
+   svg+=label(cx,38,j?'Guarded adjustment':'Original pose',22,c,'middle');
+   svg+=line(spine,navy,2*s.radius_mm*scl/1000)+line(spine,gray,3);
+   for(const side of ['Left','Right']){
+    const arm=['Arm','ForeArm','Hand'].map(x=>point(side+x));svg+=line([spine[3],...arm],c,6);
+    arm.forEach(([x,y],l)=>svg+=dot(x,y,l===2?10:6,white));
+   }
+  }
+  metrics([['Skin depth · mm',fm(f.skin_before_mm)+' → '+fm(f.skin_after_mm)],['Larger hand shift',fm(f.peak_hand_mm)+' mm'],['Upper arm turns · L / R',f.left_deg+'° / '+f.right_deg+'°']],
+   'Front projection of the measured joints. Skin depth averages forearm and hand samples inside a torso capsule, with exterior samples counted as zero. The test cannot verify exact mesh contact.');
+ }
+ $('chart').innerHTML='<svg viewBox="0 0 1200 390" role="img" aria-label="'+mode+' frame '+(step+1)+'">'+svg+'</svg>';
+}
+function pause(){clearInterval(timer);timer=null;$('play').textContent='Play'}
+function advance(n){step=(step+n+len)%len;draw()}
+$('play').onclick=()=>{if(timer)return pause();$('play').textContent='Pause';timer=setInterval(()=>advance(1),1000/(24*Number(val('rate'))))};
+$('next').onclick=()=>{pause();advance(1)};$('prev').onclick=()=>{pause();advance(-1)};
+$('frame').oninput=()=>{pause();step=+val('frame')-1;draw()};
+document.querySelectorAll('select').forEach(e=>e.onchange=reset);
+document.querySelectorAll('nav button').forEach(e=>e.onclick=()=>{mode=e.id;reset()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+reset();
+</script></html>

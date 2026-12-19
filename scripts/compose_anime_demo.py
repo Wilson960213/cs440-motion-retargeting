@@ -215,7 +215,10 @@ def main():
     # collect frame plan first (needed for global progress bar)
     clips = []
     for m in meta:
-        names = sorted(glob.glob(os.path.join(m["dir"], "*.png")))
+        clip_dir = os.path.join(SHOW, m["dir"])
+        names = sorted(glob.glob(os.path.join(clip_dir, "*.png")))
+        if len(names) != m["frames"]:
+            raise RuntimeError(f"Expected {m['frames']} frames in {clip_dir}, found {len(names)}. Rebuild the sequence.")
         clips.append(names)
     n_open, n_close = 48, 48
     total_frames = n_open + sum(len(c) for c in clips) + n_close
